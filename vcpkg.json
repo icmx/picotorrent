@@ -8,7 +8,8 @@
     "fmt",
     "libtorrent",
     "nlohmann-json",
-    "sqlite3"
+    "sqlite3",
+    "utfcpp"
   ],
   "overrides": [
     {
