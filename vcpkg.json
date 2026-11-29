@@ -9,7 +9,8 @@
     "libtorrent",
     "nlohmann-json",
     "sqlite3",
-    "utfcpp"
+    "utfcpp",
+    "wxwidgets"
   ],
   "overrides": [
     {

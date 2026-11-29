@@ -54,15 +54,6 @@ endif()
 option(WITH_STATIC_CRT "" Off)
 # -----------------------
 
-# --------- wx options
-set(wxBUILD_SHARED        OFF   CACHE BOOL   "" FORCE)
-set(wxBUILD_COMPATIBILITY "3.2" CACHE STRING "" FORCE)
-set(wxUSE_EXCEPTIONS      OFF   CACHE BOOL   "" FORCE)
-# --------------------
-
-# vendor libs
-add_subdirectory(vendor/wx)
-
 # pico components
 add_subdirectory(src/pql)
 
@@ -72,6 +63,7 @@ find_package(fmt                 CONFIG REQUIRED)
 find_package(LibtorrentRasterbar CONFIG REQUIRED)
 find_package(nlohmann_json       CONFIG REQUIRED)
 find_package(unofficial-sqlite3  CONFIG REQUIRED)
+find_package(wxWidgets           CONFIG REQUIRED)
 
 # Generate buildinfo file
 set(PICO_BUILDINFO_CPP "${CMAKE_BINARY_DIR}/buildinfo.cpp")
@@ -241,7 +233,7 @@ target_link_libraries(
     Boost::log
 
     # wxWidgets
-    wxcore wxbase wxpropgrid
+    wx::core wx::base wx::propgrid
 
     # Windows
     Comctl32
