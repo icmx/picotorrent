@@ -4,7 +4,15 @@ cmake_policy(SET CMP0115 OLD) # Source file extensions must be explicit.
 
 # set(VCPKG_OVERLAY_PORTS    ${CMAKE_CURRENT_SOURCE_DIR}/vendor/vcpkg-overlays/ports)
 set(VCPKG_OVERLAY_TRIPLETS ${CMAKE_CURRENT_SOURCE_DIR}/vendor/vcpkg-overlays/triplets)
-set(CMAKE_TOOLCHAIN_FILE   ${CMAKE_CURRENT_SOURCE_DIR}/vendor/vcpkg/scripts/buildsystems/vcpkg.cmake CACHE STRING "Vcpkg toolchain file")
+
+# vcpkg is located via VCPKG_ROOT unless a toolchain file is given explicitly
+if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
+    if(NOT DEFINED ENV{VCPKG_ROOT})
+        message(FATAL_ERROR "Set VCPKG_ROOT to a vcpkg installation or pass CMAKE_TOOLCHAIN_FILE")
+    endif()
+    file(TO_CMAKE_PATH "$ENV{VCPKG_ROOT}" PICO_VCPKG_ROOT)
+    set(CMAKE_TOOLCHAIN_FILE "${PICO_VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" CACHE STRING "Vcpkg toolchain file")
+endif()
 
 project(PicoTorrent VERSION 0.26.0)
 
