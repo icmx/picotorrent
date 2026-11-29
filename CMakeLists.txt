@@ -4,25 +4,55 @@ cmake_policy(SET CMP0115 OLD) # Source file extensions must be explicit.
 
 # set(VCPKG_OVERLAY_PORTS    ${CMAKE_CURRENT_SOURCE_DIR}/vendor/vcpkg-overlays/ports)
 set(VCPKG_OVERLAY_TRIPLETS ${CMAKE_CURRENT_SOURCE_DIR}/vendor/vcpkg-overlays/triplets)
-set(CMAKE_TOOLCHAIN_FILE   ${CMAKE_CURRENT_SOURCE_DIR}/vendor/vcpkg/scripts/buildsystems/vcpkg.cmake CACHE STRING "Vcpkg toolchain file")
 
-project("PicoTorrent")
+# vcpkg is located via VCPKG_ROOT unless a toolchain file is given explicitly
+if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
+    if(NOT DEFINED ENV{VCPKG_ROOT})
+        message(FATAL_ERROR "Set VCPKG_ROOT to a vcpkg installation or pass CMAKE_TOOLCHAIN_FILE")
+    endif()
+    file(TO_CMAKE_PATH "$ENV{VCPKG_ROOT}" PICO_VCPKG_ROOT)
+    set(CMAKE_TOOLCHAIN_FILE "${PICO_VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" CACHE STRING "Vcpkg toolchain file")
+endif()
+
+project(PicoTorrent VERSION 0.26.0)
 
 set(CMAKE_CXX_STANDARD 17)
+
+# --------- build info: version from project(), branch and commit from git
+set(PICO_GIT_BRANCH    "unknown")
+set(PICO_GIT_COMMITISH "unknown")
+
+find_package(Git QUIET)
+
+function(pico_git out_var)
+    execute_process(
+        COMMAND ${GIT_EXECUTABLE} ${ARGN}
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        RESULT_VARIABLE result
+        OUTPUT_VARIABLE output
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET
+    )
+    if(result EQUAL 0)
+        set(${out_var} "${output}" PARENT_SCOPE)
+    endif()
+endfunction()
+
+if(GIT_FOUND)
+    pico_git(PICO_GIT_BRANCH    rev-parse --abbrev-ref HEAD)
+    pico_git(PICO_GIT_COMMITISH rev-parse --short=7 HEAD)
+    pico_git(PICO_GIT_DIR       rev-parse --absolute-git-dir)
+
+    # Re-run configure when HEAD moves, so the commit stays current
+    if(EXISTS "${PICO_GIT_DIR}/logs/HEAD")
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PICO_GIT_DIR}/logs/HEAD")
+    endif()
+endif()
+# -----------------------
 
 # --------- antlr4 options
 option(WITH_STATIC_CRT "" Off)
 # -----------------------
-
-# --------- wx options
-set(wxBUILD_SHARED        OFF   CACHE BOOL   "" FORCE)
-set(wxBUILD_COMPATIBILITY "3.2" CACHE STRING "" FORCE)
-set(wxUSE_EXCEPTIONS      OFF   CACHE BOOL   "" FORCE)
-# --------------------
-
-# vendor libs
-add_subdirectory(vendor/sentry-crashpad)
-add_subdirectory(vendor/wx)
 
 # pico components
 add_subdirectory(src/pql)
@@ -33,9 +63,12 @@ find_package(fmt                 CONFIG REQUIRED)
 find_package(LibtorrentRasterbar CONFIG REQUIRED)
 find_package(nlohmann_json       CONFIG REQUIRED)
 find_package(unofficial-sqlite3  CONFIG REQUIRED)
+find_package(wxWidgets           CONFIG REQUIRED)
 
 # Generate buildinfo file
-configure_file("${CMAKE_SOURCE_DIR}/src/picotorrent/buildinfo.cpp.in" "${CMAKE_SOURCE_DIR}/src/picotorrent/buildinfo.cpp" @ONLY)
+set(PICO_BUILDINFO_CPP "${CMAKE_BINARY_DIR}/buildinfo.cpp")
+configure_file("${CMAKE_SOURCE_DIR}/src/picotorrent/buildinfo.cpp.in" "${PICO_BUILDINFO_CPP}" @ONLY)
+set_source_files_properties("${PICO_BUILDINFO_CPP}" PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/src/picotorrent")
 
 # Debug flags
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /Zi")
@@ -86,8 +119,7 @@ add_executable(
     WIN32
 
     src/picotorrent/application
-    src/picotorrent/buildinfo
-    src/picotorrent/crashpadinitializer
+    ${PICO_BUILDINFO_CPP}
     src/picotorrent/main
     src/picotorrent/persistencemanager
     src/picotorrent/resources.rc
@@ -167,7 +199,7 @@ target_compile_definitions(
     PRIVATE
     -D_UNICODE
     -D_WIN32
-    -D_WIN32_WINNT=0x0600
+    -D_WIN32_WINNT=0x0A00
     -DNOMINMAX
     -DPICOJSON_USE_INT64
     -DUNICODE
@@ -176,12 +208,10 @@ target_compile_definitions(
 
     -DLIBPICO_API_EXPORT
 
-    -DPICO_GIT_COMMITISH=${GITVERSION_VAR_SHORTSHA}
-    -DPICO_VERSION_MAJOR=${GITVERSION_VAR_VERSION_MAJOR}
-    -DPICO_VERSION_MINOR=${GITVERSION_VAR_VERSION_MINOR}
-    -DPICO_VERSION_PATCH=${GITVERSION_VAR_VERSION_PATCH}
-
-    -DPICO_WX_GIT_COMMITISH=${PICO_WX_GIT_COMMITISH}
+    -DPICO_GIT_COMMITISH=${PICO_GIT_COMMITISH}
+    -DPICO_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
+    -DPICO_VERSION_MINOR=${PROJECT_VERSION_MINOR}
+    -DPICO_VERSION_PATCH=${PROJECT_VERSION_PATCH}
 )
 
 target_compile_options(PicoTorrent PRIVATE /guard:cf /W4 /WX)
@@ -203,7 +233,7 @@ target_link_libraries(
     Boost::log
 
     # wxWidgets
-    wxcore wxbase wxpropgrid
+    wx::core wx::base wx::propgrid
 
     # Windows
     Comctl32
@@ -214,11 +244,6 @@ target_link_libraries(
     shlwapi
     wininet
     winhttp
-
-    # Crashpad
-    crashpad_client
-    crashpad_util
-    mini_chromium
 
     # fmt
     fmt::fmt
@@ -247,14 +272,6 @@ add_library(
 target_compile_definitions(Plugin_Updater PRIVATE -D_WIN32 -DUNICODE -DWIN32_LEAN_AND_MEAN)
 target_include_directories(Plugin_Updater PRIVATE include)
 target_link_libraries(Plugin_Updater PRIVATE PicoTorrent Comctl32)
-
-# Copy Crashpad handler
-add_custom_command(
-    TARGET PicoTorrent POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_FILE:crashpad_handler>
-        $<TARGET_FILE_DIR:PicoTorrent>
-)
 
 # Generate coredb
 add_custom_command(

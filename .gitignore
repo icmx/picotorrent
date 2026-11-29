@@ -1,10 +1,10 @@
 build-x64/
 build-x86/
 build/
+CMakeUserPresets.json
 docs/build
 src/installer/bin
 src/installer/obj
-src/picotorrent/buildinfo.cpp
 tools
 .vscode
 [D|d]ebug

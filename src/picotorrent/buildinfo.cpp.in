@@ -4,20 +4,20 @@ using pt::BuildInfo;
 
 const char* BuildInfo::branch()
 {
-    return "@GITVERSION_VAR_BRANCHNAME@";
+    return "@PICO_GIT_BRANCH@";
 }
 
 const char* BuildInfo::commitish()
 {
-    return "@GITVERSION_VAR_SHORTSHA@";
+    return "@PICO_GIT_COMMITISH@";
 }
 
 const char* BuildInfo::semver()
 {
-    return "@GITVERSION_VAR_SEMVER@";
+    return "@PROJECT_VERSION@";
 }
 
 const char* BuildInfo::version()
 {
-    return "@GITVERSION_VAR_VERSION@";
+    return "@PROJECT_VERSION@";
 }

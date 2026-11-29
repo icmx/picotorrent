@@ -30,24 +30,21 @@ Rasterbar-libtorrent to provide high performance and low memory usage.
 
 ## Building PicoTorrent
 
-To successfully build PicoTorrent, you need the following libraries and
-applications installed,
+To build PicoTorrent, you need the following tools installed,
 
- * [CMake (>= v3.14)](https://cmake.org/download/).
- * [Visual Studio 2019 Build Tools](https://visualstudio.microsoft.com/downloads/) (or regular Visual Studio 2019) with the C++ toolset.
- * [OpenSSL v1.1.1](https://slproweb.com/products/Win32OpenSSL.html) (*not*
-   the light version) for the architecture you plan on building. Both Win32
-   and Win64 can be installed side by side.
- * [Boost 1.73.0](https://www.boost.org).
- * [Chocolatey](https://chocolatey.org/install) (Optional) if you plan to build
-   or test the Chocolatey package.
- * [.NET Core](https://dotnet.microsoft.com/download). Used for the build scripts.
+- [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/) (or regular Visual Studio) with the C++ workload, including vcpkg. A standalone [vcpkg](https://vcpkg.io) works too if `VCPKG_ROOT` points to it.
+- [CMake (>= v3.21)](https://cmake.org/download/).
+- [Ninja](https://ninja-build.org/).
+
+All libraries are fetched and built by vcpkg during the first configure, which takes a while. Run the following from an x64 Native Tools Command Prompt (or any shell where `vcvars64.bat` has been called),
 
 ```
-λ git submodule update --init --recursive
-λ dotnet tool restore
-λ dotnet cake --platorm=[x86|x64] --configuration=[Debug|Release]
+git submodule update --init --depth 1 vendor/antlr4
+cmake --preset x64-release
+cmake --build --preset x64-release
 ```
+
+The result is placed in `build/x64-release`. Started from there, PicoTorrent runs in portable mode and keeps its data next to the executable.
 
 
 ## Translations
