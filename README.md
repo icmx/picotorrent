@@ -1,10 +1,8 @@
 # PicoTorrent
 
-![CI](https://github.com/picotorrent/picotorrent/workflows/CI/badge.svg)
 [![Discord](https://img.shields.io/discord/759537913205227580)](https://discord.gg/tV3dFrv)
 
-A tiny, hackable BitTorrent client written in modern C++. Based on
-Rasterbar-libtorrent to provide high performance and low memory usage.
+A tiny, hackable BitTorrent client written in modern C++. Based on Rasterbar-libtorrent to provide high performance and low memory usage.
 
 <p align="center">
     <img src="res/screenshot1.png?raw=true" width="614" />
@@ -20,7 +18,7 @@ Rasterbar-libtorrent to provide high performance and low memory usage.
 - Native look-and-feel across Windows versions.
 - Easy to use with high performance.
 
-*The portable version of PicoTorrent requires manual installation of [the Microsoft Visual C++ Redistributable for Visual Studio 2019](https://visualstudio.microsoft.com/downloads/).*
+*The portable version of PicoTorrent requires manual installation of [the latest supported Microsoft Visual C++ v14 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) (x64).*
 
 
 ## Download for Windows
@@ -54,5 +52,4 @@ PicoTorrent uses [Weblate](https://translate.picotorrent.org/) to handle the tra
 
 ## License
 
-Copyright (c) Viktor Elofsson and contributors. PicoTorrent is provided
-as-is under the MIT license. For more information see [LICENSE](LICENSE).
+Copyright (c) Viktor Elofsson and contributors. PicoTorrent is provided as-is under the MIT license. For more information see [LICENSE](LICENSE).
