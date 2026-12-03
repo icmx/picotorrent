@@ -1,5 +1,4 @@
-cmake_minimum_required(VERSION 3.14 FATAL_ERROR)
-cmake_policy(SET CMP0092 NEW) # don't add /W3 as default
+cmake_minimum_required(VERSION 3.21...4.4)
 
 # set(VCPKG_OVERLAY_PORTS    ${CMAKE_CURRENT_SOURCE_DIR}/vendor/vcpkg-overlays/ports)
 set(VCPKG_OVERLAY_TRIPLETS ${CMAKE_CURRENT_SOURCE_DIR}/vendor/vcpkg-overlays/triplets)
