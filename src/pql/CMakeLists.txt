@@ -50,10 +50,10 @@ target_link_libraries(antlr4 PUBLIC utf8cpp::utf8cpp)
 add_library(
     PicoTorrentPQL
     STATIC
-    generated/QueryBaseVisitor
-    generated/QueryLexer
-    generated/QueryParser
-    generated/QueryVisitor
+    generated/QueryBaseVisitor.cpp
+    generated/QueryLexer.cpp
+    generated/QueryParser.cpp
+    generated/QueryVisitor.cpp
 )
 
 target_include_directories(
