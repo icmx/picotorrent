@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.21...4.4)
 
-# set(VCPKG_OVERLAY_PORTS    ${CMAKE_CURRENT_SOURCE_DIR}/vendor/vcpkg-overlays/ports)
 set(VCPKG_OVERLAY_TRIPLETS ${CMAKE_CURRENT_SOURCE_DIR}/vendor/vcpkg-overlays/triplets)
 
 # vcpkg is located via VCPKG_ROOT unless a toolchain file is given explicitly
@@ -46,10 +45,6 @@ if(GIT_FOUND)
         set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PICO_GIT_DIR}/logs/HEAD")
     endif()
 endif()
-# -----------------------
-
-# --------- antlr4 options
-option(WITH_STATIC_CRT "" Off)
 # -----------------------
 
 # pico components
@@ -199,7 +194,6 @@ target_compile_definitions(
     -D_WIN32
     -D_WIN32_WINNT=0x0A00
     -DNOMINMAX
-    -DPICOJSON_USE_INT64
     -DUNICODE
     -DWIN32
     -DWIN32_LEAN_AND_MEAN
