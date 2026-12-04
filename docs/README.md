@@ -12,4 +12,4 @@ PicoTorrent is a tiny BitTorrent client for Windows. It is written in C++ using 
 - [IP Filtering](ipfilter.md)
 - [Creating Torrents](creating-torrents.md)
 - [Keyboard Shortcuts](keyboard-shortcuts.md)
-- [PQL - The PicoTorrent Query Language](pql.rst)
+- [PQL - The PicoTorrent Query Language](pql.md)
