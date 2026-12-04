@@ -7,5 +7,5 @@ need to download the IP filter zip file from https://www.emule-security.org/.
 To enable the IP filter, go to the Connections page in Preferences and
 click the checkbox as well as selecting an IP filter zip file.
 
-.. image:: static/ipfilter.png
+.. image:: assets/ipfilter.png
   :width: 520

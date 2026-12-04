@@ -4,7 +4,7 @@ Creating Torrents
 PicoTorrent has a simple dialog for creating torrents. You can create single-
 or multi-file torrents in v1, v2 or hybrid mode.
 
-.. image:: static/create-torrent.png
+.. image:: assets/create-torrent.png
   :width: 400
 
 
