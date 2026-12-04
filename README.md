@@ -1,5 +1,8 @@
 # PicoTorrent
 
+> [!WARNING]
+> This is an unofficial fork of [PicoTorrent](https://github.com/picotorrent/picotorrent), currently a work in progress and not ready for public use. There are no releases yet.
+
 [![Discord](https://img.shields.io/discord/759537913205227580)](https://discord.gg/tV3dFrv)
 
 A tiny, hackable BitTorrent client written in modern C++. Based on Rasterbar-libtorrent to provide high performance and low memory usage.
