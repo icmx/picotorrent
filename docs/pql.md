@@ -90,7 +90,7 @@ In PQL you can use 6 comparison operators:
 - Example of `SPEED` type `NUMBER` value equal to *10* and *speed unit* equal to *kbps*.
 
   ```
-  10kpbs
+  10kbps
   ```
 
 - Torrents *larger than 1GB*.
@@ -132,11 +132,11 @@ In PQL you can use 6 comparison operators:
 - Torrents that are *downloading* with *more than 10 mbps*.
 
   ```
-  dl > 10mpbs
+  dl > 10mbps
   ```
 
 - Torrents that are *uploading* with *more than 5 mbps*.
 
   ```
-  ul > 5mpbs
+  ul > 5mbps
   ```
