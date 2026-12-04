@@ -1,14 +1,10 @@
-build-x64/
-build-x86/
 build/
 CMakeUserPresets.json
 src/installer/bin
 src/installer/obj
 tools
-.vscode
 [D|d]ebug
 [R|r]elease
-.vendor-status
 
 .vs
 *.db
