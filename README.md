@@ -19,8 +19,6 @@ A tiny, hackable BitTorrent client written in modern C++. Based on Rasterbar-lib
 - Native look-and-feel across Windows versions.
 - Easy to use with high performance.
 
-*The portable version of PicoTorrent requires manual installation of [the latest supported Microsoft Visual C++ v14 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) (x64).*
-
 
 ## Building PicoTorrent
 
