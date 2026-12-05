@@ -2,8 +2,6 @@
 
 #include <sstream>
 
-wxDEFINE_EVENT(ptEVT_HTTP_RESPONSE, wxCommandEvent);
-
 struct State
 {
     ~State()
@@ -12,7 +10,7 @@ struct State
         WinHttpCloseHandle(hConnect);
     }
 
-    pt::Http::HttpClient* client;
+    std::shared_ptr<pt::Http::HttpClient> client;
     std::function<void(int, std::string const&)> callback;
     HINTERNET hConnect;
     HINTERNET hRequest;
@@ -38,15 +36,6 @@ HttpClient::HttpClient()
         &HttpClient::StatusCallbackProxy,
         WINHTTP_CALLBACK_FLAG_ALL_COMPLETIONS,
         NULL);
-
-    this->Bind(
-        ptEVT_HTTP_RESPONSE,
-        [](wxCommandEvent const& evt)
-        {
-            auto state = reinterpret_cast<State*>(evt.GetClientData());
-            state->callback(state->statusCode, state->response.str());
-            delete state;
-        });
 }
 
 HttpClient::~HttpClient()
@@ -73,7 +62,7 @@ void HttpClient::Get(wxString const& url, std::function<void(int, std::string co
 
     auto state = new State();
     state->callback = callback;
-    state->client = this;
+    state->client = shared_from_this();
     state->hConnect = hConnect;
     state->hRequest = hRequest;
 
@@ -124,9 +113,12 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
 
         if (state->dataSize == 0)
         {
-            wxCommandEvent evt(ptEVT_HTTP_RESPONSE);
-            evt.SetClientData(state);
-            wxPostEvent(state->client, evt);
+            wxTheApp->CallAfter(
+                [state]()
+                {
+                    state->callback(state->statusCode, state->response.str());
+                    delete state;
+                });
         }
         else
         {

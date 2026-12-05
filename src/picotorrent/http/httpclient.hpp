@@ -8,7 +8,9 @@
 #include <Windows.h>
 #include <winhttp.h>
 
+#include <functional>
 #include <memory>
+#include <string>
 
 namespace pt
 {
@@ -20,7 +22,8 @@ namespace Http
         int statusCode;
     };
 
-    class HttpClient : public wxEvtHandler
+    // Each request keeps its client alive until the callback has run.
+    class HttpClient : public std::enable_shared_from_this<HttpClient>
     {
     public:
         HttpClient();
