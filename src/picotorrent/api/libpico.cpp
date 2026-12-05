@@ -121,7 +121,7 @@ libpico_result_t libpico_config_string_set(libpico_config_t* config, const char*
 libpico_result_t libpico_http_get(const char* url, libpico_http_callback_t callback, libpico_param_t* user)
 {
     auto client = std::make_shared<pt::Http::HttpClient>();
-    client->Get(url, [client, callback, user](int statusCode, std::string const& data)
+    client->Get(url, [callback, user](int statusCode, std::string const& data)
         {
             libpico_http_response_t response;
             response.data = data;
