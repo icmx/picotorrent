@@ -15,6 +15,9 @@ project(PicoTorrent VERSION 0.26.0)
 
 set(CMAKE_CXX_STANDARD 17)
 
+# Static CRT, so no VC++ Redistributable is needed (must match VCPKG_CRT_LINKAGE)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 # --------- build info: version from project(), branch and commit from git
 set(PICO_GIT_BRANCH    "unknown")
 set(PICO_GIT_COMMITISH "unknown")
