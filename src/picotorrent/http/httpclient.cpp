@@ -1,6 +1,6 @@
 #include "httpclient.hpp"
 
-#include <sstream>
+#include <vector>
 
 struct State
 {
@@ -14,11 +14,20 @@ struct State
     std::function<void(int, std::string const&)> callback;
     HINTERNET hConnect;
     HINTERNET hRequest;
-    std::stringstream response;
-    DWORD dataSize = 0;
-    DWORD totalSize = 0;
+    std::vector<char> buffer;
+    std::string response;
     int statusCode = 0;
 };
+
+static void Complete(State* state)
+{
+    wxTheApp->CallAfter(
+        [state]()
+        {
+            state->callback(state->statusCode, state->response);
+            delete state;
+        });
+}
 
 using pt::Http::HttpClient;
 
@@ -84,26 +93,22 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
     {
     case WINHTTP_CALLBACK_STATUS_DATA_AVAILABLE:
     {
-        state->dataSize = *((LPDWORD)lpStatusInformation);
+        DWORD available = *static_cast<LPDWORD>(lpStatusInformation);
 
-        if (state->dataSize == 0)
+        if (available == 0)
         {
-            wxTheApp->CallAfter(
-                [state]()
-                {
-                    state->callback(state->statusCode, state->response.str());
-                    delete state;
-                });
+            Complete(state);
+            break;
         }
-        else
-        {
-            char* buf = new char[state->dataSize];
-            WinHttpReadData(
-                state->hRequest,
-                static_cast<LPVOID>(buf),
-                state->dataSize,
-                NULL);
-        }
+
+        state->buffer.resize(available);
+
+        WinHttpReadData(
+            state->hRequest,
+            state->buffer.data(),
+            available,
+            NULL);
+
         break;
     }
 
@@ -127,16 +132,15 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
 
     case WINHTTP_CALLBACK_STATUS_READ_COMPLETE:
     {
-        if (dwStatusInformationLength != 0)
+        // Zero bytes read means the response has ended.
+        if (dwStatusInformationLength == 0)
         {
-            char* buf = static_cast<char*>(lpStatusInformation);
-            state->response << std::string(buf, dwStatusInformationLength);
-            delete[] buf;
-
-            state->totalSize += state->dataSize;
-
-            WinHttpQueryDataAvailable(state->hRequest, NULL);
+            Complete(state);
+            break;
         }
+
+        state->response.append(state->buffer.data(), dwStatusInformationLength);
+        WinHttpQueryDataAvailable(state->hRequest, NULL);
         break;
     }
 
