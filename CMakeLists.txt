@@ -74,30 +74,6 @@ set(CMAKE_SHARED_LINKER_FLAGS_RELEASE "/DEBUG /INCREMENTAL:NO /MAP /OPT:REF /OPT
 add_executable(
     PicoTorrent-coredb
     src/l10n/main.cpp
-    lang/ca-ES.json
-    lang/de-DE.json
-    lang/el-GR.json
-    lang/en-US.json
-    lang/es-ES.json
-    lang/fi-FI.json
-    lang/fr-FR.json
-    lang/hu-HU.json
-    lang/hy-AM.json
-    lang/id-ID.json
-    lang/it-IT.json
-    lang/ka-GE.json
-    lang/ko-KR.json
-    lang/lt-LT.json
-    lang/lv-LV.json
-    lang/nl-NL.json
-    lang/pl-PL.json
-    lang/pt-BR.json
-    lang/ro-RO.json
-    lang/ru-RU.json
-    lang/sv-SE.json
-    lang/tr-TR.json
-    lang/uk-UA.json
-    lang/zh-CN.json
 )
 
 target_link_libraries(
@@ -266,7 +242,15 @@ target_include_directories(Plugin_Updater PRIVATE include)
 target_link_libraries(Plugin_Updater PRIVATE PicoTorrent Comctl32)
 
 # Generate coredb
+file(GLOB PICO_LANG_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/lang/*.json")
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/lang-files.txt" CONTENT "${PICO_LANG_FILES}")
+
 add_custom_command(
-    TARGET PicoTorrent POST_BUILD
-    COMMAND PicoTorrent-coredb "${CMAKE_SOURCE_DIR}/lang" $<TARGET_FILE_DIR:PicoTorrent>
+    OUTPUT "${CMAKE_BINARY_DIR}/coredb.sqlite"
+    COMMAND PicoTorrent-coredb "${CMAKE_SOURCE_DIR}/lang" "${CMAKE_BINARY_DIR}"
+    DEPENDS PicoTorrent-coredb ${PICO_LANG_FILES} "${CMAKE_BINARY_DIR}/lang-files.txt"
+    COMMENT "Generating coredb.sqlite"
+    VERBATIM
 )
+
+add_custom_target(coredb ALL DEPENDS "${CMAKE_BINARY_DIR}/coredb.sqlite")
