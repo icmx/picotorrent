@@ -94,6 +94,7 @@ add_executable(
     ${PICO_BUILDINFO_CPP}
     src/picotorrent/main.cpp
     src/picotorrent/persistencemanager.cpp
+    src/picotorrent/application.manifest
     src/picotorrent/resources.rc
 
     # API

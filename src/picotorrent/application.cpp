@@ -23,7 +23,6 @@ using pt::Application;
 Application::Application()
     : wxApp()
 {
-    SetProcessDPIAware();
 }
 
 Application::~Application()
