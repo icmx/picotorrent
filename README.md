@@ -3,8 +3,6 @@
 > [!WARNING]
 > This is an unofficial fork of [PicoTorrent](https://github.com/picotorrent/picotorrent), currently a work in progress and not ready for public use. There are no releases yet.
 
-[![Discord](https://img.shields.io/discord/759537913205227580)](https://discord.gg/tV3dFrv)
-
 A tiny, hackable BitTorrent client written in modern C++. Based on Rasterbar-libtorrent to provide high performance and low memory usage.
 
 <p align="center">
@@ -22,11 +20,6 @@ A tiny, hackable BitTorrent client written in modern C++. Based on Rasterbar-lib
 - Easy to use with high performance.
 
 *The portable version of PicoTorrent requires manual installation of [the latest supported Microsoft Visual C++ v14 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) (x64).*
-
-
-## Download for Windows
-
-[![Download zip](https://custom-icon-badges.demolab.com/badge/-Download-blue?style=for-the-badge&logo=download&logoColor=white "Download zip")](https://github.com/picotorrent/picotorrent/releases)
 
 
 ## Building PicoTorrent
@@ -50,7 +43,7 @@ The result is placed in `build/x64-release`. Started from there, PicoTorrent run
 
 ## Translations
 
-PicoTorrent uses [Weblate](https://translate.picotorrent.org/) to handle the translation process. If you want to help, feel free to signup and give your contribution.
+Translations live in [lang](lang) as one JSON file per language. To fix or add a translation, edit the file for your language and send a pull request.
 
 
 ## License

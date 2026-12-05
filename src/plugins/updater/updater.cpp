@@ -117,6 +117,12 @@ void show_no_update(libpico_mainwnd_t* wnd)
     TaskDialogIndirect(&tdf, nullptr, nullptr, nullptr);
 }
 
+std::string get_string(sajson::value const& object, sajson::string const& key)
+{
+    sajson::value value = object.get_value_of_key(key);
+    return value.get_type() == sajson::TYPE_STRING ? value.as_string() : std::string();
+}
+
 libpico_result_t parse_response(
     libpico_http_response_t* response,
     libpico_http_status_t status,
@@ -124,66 +130,67 @@ libpico_result_t parse_response(
 {
     updater_request_data_t* data = reinterpret_cast<updater_request_data_t*>(user);
 
-    switch (status)
+    if (status == libpico_http_ok)
     {
-    case libpico_http_ok:
-    {
-        size_t len;
+        size_t len = 0;
         libpico_http_response_body_len(response, &len);
 
-        if (len > 0)
+        std::string body(len, '\0');
+        libpico_http_response_body(response, body.data(), body.size());
+
+        const sajson::document& doc = sajson::parse(
+            sajson::dynamic_allocation(),
+            sajson::mutable_string_view(body.size(), body.data()));
+
+        if (doc.is_valid() && doc.get_root().get_type() == sajson::TYPE_OBJECT)
         {
-            std::string body(len, '\0');
-            libpico_http_response_body(response, body.data(), body.size());
-
-            const sajson::document& doc = sajson::parse(
-                sajson::dynamic_allocation(),
-                sajson::mutable_string_view(body.size(), body.data()));
-
-            if (!doc.is_valid())
-            {
-                // TODO: log
-                break;
-            }
-
             const sajson::value& root = doc.get_root();
 
-            std::string version = root.get_value_of_key(sajson::literal("version")).as_string();
+            std::string version = get_string(root, sajson::literal("tag_name"));
+            std::string url = get_string(root, sajson::literal("html_url"));
 
-            char ignoredVersion[100];
-            size_t ignoredVersionLen = 100;
-
-            libpico_config_string_get(
-                data->config,
-                "update_checks.ignored_version",
-                ignoredVersion,
-                &ignoredVersionLen);
-
-            if (version == std::string(ignoredVersion, ignoredVersionLen) && !data->force)
+            if (!version.empty() && version[0] == 'v')
             {
-                break;
+                version.erase(0, 1);
             }
 
             semver::version parsedVersion(version);
             semver::version currentVersion(libpico_version());
 
-            if (parsedVersion > currentVersion)
+            if (parsedVersion.isValid() && !url.empty())
             {
-                std::string url = root.get_value_of_key(sajson::literal("url")).as_string();
+                char ignoredVersion[100];
+                size_t ignoredVersionLen = 100;
 
-                show_available_update(
-                    data->wnd,
+                libpico_config_string_get(
                     data->config,
-                    version.c_str(),
-                    url.c_str());
-            }
-            else if (data->force)
-            {
-                show_no_update(data->wnd);
+                    "update_checks.ignored_version",
+                    ignoredVersion,
+                    &ignoredVersionLen);
+
+                if (version == std::string(ignoredVersion, ignoredVersionLen) && !data->force)
+                {
+                    return libpico_ok;
+                }
+
+                if (parsedVersion > currentVersion)
+                {
+                    show_available_update(
+                        data->wnd,
+                        data->config,
+                        version.c_str(),
+                        url.c_str());
+
+                    return libpico_ok;
+                }
             }
         }
-        break;
     }
+
+    // Covers no newer version, 404 (no releases yet) and unusable responses.
+    if (data->force)
+    {
+        show_no_update(data->wnd);
     }
 
     return libpico_ok;
