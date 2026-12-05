@@ -205,17 +205,23 @@ void Application::ActivateOtherInstance()
     j["silent"] = m_options.silent;
     j["save_path"] = m_options.save_path;
 
+    // The other instance may be closing or hung. Do not show wx's error box.
+    wxLogNull noLog;
+
     wxClient client;
     auto conn = client.MakeConnection(
         "localhost",
         "PicoTorrent",
         "ApplicationOptions");
 
-    if (conn)
+    if (!conn)
     {
-        conn->Execute(j.dump());
-        conn->Disconnect();
+        BOOST_LOG_TRIVIAL(warning) << "Failed to connect to the running instance";
+        return;
     }
+
+    conn->Execute(j.dump());
+    conn->Disconnect();
 }
 
 void Application::WaitForPreviousInstance(long pid)
