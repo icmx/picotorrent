@@ -8,7 +8,9 @@
 #include <Windows.h>
 #include <winhttp.h>
 
+#include <functional>
 #include <memory>
+#include <string>
 
 namespace pt
 {
@@ -20,15 +22,16 @@ namespace Http
         int statusCode;
     };
 
-    class HttpClient : public wxEvtHandler
+    // Each request keeps its client alive until the callback has run.
+    class HttpClient : public std::enable_shared_from_this<HttpClient>
     {
     public:
         HttpClient();
         virtual ~HttpClient();
 
+        // The callback gets status code 0 if the request failed.
         void Get(wxString const& url, std::function<void(int, std::string const&)> const& callback);
     private:
-        static std::wstring ReadHeader(HINTERNET hRequest, DWORD dwHeader);
         static void CALLBACK StatusCallbackProxy(HINTERNET hInternet, DWORD_PTR dwContext, DWORD dwInternetStatus, LPVOID lpStatusInformation, DWORD dwStatusInformationLength);
 
         HINTERNET m_session;
