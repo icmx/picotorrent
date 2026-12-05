@@ -51,6 +51,7 @@ namespace Core
         static void GetKnownFolderPath(sqlite3_context* ctx, int argc, sqlite3_value** argv);
         static void GetUserDefaultUILanguage(sqlite3_context* ctx, int argc, sqlite3_value** argv);
 
+        bool Backup();
         bool MigrationExists(std::string const& name);
 
         sqlite3* m_db;
