@@ -2,6 +2,8 @@
 
 #include <vector>
 
+#include <boost/log/trivial.hpp>
+
 struct State
 {
     ~State()
@@ -12,8 +14,8 @@ struct State
 
     std::shared_ptr<pt::Http::HttpClient> client;
     std::function<void(int, std::string const&)> callback;
-    HINTERNET hConnect;
-    HINTERNET hRequest;
+    HINTERNET hConnect = NULL;
+    HINTERNET hRequest = NULL;
     std::vector<char> buffer;
     std::string response;
     int statusCode = 0;
@@ -27,6 +29,13 @@ static void Complete(State* state)
             state->callback(state->statusCode, state->response);
             delete state;
         });
+}
+
+static void Fail(State* state, char const* operation, DWORD error)
+{
+    BOOST_LOG_TRIVIAL(error) << "HTTP request failed in " << operation << ", error " << error;
+    state->statusCode = 0;
+    Complete(state);
 }
 
 using pt::Http::HttpClient;
@@ -54,35 +63,58 @@ HttpClient::~HttpClient()
 
 void HttpClient::Get(wxString const& url, std::function<void(int, std::string const&)> const& callback)
 {
+    auto state = new State();
+    state->callback = callback;
+    state->client = shared_from_this();
+
     // Crack URI
     URL_COMPONENTS uc = { sizeof(URL_COMPONENTS) };
     uc.dwSchemeLength = DWORD(-1);
     uc.dwHostNameLength = DWORD(-1);
     uc.dwUrlPathLength = DWORD(-1);
     uc.dwExtraInfoLength = DWORD(-1);
-    WinHttpCrackUrl(url.wc_str(), static_cast<DWORD>(url.size()), 0, &uc);
 
-    std::wstring scheme(uc.lpszScheme, uc.dwSchemeLength);
-    bool secure = scheme == L"https";
+    if (!WinHttpCrackUrl(url.wc_str(), static_cast<DWORD>(url.size()), 0, &uc))
+    {
+        Fail(state, "WinHttpCrackUrl", GetLastError());
+        return;
+    }
 
     std::wstring host(uc.lpszHostName, uc.dwHostNameLength);
-    HINTERNET hConnect = WinHttpConnect(m_session, host.c_str(), uc.nPort, NULL);
-    HINTERNET hRequest = WinHttpOpenRequest(hConnect, L"GET", uc.lpszUrlPath, NULL, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, secure ? WINHTTP_FLAG_SECURE : 0);
+    state->hConnect = WinHttpConnect(m_session, host.c_str(), uc.nPort, NULL);
 
-    auto state = new State();
-    state->callback = callback;
-    state->client = shared_from_this();
-    state->hConnect = hConnect;
-    state->hRequest = hRequest;
+    if (state->hConnect == NULL)
+    {
+        Fail(state, "WinHttpConnect", GetLastError());
+        return;
+    }
 
-    WinHttpSendRequest(
-        hRequest,
+    state->hRequest = WinHttpOpenRequest(
+        state->hConnect,
+        L"GET",
+        uc.lpszUrlPath,
+        NULL,
+        WINHTTP_NO_REFERER,
+        WINHTTP_DEFAULT_ACCEPT_TYPES,
+        uc.nScheme == INTERNET_SCHEME_HTTPS ? WINHTTP_FLAG_SECURE : 0);
+
+    if (state->hRequest == NULL)
+    {
+        Fail(state, "WinHttpOpenRequest", GetLastError());
+        return;
+    }
+
+    if (!WinHttpSendRequest(
+        state->hRequest,
         WINHTTP_NO_ADDITIONAL_HEADERS,
         NULL,
         WINHTTP_NO_REQUEST_DATA,
         0,
         0,
-        reinterpret_cast<DWORD_PTR>(state));
+        reinterpret_cast<DWORD_PTR>(state)))
+    {
+        Fail(state, "WinHttpSendRequest", GetLastError());
+    }
 }
 
 void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInternetStatus, LPVOID lpStatusInformation, DWORD dwStatusInformationLength)
@@ -103,11 +135,10 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
 
         state->buffer.resize(available);
 
-        WinHttpReadData(
-            state->hRequest,
-            state->buffer.data(),
-            available,
-            NULL);
+        if (!WinHttpReadData(state->hRequest, state->buffer.data(), available, NULL))
+        {
+            Fail(state, "WinHttpReadData", GetLastError());
+        }
 
         break;
     }
@@ -117,16 +148,25 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
         DWORD statusCode = 0;
         DWORD size = sizeof(statusCode);
 
-        WinHttpQueryHeaders(
+        if (!WinHttpQueryHeaders(
             state->hRequest,
             WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
             WINHTTP_HEADER_NAME_BY_INDEX,
             &statusCode,
             &size,
-            WINHTTP_NO_HEADER_INDEX);
+            WINHTTP_NO_HEADER_INDEX))
+        {
+            Fail(state, "WinHttpQueryHeaders", GetLastError());
+            break;
+        }
 
         state->statusCode = static_cast<int>(statusCode);
-        WinHttpQueryDataAvailable(state->hRequest, NULL);
+
+        if (!WinHttpQueryDataAvailable(state->hRequest, NULL))
+        {
+            Fail(state, "WinHttpQueryDataAvailable", GetLastError());
+        }
+
         break;
     }
 
@@ -140,13 +180,29 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
         }
 
         state->response.append(state->buffer.data(), dwStatusInformationLength);
-        WinHttpQueryDataAvailable(state->hRequest, NULL);
+
+        if (!WinHttpQueryDataAvailable(state->hRequest, NULL))
+        {
+            Fail(state, "WinHttpQueryDataAvailable", GetLastError());
+        }
+
         break;
     }
 
     case WINHTTP_CALLBACK_STATUS_SENDREQUEST_COMPLETE:
     {
-        WinHttpReceiveResponse(state->hRequest, NULL);
+        if (!WinHttpReceiveResponse(state->hRequest, NULL))
+        {
+            Fail(state, "WinHttpReceiveResponse", GetLastError());
+        }
+
+        break;
+    }
+
+    case WINHTTP_CALLBACK_STATUS_REQUEST_ERROR:
+    {
+        auto result = static_cast<WINHTTP_ASYNC_RESULT*>(lpStatusInformation);
+        Fail(state, "an async operation", result->dwError);
         break;
     }
     }
