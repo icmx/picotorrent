@@ -21,8 +21,7 @@ using json = nlohmann::json;
 using pt::Application;
 
 Application::Application()
-    : wxApp(),
-    m_singleInstance(std::make_unique<wxSingleInstanceChecker>("584c8e47-d8a5-4e52-9165-c0650a85723a"))
+    : wxApp()
 {
     SetProcessDPIAware();
 }
@@ -77,6 +76,8 @@ bool Application::OnInit()
     {
         WaitForPreviousInstance(m_options.pid);
     }
+
+    m_singleInstance = std::make_unique<wxSingleInstanceChecker>("584c8e47-d8a5-4e52-9165-c0650a85723a");
 
     if (m_singleInstance->IsAnotherRunning())
     {
@@ -204,23 +205,31 @@ void Application::ActivateOtherInstance()
     j["silent"] = m_options.silent;
     j["save_path"] = m_options.save_path;
 
+    // The other instance may be closing or hung. Do not show wx's error box.
+    wxLogNull noLog;
+
     wxClient client;
     auto conn = client.MakeConnection(
         "localhost",
         "PicoTorrent",
         "ApplicationOptions");
 
-    if (conn)
+    if (!conn)
     {
-        conn->Execute(j.dump());
-        conn->Disconnect();
+        BOOST_LOG_TRIVIAL(warning) << "Failed to connect to the running instance";
+        return;
     }
+
+    conn->Execute(j.dump());
+    conn->Disconnect();
 }
 
 void Application::WaitForPreviousInstance(long pid)
 {
     HANDLE hProc = OpenProcess(SYNCHRONIZE, FALSE, pid);
     if (hProc == NULL) { return; }
-    WaitForSingleObject(hProc, 10000);
+    // The previous instance started us and is shutting down. Saving resume
+    // data can take a while, so wait without a time limit.
+    WaitForSingleObject(hProc, INFINITE);
     CloseHandle(hProc);
 }
