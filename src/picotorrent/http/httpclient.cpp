@@ -76,31 +76,6 @@ void HttpClient::Get(wxString const& url, std::function<void(int, std::string co
         reinterpret_cast<DWORD_PTR>(state));
 }
 
-std::wstring HttpClient::ReadHeader(HINTERNET hRequest, DWORD dwHeader)
-{
-    DWORD bufLen;
-
-    WinHttpQueryHeaders(
-        hRequest,
-        dwHeader,
-        WINHTTP_HEADER_NAME_BY_INDEX,
-        WINHTTP_NO_OUTPUT_BUFFER,
-        &bufLen,
-        WINHTTP_NO_HEADER_INDEX);
-
-    std::wstring res(L"\0", bufLen);
-
-    WinHttpQueryHeaders(
-        hRequest,
-        dwHeader,
-        WINHTTP_HEADER_NAME_BY_INDEX,
-        &res[0],
-        &bufLen,
-        WINHTTP_NO_HEADER_INDEX);
-
-    return res;
-}
-
 void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInternetStatus, LPVOID lpStatusInformation, DWORD dwStatusInformationLength)
 {
     State* state = reinterpret_cast<State*>(dwContext);
@@ -134,8 +109,18 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
 
     case WINHTTP_CALLBACK_STATUS_HEADERS_AVAILABLE:
     {
-        std::wstring status_str = ReadHeader(state->hRequest, WINHTTP_QUERY_STATUS_CODE);
-        state->statusCode = std::stoi(status_str);
+        DWORD statusCode = 0;
+        DWORD size = sizeof(statusCode);
+
+        WinHttpQueryHeaders(
+            state->hRequest,
+            WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
+            WINHTTP_HEADER_NAME_BY_INDEX,
+            &statusCode,
+            &size,
+            WINHTTP_NO_HEADER_INDEX);
+
+        state->statusCode = static_cast<int>(statusCode);
         WinHttpQueryDataAvailable(state->hRequest, NULL);
         break;
     }
