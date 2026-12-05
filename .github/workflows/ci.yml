@@ -1,39 +1,74 @@
 name: CI
+
 on:
-  pull_request:
   push:
     branches:
-      - feature/**
       - master
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    name: Build
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        arch: [x86, x64]
-        os: [windows-latest]
+    name: Build (x64)
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 120
+
+    env:
+      PRESET: x64-release
+      TRIPLET: x64-windows-static-rel
+      VCVARS: C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Auxiliary\Build\vcvars64.bat
+      VCPKG_CACHE_DIR: ${{ github.workspace }}\build\vcpkg-cache
+      VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}\build\vcpkg-cache,readwrite
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          submodules: true
 
-      - name: Setup Git
+      - name: Show toolchain
+        shell: cmd
         run: |
-          git fetch --prune --unshallow
-          git submodule update --init --recursive
+          call "%VCVARS%" >nul || exit /b 1
+          if not defined VCPKG_ROOT exit /b 1
+          echo VCPKG_ROOT=%VCPKG_ROOT%
+          cl
+          cmake --version
+          "%VCPKG_ROOT%\vcpkg.exe" --version
 
-      - name: Restore .NET tools
-        run: dotnet tool restore
+      - name: Get runner image
+        id: image
+        shell: pwsh
+        run: |
+          if (-not $env:ImageVersion) { throw 'ImageVersion is not set' }
+          "key=$env:ImageOS-$env:ImageVersion" >> $env:GITHUB_OUTPUT
+
+      - name: Restore vcpkg cache
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.VCPKG_CACHE_DIR }}
+          key: vcpkg-${{ steps.image.outputs.key }}-${{ env.TRIPLET }}-${{ hashFiles('vcpkg.json', 'vendor/vcpkg-overlays/**') }}
+          restore-keys: vcpkg-${{ steps.image.outputs.key }}-${{ env.TRIPLET }}-
+
+      - name: Configure
+        shell: cmd
+        run: |
+          call "%VCVARS%" >nul || exit /b 1
+          cmake --preset %PRESET%
+
+      - name: Save vcpkg cache
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.VCPKG_CACHE_DIR }}
+          key: ${{ steps.cache.outputs.cache-primary-key }}
 
       - name: Build
-        run: dotnet cake --platform=${{ matrix.arch }} --target=Publish --vcpkg-triplet=${{ matrix.arch }}-windows-static-md-rel
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v2
-        with:
-          name: PicoTorrent-${{ matrix.arch }}-CI-binaries
-          path: |
-            build-${{ matrix.arch }}/Release/packages/PicoTorrent-*-${{ matrix.arch }}.exe
-            build-${{ matrix.arch }}/Release/packages/PicoTorrent-*-${{ matrix.arch }}.zip
-            build-${{ matrix.arch }}/Release/packages/PicoTorrent-*-${{ matrix.arch }}.symbols.zip
+        shell: cmd
+        run: |
+          call "%VCVARS%" >nul || exit /b 1
+          cmake --build --preset %PRESET%
