@@ -739,7 +739,7 @@ void MainFrame::OnFileCreateTorrent(wxCommandEvent&)
 
 void MainFrame::OnViewHelp(wxCommandEvent&)
 {
-    wxLaunchDefaultBrowser("https://docs.picotorrent.org");
+    wxLaunchDefaultBrowser("https://github.com/icmx/picotorrent/blob/master/docs/README.md");
 }
 
 void MainFrame::OnHelpAbout(wxCommandEvent&)
