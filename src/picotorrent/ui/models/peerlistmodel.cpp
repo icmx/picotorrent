@@ -4,7 +4,7 @@
 #include <fmt/xchar.h>
 #include <libtorrent/peer_info.hpp>
 
-#include "../../core/utils.hpp"
+#include "../formatting.hpp"
 #include "../translator.hpp"
 
 namespace lt = libtorrent;
@@ -177,7 +177,7 @@ void PeerListModel::GetValueByRow(wxVariant &variant, unsigned int row, unsigned
         {
             variant = fmt::format(
                 i18n("per_second_format"),
-                Utils::toHumanFileSize(peer.payload_down_speed));
+                UI::FormatFileSize(peer.payload_down_speed));
         }
 
         break;
@@ -192,7 +192,7 @@ void PeerListModel::GetValueByRow(wxVariant &variant, unsigned int row, unsigned
         {
             variant = fmt::format(
                 i18n("per_second_format"),
-                Utils::toHumanFileSize(peer.payload_up_speed));
+                UI::FormatFileSize(peer.payload_up_speed));
         }
 
         break;
