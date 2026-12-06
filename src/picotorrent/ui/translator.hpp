@@ -31,14 +31,14 @@ namespace UI
 
         std::string GetLocale();
         std::vector<Language> Languages();
-        void LoadDatabase(std::filesystem::path const& filePath);
+        void LoadEmbedded(HINSTANCE hInstance);
         void SetLocale(std::string const& localeName);
         std::wstring Translate(std::string const& key);
 
     private:
         Translator();
 
-        static int LoadDatabaseCallback(void* user, int count, char** data, char** columns);
+        static BOOL CALLBACK EnumLanguageFiles(HMODULE hModule, LPCTSTR lpszType, LPTSTR lpszName, LONG_PTR lParam);
 
         std::string m_selectedLocale;
         std::map<std::string, Language> m_languages;

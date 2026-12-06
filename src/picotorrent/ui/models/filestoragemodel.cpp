@@ -1,6 +1,7 @@
 #include "filestoragemodel.hpp"
 
 #include "../../core/utils.hpp"
+#include "../formatting.hpp"
 #include "../translator.hpp"
 
 #include <boost/algorithm/string.hpp>
@@ -265,7 +266,7 @@ void FileStorageModel::GetValue(wxVariant &variant, const wxDataViewItem &item, 
         break;
     }
     case Columns::Size:
-        variant = Utils::toHumanFileSize(node->size);
+        variant = UI::FormatFileSize(node->size);
         break;
     case Columns::Progress:
         variant = static_cast<long>(node->progress * 100);

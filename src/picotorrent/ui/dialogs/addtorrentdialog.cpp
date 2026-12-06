@@ -19,6 +19,7 @@
 #include "../../core/utils.hpp"
 #include "../clientdata.hpp"
 #include "../models/filestoragemodel.hpp"
+#include "../formatting.hpp"
 #include "../translator.hpp"
 
 using pt::UI::Dialogs::AddTorrentDialog;
@@ -361,7 +362,7 @@ wxString AddTorrentDialog::GetTorrentDisplaySize(libtorrent::add_torrent_params 
 {
     if (params.ti)
     {
-        return Utils::toHumanFileSize(params.ti->total_size());
+        return UI::FormatFileSize(params.ti->total_size());
     }
 
     return "-";
