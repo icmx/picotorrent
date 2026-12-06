@@ -90,6 +90,5 @@ jobs:
           path: |
             build/${{ env.PRESET }}/PicoTorrent.exe
             build/${{ env.PRESET }}/Plugin_Updater.dll
-            build/${{ env.PRESET }}/coredb.sqlite
           if-no-files-found: error
           retention-days: 7
