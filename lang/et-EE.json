@@ -52,7 +52,7 @@
     "proxy_peer_connections": "Proxy partnerite ühendused",
     "preferences": "Eelistused",
     "peers": "Partnerid",
-    "picotorrent_v_available": "PicoTorrent %s saadaval",
+    "picotorrent_v_available": "PicoTorrent {0} saadaval",
     "ignore_update": "Väldi seda uuendust",
     "select_destination": "Vali sihtkoht",
     "state_downloading": "Allalaadimisel",

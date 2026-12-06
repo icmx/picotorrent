@@ -32,7 +32,7 @@
     "dl_limit": "הגבלת הורדה",
     "ul_limit": "הגבלת העלאה",
     "trackers": "נתבים",
-    "picotorrent_v_available": "PicoTorrent %s זמין",
+    "picotorrent_v_available": "PicoTorrent {0} זמין",
     "state_checking_resume_data": "בודק נתוני המשך",
     "state_downloading_queued": "נוסף לתור",
     "user_interface": "ממשק משתמש",

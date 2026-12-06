@@ -49,7 +49,7 @@
     "trackers": "Tracker",
     "url": "URL",
     "next_announce": "Nächster Announce",
-    "picotorrent_v_available": "PicoTorrent %s verfügbar",
+    "picotorrent_v_available": "PicoTorrent {0} verfügbar",
     "no_update_available": "Kein Update verfügbar",
     "show_on_github": "Auf GitHub anzeigen",
     "new_version_available": "Eine neuere Version von PicoTorrent ist verfügbar.",

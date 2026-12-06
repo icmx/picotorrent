@@ -89,6 +89,5 @@ jobs:
           name: ${{ steps.artifact.outputs.name }}
           path: |
             build/${{ env.PRESET }}/PicoTorrent.exe
-            build/${{ env.PRESET }}/Plugin_Updater.dll
           if-no-files-found: error
           retention-days: 7

@@ -58,7 +58,7 @@
     "flags": "الأعلام",
     "next_announce": "المعلن التالي",
     "scrape": "النزع",
-    "picotorrent_v_available": "بيكوتورنت %s متوفر",
+    "picotorrent_v_available": "بيكوتورنت {0} متوفر",
     "show_on_github": "المعاينة في موقع GitHub",
     "ignore_update": "تخطى هذا التحديث",
     "confirm_remove_description": "هذا سيحذف أي ملف محمل عن طريق هذه البذرة.",

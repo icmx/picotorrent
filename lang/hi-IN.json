@@ -53,7 +53,7 @@
     "trackers": "ट्रैकर्स",
     "url": "URL",
     "scrape": "खरोंच",
-    "picotorrent_v_available": "PicoTorrent %s उपलब्ध है",
+    "picotorrent_v_available": "PicoTorrent {0} उपलब्ध है",
     "show_on_github": "GitHub पर दिखाएँ",
     "ignore_update": "इस अद्यतन को अनदेखा करें",
     "confirm_remove": "हटाने की पुष्टि करें",

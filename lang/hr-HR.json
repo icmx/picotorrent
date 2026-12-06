@@ -68,7 +68,7 @@
     "url": "URL",
     "next_announce": "Sljedeća najava",
     "scrape": "Scrape",
-    "picotorrent_v_available": "PicoTorrent %s dostupan",
+    "picotorrent_v_available": "PicoTorrent {0} dostupan",
     "no_update_available": "Nema ažuriranja",
     "new_version_available": "Nova inačica PicoTorrent je dostupna.",
     "ignore_update": "Ignoriraj ovo ažuriranje",

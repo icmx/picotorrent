@@ -39,8 +39,8 @@ std::string Utils::toStdString(std::wstring const& input)
 
 std::wstring Utils::toStdWString(std::string const& input)
 {
-    int size = MultiByteToWideChar(CP_UTF8, 0, input.c_str(), -1, NULL, 0);
-    std::wstring result(size, '\0');
-    MultiByteToWideChar(CP_UTF8, 0, input.c_str(), -1, &result[0], size);
+    int size = MultiByteToWideChar(CP_UTF8, 0, input.data(), static_cast<int>(input.size()), NULL, 0);
+    std::wstring result(size, 0);
+    MultiByteToWideChar(CP_UTF8, 0, input.data(), static_cast<int>(input.size()), &result[0], size);
     return result;
 }

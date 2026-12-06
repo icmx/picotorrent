@@ -71,7 +71,7 @@
     "url": "URL",
     "next_announce": "Prochaine annonce",
     "scrape": "Scrapper",
-    "picotorrent_v_available": "PicoTorrent %s disponible",
+    "picotorrent_v_available": "PicoTorrent {0} disponible",
     "no_update_available": "Aucune mise à jour n'est disponible",
     "show_on_github": "Afficher sur GitHub",
     "new_version_available": "Une version plus récente de PicoTorrent est disponible.",

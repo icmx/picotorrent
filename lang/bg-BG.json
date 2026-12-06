@@ -54,7 +54,7 @@
     "proxy_hostnames": "Хостове на мрежови посредници",
     "client": "Клиент",
     "flags": "Флагове",
-    "picotorrent_v_available": "Налично е издание %s на PicoTorrent",
+    "picotorrent_v_available": "Налично е издание {0} на PicoTorrent",
     "no_update_available": "Няма ново издание",
     "new_version_available": "Налично е ново издание на PicoTorrent.",
     "ignore_update": "Пропускане на издание",

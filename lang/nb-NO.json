@@ -183,7 +183,7 @@
     "save_path": "Lagringsmappe",
     "picotorrent_description": "Bygd med kjærlighet ved bruk av Boost, Rasterbar-libtorrent, OpenSSL, og wxWidgets.",
     "proxy_peer_connections": "Mellomtjener-likemannstilkoblinger",
-    "picotorrent_v_available": "Pickotorrent %s tilgjengelig",
+    "picotorrent_v_available": "Pickotorrent {0} tilgjengelig",
     "confirm_remove_description": "Dette vil fjerne alle nedlastede filer fra torrent-en.",
     "state_checking_resume_data": "Sjekker gjenopptakelsesdata",
     "prompt_restart": "Start PicoTorrent på ny for å ta i bruk endringene.",

@@ -54,7 +54,7 @@
     "flags": "Bandeiras",
     "trackers": "Rastreadores",
     "next_announce": "Próximo anúncio",
-    "picotorrent_v_available": "PicoTorrent %s disponível",
+    "picotorrent_v_available": "PicoTorrent {0} disponível",
     "no_update_available": "Não há atualizações disponíveis",
     "show_on_github": "Mostrar no GitHub",
     "new_version_available": "Uma nova versão do PicoTorrent está disponível.",
