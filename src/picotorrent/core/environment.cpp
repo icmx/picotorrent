@@ -68,11 +68,6 @@ fs::path Environment::GetApplicationPath()
     return path;
 }
 
-fs::path Environment::GetCoreDbFilePath()
-{
-    return GetApplicationPath() / "coredb.sqlite";
-}
-
 std::string Environment::GetCurrentLocale()
 {
     TCHAR loc[512];

@@ -1,13 +1,49 @@
 #include "translator.hpp"
 
+#include <sstream>
+
 #include <boost/log/trivial.hpp>
 #include <nlohmann/json.hpp>
-#include <sqlite3.h>
 
 #include "../core/utils.hpp"
 
 using json = nlohmann::json;
 using pt::UI::Translator;
+
+namespace
+{
+    // rc stores resource names uppercased (SR-LATN-RS), so restore the usual
+    // locale casing: language lowercase, script title case, region uppercase
+    std::string RestoreLocaleCase(std::string const& name)
+    {
+        std::istringstream parts(name);
+        std::string part;
+        std::string result;
+
+        while (std::getline(parts, part, '-'))
+        {
+            for (char& c : part) { c = static_cast<char>(tolower(c)); }
+
+            bool isLanguage = result.empty();
+
+            if (!isLanguage && part.size() == 4)
+            {
+                // script, e.g. Latn
+                part[0] = static_cast<char>(toupper(part[0]));
+            }
+            else if (!isLanguage)
+            {
+                // region, e.g. RS
+                for (char& c : part) { c = static_cast<char>(toupper(c)); }
+            }
+
+            if (!isLanguage) { result += '-'; }
+            result += part;
+        }
+
+        return result;
+    }
+}
 
 Translator::Translator()
     : m_selectedLocale("en")
@@ -25,66 +61,67 @@ std::string Translator::GetLocale()
     return m_selectedLocale;
 }
 
-void Translator::LoadDatabase(std::filesystem::path const& filePath)
+void Translator::LoadEmbedded(HINSTANCE hInstance)
 {
-    std::string convertedPath = Utils::toStdString(filePath.wstring());
+    EnumResourceNames(
+        hInstance,
+        TEXT("LANGFILE"),
+        &Translator::EnumLanguageFiles,
+        reinterpret_cast<LONG_PTR>(this));
 
-    BOOST_LOG_TRIVIAL(info) << "Loading translations from " << convertedPath;
-
-    sqlite3* db = nullptr;
-
-    if (sqlite3_open(convertedPath.c_str(), &db) != SQLITE_OK)
-    {
-        BOOST_LOG_TRIVIAL(error) << "Failed to load translations database";
-        return;
-    }
-
-    sqlite3_exec(
-        db,
-        "SELECT locale, key, value FROM translations ORDER BY locale, key ASC",
-        &Translator::LoadDatabaseCallback,
-        this,
-        nullptr);
-
-    sqlite3_close(db);
+    BOOST_LOG_TRIVIAL(info) << "Loaded " << m_languages.size() << " embedded translations";
 }
 
-int Translator::LoadDatabaseCallback(void* user, int, char** data, char**)
+BOOL CALLBACK Translator::EnumLanguageFiles(HMODULE hModule, LPCTSTR lpszType, LPTSTR lpszName, LONG_PTR lParam)
 {
-    Translator* tr = static_cast<Translator*>(user);
+    if (IS_INTRESOURCE(lpszName)) { return TRUE; }
 
-    std::string loc = data[0];
-    std::string key = data[1];
-    std::wstring val = Utils::toStdWString(data[2]);
-    TCHAR localeNameBuffer[1024];
+    Translator* tr = reinterpret_cast<Translator*>(lParam);
 
-    if (tr->m_languages.find(loc) == tr->m_languages.end())
+    std::string loc = RestoreLocaleCase(Utils::toStdString(lpszName));
+
+    HRSRC rc = FindResource(hModule, lpszName, lpszType);
+    HGLOBAL data = LoadResource(hModule, rc);
+    const char* buffer = static_cast<const char*>(LockResource(data));
+    DWORD size = SizeofResource(hModule, rc);
+
+    json j = json::parse(buffer, buffer + size, nullptr, false);
+
+    if (j.is_discarded() || !j.is_object())
     {
-        Language l;
-        l.locale = loc;
-
-
-        int res = GetLocaleInfoEx(
-            Utils::toStdWString(l.locale).c_str(),
-            LOCALE_SLOCALIZEDLANGUAGENAME,
-            localeNameBuffer,
-            ARRAYSIZE(localeNameBuffer));
-
-        if (res > 0)
-        {
-            l.name = std::wstring(localeNameBuffer, res);
-        }
-        else
-        {
-            BOOST_LOG_TRIVIAL(error) << "GetLocaleInfoEx returned " << res << " for " << l.locale;
-        }
-
-        tr->m_languages.insert({ loc, l });
+        BOOST_LOG_TRIVIAL(error) << "Failed to parse embedded translations for " << loc;
+        return TRUE;
     }
 
-    tr->m_languages.at(loc).translations.insert({ key, val });
+    Language l;
+    l.locale = loc;
 
-    return SQLITE_OK;
+    TCHAR localeNameBuffer[1024];
+
+    int res = GetLocaleInfoEx(
+        Utils::toStdWString(l.locale).c_str(),
+        LOCALE_SLOCALIZEDLANGUAGENAME,
+        localeNameBuffer,
+        ARRAYSIZE(localeNameBuffer));
+
+    if (res > 0)
+    {
+        l.name = std::wstring(localeNameBuffer, res);
+    }
+    else
+    {
+        BOOST_LOG_TRIVIAL(error) << "GetLocaleInfoEx returned " << res << " for " << l.locale;
+    }
+
+    for (auto const& item : j.items())
+    {
+        if (!item.value().is_string()) { continue; }
+        l.translations.insert({ item.key(), Utils::toStdWString(item.value().get<std::string>()) });
+    }
+
+    tr->m_languages.insert({ loc, l });
+
+    return TRUE;
 }
 
 std::vector<Translator::Language> Translator::Languages()

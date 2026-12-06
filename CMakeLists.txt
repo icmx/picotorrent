@@ -74,17 +74,18 @@ set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /Zi")
 set(CMAKE_EXE_LINKER_FLAGS_RELEASE "/DEBUG /INCREMENTAL:NO /MAP /OPT:REF /OPT:ICF")
 set(CMAKE_SHARED_LINKER_FLAGS_RELEASE "/DEBUG /INCREMENTAL:NO /MAP /OPT:REF /OPT:ICF")
 
-add_executable(
-    PicoTorrent-coredb
-    src/l10n/main.cpp
-)
+# Embed translations as LANGFILE resources named by locale (rc uppercases names)
+file(GLOB PICO_LANG_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/lang/*.json")
+set(PICO_LANG_RC "${CMAKE_BINARY_DIR}/lang.rc")
+set(PICO_LANG_RC_CONTENT "")
 
-target_link_libraries(
-    PicoTorrent-coredb
-    PRIVATE
-    nlohmann_json::nlohmann_json
-    unofficial::sqlite3::sqlite3
-)
+foreach(lang_file ${PICO_LANG_FILES})
+    get_filename_component(lang_locale "${lang_file}" NAME_WE)
+    string(APPEND PICO_LANG_RC_CONTENT "${lang_locale} LANGFILE \"${lang_file}\"\n")
+endforeach()
+
+file(CONFIGURE OUTPUT "${PICO_LANG_RC}" CONTENT "${PICO_LANG_RC_CONTENT}" @ONLY)
+set_source_files_properties("${PICO_LANG_RC}" PROPERTIES OBJECT_DEPENDS "${PICO_LANG_FILES}")
 
 add_executable(
     PicoTorrent
@@ -96,6 +97,7 @@ add_executable(
     src/picotorrent/persistencemanager.cpp
     src/picotorrent/application.manifest
     src/picotorrent/resources.rc
+    ${PICO_LANG_RC}
 
     # API
     src/picotorrent/api/libpico.cpp
@@ -244,17 +246,3 @@ add_library(
 target_compile_definitions(Plugin_Updater PRIVATE -D_WIN32 -DUNICODE -DWIN32_LEAN_AND_MEAN)
 target_include_directories(Plugin_Updater PRIVATE include)
 target_link_libraries(Plugin_Updater PRIVATE PicoTorrent Comctl32)
-
-# Generate coredb
-file(GLOB PICO_LANG_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/lang/*.json")
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/lang-files.txt" CONTENT "${PICO_LANG_FILES}")
-
-add_custom_command(
-    OUTPUT "${CMAKE_BINARY_DIR}/coredb.sqlite"
-    COMMAND PicoTorrent-coredb "${CMAKE_SOURCE_DIR}/lang" "${CMAKE_BINARY_DIR}"
-    DEPENDS PicoTorrent-coredb ${PICO_LANG_FILES} "${CMAKE_BINARY_DIR}/lang-files.txt"
-    COMMENT "Generating coredb.sqlite"
-    VERBATIM
-)
-
-add_custom_target(coredb ALL DEPENDS "${CMAKE_BINARY_DIR}/coredb.sqlite")
