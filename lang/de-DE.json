@@ -73,6 +73,7 @@
     "scrape": "Scrapen",
     "picotorrent_v_available": "PicoTorrent {0} verfügbar",
     "no_update_available": "Kein Update verfügbar",
+    "update_check_failed": "Konnte nicht nach Updates suchen",
     "show_on_github": "Auf GitHub anzeigen",
     "new_version_available": "Eine neuere Version von PicoTorrent ist verfügbar.",
     "ignore_update": "Dieses Update ignorieren",
@@ -227,5 +228,8 @@
     "export": "Exportieren",
     "magnet_link_s": "Magnetlink(s)",
     "torrent_file_s": "Torrent Datei(en)",
-    "exported_magnet_link_s": "Exportierte magnet Link(s)"
+    "exported_magnet_link_s": "Exportierte magnet Link(s)",
+    "theme": "Design",
+    "light_theme": "Hell",
+    "follow_system_theme": "System"
 }

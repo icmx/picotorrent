@@ -73,6 +73,7 @@
     "scrape": "Informacijos surinkimas",
     "picotorrent_v_available": "Išleista „PicoTorrent {0}“",
     "no_update_available": "Naujinimų nėra",
+    "update_check_failed": "Nepavyko patikrinti, ar yra naujinimų",
     "show_on_github": "Parodyti „GitHub“ platformoje",
     "new_version_available": "Išleistas „PicoTorrent“ naujinimas.",
     "ignore_update": "Nepaisyti šio naujinimo",
@@ -223,5 +224,12 @@
     "file_filter_all_files": "Visos bylos (*.*)|*.*",
     "ip_filter_enabled": "IP adresų filtras: ✔️",
     "ip_filter_disabled": "IP adresų filtras: ❌",
-    "magnet_link_s": "Magnet saitas (-ai)"
+    "copyright_text": "© 2015-2021",
+    "export": "Eksportuoti",
+    "magnet_link_s": "Magnet saitas (-ai)",
+    "torrent_file_s": "Torento failas (-ai)",
+    "exported_magnet_link_s": "Eksportuotas (-i) magnet saitas (-ai)",
+    "theme": "Tema",
+    "light_theme": "Šviesi",
+    "follow_system_theme": "Sistemos"
 }

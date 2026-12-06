@@ -73,6 +73,7 @@
     "scrape": "Scrape",
     "picotorrent_v_available": "PicoTorrent {0} dostupan",
     "no_update_available": "Nema ažuriranja",
+    "update_check_failed": "Nije moguće provjeriti ažuriranja",
     "show_on_github": "Pregledaj na GitHub",
     "new_version_available": "Nova inačica PicoTorrent je dostupna.",
     "ignore_update": "Ignoriraj ovo ažuriranje",
@@ -222,5 +223,13 @@
     "select_ip_filter_file": "Odaberi IP filter datoteku",
     "file_filter_all_files": "Sve datoteke (*.*)|*.*",
     "ip_filter_enabled": "IP filter: ✔️",
-    "ip_filter_disabled": "IP filter: ❌"
+    "ip_filter_disabled": "IP filter: ❌",
+    "copyright_text": "© 2015-2021",
+    "export": "Izvezi",
+    "magnet_link_s": "Magnet link(ovi)",
+    "torrent_file_s": "Torrent datoteka(e)",
+    "exported_magnet_link_s": "Izvezeni magnet link(ovi)",
+    "theme": "Tema",
+    "light_theme": "Svijetla",
+    "follow_system_theme": "Sustav"
 }

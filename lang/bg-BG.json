@@ -73,6 +73,7 @@
     "scrape": "Заявка за scrape",
     "picotorrent_v_available": "Налично е издание {0} на PicoTorrent",
     "no_update_available": "Няма ново издание",
+    "update_check_failed": "Неуспешна проверка за обновяване",
     "show_on_github": "Отваряне на GitHub",
     "new_version_available": "Налично е ново издание на PicoTorrent.",
     "ignore_update": "Пропускане на издание",
@@ -227,5 +228,8 @@
     "export": "Изнасяне",
     "magnet_link_s": "Магнитни препратки",
     "torrent_file_s": "Файл на торент",
-    "exported_magnet_link_s": "Изнесени магнитни препратки"
+    "exported_magnet_link_s": "Изнесени магнитни препратки",
+    "theme": "Тема",
+    "light_theme": "Светла",
+    "follow_system_theme": "Системна"
 }

@@ -73,6 +73,7 @@
     "scrape": "לגרד",
     "picotorrent_v_available": "PicoTorrent {0} זמין",
     "no_update_available": "אין עדכון זמין",
+    "update_check_failed": "לא ניתן לבדוק עדכונים",
     "show_on_github": "הצג בGitHub",
     "new_version_available": "גרסה חדשה של PicoTorrent זמינה.",
     "ignore_update": "התעלם מעדכון זה",
@@ -222,5 +223,13 @@
     "select_ip_filter_file": "בחר קובץ מסנן IP",
     "file_filter_all_files": "כל הקבצים (*.*)|*.*",
     "ip_filter_enabled": "מסנן IP: ✔️",
-    "ip_filter_disabled": "מסנן IP: ❌"
+    "ip_filter_disabled": "מסנן IP: ❌",
+    "copyright_text": "© 2015-2021",
+    "export": "ייצא",
+    "magnet_link_s": "קישור/י מגנט",
+    "torrent_file_s": "קובץ/י טורנט",
+    "exported_magnet_link_s": "קישור/י מגנט שיוצאו",
+    "theme": "ערכת נושא",
+    "light_theme": "בהיר",
+    "follow_system_theme": "מערכת"
 }

@@ -73,6 +73,7 @@
     "scrape": "Schrapen",
     "picotorrent_v_available": "PicoTorrent {0} beschikbaar",
     "no_update_available": "Geen update beschikbaar",
+    "update_check_failed": "Kan niet controleren op updates",
     "show_on_github": "Weergeven op GitHub",
     "new_version_available": "Er is een nieuwere versie van PicoTorrent beschikbaar.",
     "ignore_update": "Negeer deze update",
@@ -227,5 +228,8 @@
     "export": "Exporteren",
     "magnet_link_s": "Magnet link(s)",
     "torrent_file_s": "Torrentbestand(en)",
-    "exported_magnet_link_s": "Geëxporteerde magnetlinks"
+    "exported_magnet_link_s": "Geëxporteerde magnetlinks",
+    "theme": "Thema",
+    "light_theme": "Licht",
+    "follow_system_theme": "Systeem"
 }

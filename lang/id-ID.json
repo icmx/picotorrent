@@ -73,6 +73,7 @@
     "scrape": "Scrape",
     "picotorrent_v_available": "PicoTorrent {0} tersedia",
     "no_update_available": "Pembaruan tidak tersedia",
+    "update_check_failed": "Tidak dapat memeriksa pembaruan",
     "show_on_github": "Tampilkan di GitHub",
     "new_version_available": "Versi terbaru dari PicoTorrent telah tersedia.",
     "ignore_update": "Abaikan pembaruan ini",
@@ -224,5 +225,11 @@
     "ip_filter_enabled": "Filter IP: ✔️",
     "ip_filter_disabled": "Filter IP: ❌",
     "copyright_text": "© 2015-2021",
-    "magnet_link_s": "Tautan magnet"
+    "export": "Ekspor",
+    "magnet_link_s": "Tautan magnet",
+    "torrent_file_s": "Berkas torrent",
+    "exported_magnet_link_s": "Tautan magnet yang diekspor",
+    "theme": "Tema",
+    "light_theme": "Terang",
+    "follow_system_theme": "Sistem"
 }

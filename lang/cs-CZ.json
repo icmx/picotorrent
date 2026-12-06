@@ -73,6 +73,7 @@
     "scrape": "Vyřadit",
     "picotorrent_v_available": "PicoTorrent {0} je dostupná",
     "no_update_available": "Aktualizace není k dispozici",
+    "update_check_failed": "Nepodařilo se zkontrolovat aktualizace",
     "show_on_github": "Zobrazit na GitHub",
     "new_version_available": "Je k dispozici nová verze PicoTorrent.",
     "ignore_update": "Ignorovat tuto aktualizaci",
@@ -222,5 +223,13 @@
     "select_ip_filter_file": "Vybrat soubor s filtrem IP",
     "file_filter_all_files": "Všechny soubory (*.*)|*.*",
     "ip_filter_enabled": "Filtr IP: ✔️",
-    "ip_filter_disabled": "Filtr IP: ❌"
+    "ip_filter_disabled": "Filtr IP: ❌",
+    "copyright_text": "© 2015-2021",
+    "export": "Exportovat",
+    "magnet_link_s": "Magnet odkaz(y)",
+    "torrent_file_s": "Soubor(y) torrentu",
+    "exported_magnet_link_s": "Exportované magnet odkazy",
+    "theme": "Motiv",
+    "light_theme": "Světlý",
+    "follow_system_theme": "Systémový"
 }

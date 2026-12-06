@@ -73,6 +73,7 @@
     "scrape": "Scrape-запрос",
     "picotorrent_v_available": "PicoTorrent {0} доступен",
     "no_update_available": "Нет доступных обновлений",
+    "update_check_failed": "Не удалось проверить обновления",
     "show_on_github": "Открыть на GitHub",
     "new_version_available": "Доступна новая версия PicoTorrent.",
     "ignore_update": "Пропустить это обновление",
@@ -227,5 +228,8 @@
     "export": "Экспортировать",
     "magnet_link_s": "Magnet-ссылка(и)",
     "torrent_file_s": "Торрент-файл(ы)",
-    "exported_magnet_link_s": "Экспортированные Magnet-сслыки"
+    "exported_magnet_link_s": "Экспортированные Magnet-сслыки",
+    "theme": "Тема",
+    "light_theme": "Светлая",
+    "follow_system_theme": "Системная"
 }

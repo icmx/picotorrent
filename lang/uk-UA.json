@@ -73,6 +73,7 @@
     "scrape": "Запит стану",
     "picotorrent_v_available": "Доступна версія PicoTorrent {0}",
     "no_update_available": "Немає оновлень",
+    "update_check_failed": "Не вдалося перевірити оновлення",
     "show_on_github": "Показати на GitHub",
     "new_version_available": "Доступна нова версія PicoTorrent.",
     "ignore_update": "Пропустити це оновлення",
@@ -223,5 +224,12 @@
     "file_filter_all_files": "Усі файли (*.*)|*.*",
     "ip_filter_enabled": "Фільтр IP-адрес: ✔️",
     "ip_filter_disabled": "Фільтр IP-адрес: ❌",
-    "magnet_link_s": "Magnet-посилання"
+    "copyright_text": "© 2015-2021",
+    "export": "Експортувати",
+    "magnet_link_s": "Magnet-посилання",
+    "torrent_file_s": "Торрент-файл(и)",
+    "exported_magnet_link_s": "Експортовані magnet-посилання",
+    "theme": "Тема",
+    "light_theme": "Світла",
+    "follow_system_theme": "Системна"
 }

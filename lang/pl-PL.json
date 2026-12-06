@@ -73,6 +73,7 @@
     "scrape": "Zeskrob",
     "picotorrent_v_available": "Dostępna aktualizacja do PicoTorrent {0}",
     "no_update_available": "Twój klient jest aktualny",
+    "update_check_failed": "Nie można sprawdzić dostępności aktualizacji",
     "show_on_github": "Pokaż na githubie",
     "new_version_available": "Nowsza wersja PicoTorrent jest dostępna.",
     "ignore_update": "Ignoruj tą aktualizację",
@@ -224,5 +225,11 @@
     "ip_filter_enabled": "Filtr IP: ✔️",
     "ip_filter_disabled": "Filtr IP: ❌",
     "copyright_text": "© 2015-2021",
-    "magnet_link_s": "Magnetlink(i)"
+    "export": "Eksportuj",
+    "magnet_link_s": "Magnetlink(i)",
+    "torrent_file_s": "Plik(i) torrent",
+    "exported_magnet_link_s": "Wyeksportowane magnetlink(i)",
+    "theme": "Motyw",
+    "light_theme": "Jasny",
+    "follow_system_theme": "Systemowy"
 }

@@ -73,6 +73,7 @@
     "scrape": "Zahodiť",
     "picotorrent_v_available": "PicoTorrent {0} je dostupný",
     "no_update_available": "Používate najnovšiu verziu",
+    "update_check_failed": "Nepodarilo sa skontrolovať aktualizácie",
     "show_on_github": "Zobraziť na GitHub",
     "new_version_available": "Je dostupná nová verzia PicoTorrent.",
     "ignore_update": "Ignorovať túto aktualizáciu",
@@ -227,5 +228,8 @@
     "export": "Exportovať",
     "magnet_link_s": "Link(y) magnetu",
     "torrent_file_s": "Súbory torrentu",
-    "exported_magnet_link_s": "Exportované linky magnetu"
+    "exported_magnet_link_s": "Exportované linky magnetu",
+    "theme": "Motív",
+    "light_theme": "Svetlý",
+    "follow_system_theme": "Systémový"
 }

@@ -73,6 +73,7 @@
     "scrape": "النزع",
     "picotorrent_v_available": "بيكوتورنت {0} متوفر",
     "no_update_available": "لا تحديث موجود",
+    "update_check_failed": "تعذر التحقق من وجود تحديثات",
     "show_on_github": "المعاينة في موقع GitHub",
     "new_version_available": "تحديث جديد من بيكوتورنت متوفر.",
     "ignore_update": "تخطى هذا التحديث",
@@ -223,5 +224,12 @@
     "file_filter_all_files": "جميع الملفات (*.*)|*.*",
     "ip_filter_enabled": "فلتر الIP: ✔️",
     "ip_filter_disabled": "فلتر الIP: ❌",
-    "magnet_link_s": "رابط ممغنط"
+    "copyright_text": "© 2015-2021",
+    "export": "تصدير",
+    "magnet_link_s": "رابط ممغنط",
+    "torrent_file_s": "ملف(ات) بذرة",
+    "exported_magnet_link_s": "روابط ممغنطة مصدرة",
+    "theme": "السمة",
+    "light_theme": "فاتح",
+    "follow_system_theme": "النظام"
 }

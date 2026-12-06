@@ -73,6 +73,7 @@
     "scrape": "Scrape",
     "picotorrent_v_available": "PicoTorrent {0} je dostupan",
     "no_update_available": "Nema dostupnog ažuriranja",
+    "update_check_failed": "Nije moguće proveriti ažuriranja",
     "show_on_github": "Prikaži na GitHub-u",
     "new_version_available": "Novija verzija PicoTorrent-a je dostupna.",
     "ignore_update": "Zanemari ovo ažuriranje",
@@ -227,5 +228,8 @@
     "export": "Izvezi",
     "magnet_link_s": "Magnet link(ovi)",
     "torrent_file_s": "Torent fajl(ovi)",
-    "exported_magnet_link_s": "Izvezeni magnet link(ovi)"
+    "exported_magnet_link_s": "Izvezeni magnet link(ovi)",
+    "theme": "Tema",
+    "light_theme": "Svetla",
+    "follow_system_theme": "Sistemska"
 }

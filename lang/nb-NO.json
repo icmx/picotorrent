@@ -73,6 +73,7 @@
     "scrape": "Samle inn data",
     "picotorrent_v_available": "Pickotorrent {0} tilgjengelig",
     "no_update_available": "Ingen nye versjoner",
+    "update_check_failed": "Kunne ikke se etter oppdateringer",
     "show_on_github": "Vis på GitHub",
     "new_version_available": "En nyeere versjon av PicoTorrent er tilgjengelig.",
     "ignore_update": "Ignorer denne oppgraderingen",
@@ -223,5 +224,12 @@
     "file_filter_all_files": "Alle filer (*.*)|*.*",
     "ip_filter_enabled": "IP-filter: ✔️",
     "ip_filter_disabled": "IP-filter: ❌",
-    "magnet_link_s": "Magnetlenke(r)"
+    "copyright_text": "© 2015-2021",
+    "export": "Eksporter",
+    "magnet_link_s": "Magnetlenke(r)",
+    "torrent_file_s": "Torrentfil(er)",
+    "exported_magnet_link_s": "Eksporterte magnetlenke(r)",
+    "theme": "Tema",
+    "light_theme": "Lyst",
+    "follow_system_theme": "System"
 }

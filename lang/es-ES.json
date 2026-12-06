@@ -73,6 +73,7 @@
     "scrape": "Raspar",
     "picotorrent_v_available": "PicoTorrent {0} disponible",
     "no_update_available": "Ninguna actualización disponible",
+    "update_check_failed": "No se pudieron buscar actualizaciones",
     "show_on_github": "Mostrar en GitHub",
     "new_version_available": "Una nueva versión de PicoTorrent está disponible.",
     "ignore_update": "Ignorar esta actualización",
@@ -223,5 +224,12 @@
     "file_filter_all_files": "Todos los archivos (*.*)|*.*",
     "ip_filter_enabled": "Filtro de IP: ✔️",
     "ip_filter_disabled": "Filtro de IP: ❌",
-    "magnet_link_s": "Enlace(s) magnético(s)"
+    "copyright_text": "© 2015-2021",
+    "export": "Exportar",
+    "magnet_link_s": "Enlace(s) magnético(s)",
+    "torrent_file_s": "Archivo(s) torrent",
+    "exported_magnet_link_s": "Enlace(s) magnético(s) exportado(s)",
+    "theme": "Tema",
+    "light_theme": "Claro",
+    "follow_system_theme": "Sistema"
 }
