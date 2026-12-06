@@ -8,6 +8,7 @@
 #include "../../bittorrent/torrentstatus.hpp"
 #include "../../core/utils.hpp"
 #include "../filters/torrentfilter.hpp"
+#include "../formatting.hpp"
 #include "../translator.hpp"
 
 using pt::BitTorrent::TorrentHandle;
@@ -308,14 +309,14 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
     }
     case Columns::Size:
     {
-        variant = Utils::toHumanFileSize(status.totalWanted);
+        variant = UI::FormatFileSize(status.totalWanted);
         break;
     }
     case Columns::SizeRemaining:
     {
         variant = status.totalWantedRemaining <= 0
             ? L"-"
-            : Utils::toHumanFileSize(status.totalWantedRemaining);
+            : UI::FormatFileSize(status.totalWantedRemaining);
         break;
     }
     case Columns::Status:
@@ -435,7 +436,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
 
         variant = fmt::format(
             i18n("per_second_format"),
-            Utils::toHumanFileSize(status.downloadPayloadRate));
+            UI::FormatFileSize(status.downloadPayloadRate));
 
         break;
     }
@@ -450,7 +451,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
 
         variant = fmt::format(
             i18n("per_second_format"),
-            Utils::toHumanFileSize(status.uploadPayloadRate));
+            UI::FormatFileSize(status.uploadPayloadRate));
 
         break;
     }

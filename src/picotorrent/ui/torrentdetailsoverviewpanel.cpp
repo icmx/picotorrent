@@ -12,6 +12,7 @@
 #include "../bittorrent/torrentstatus.hpp"
 #include "../core/utils.hpp"
 #include "../core/configuration.hpp"
+#include "formatting.hpp"
 #include "translator.hpp"
 #include "widgets/pieceprogressbar.hpp"
 
@@ -194,9 +195,9 @@ void TorrentDetailsOverviewPanel::Refresh(pt::BitTorrent::TorrentHandle* torrent
     m_lastDownload->SetLabel(activityDown);
     m_lastUpload->SetLabel(activityUp);
     m_totalDownload->SetLabel(
-        Utils::toHumanFileSize(status.allTimeDownload));
+        UI::FormatFileSize(status.allTimeDownload));
     m_totalUpload->SetLabel(
-        Utils::toHumanFileSize(status.allTimeUpload));
+        UI::FormatFileSize(status.allTimeUpload));
 
     if (auto tf = status.torrentFile.lock())
     {
@@ -211,13 +212,13 @@ void TorrentDetailsOverviewPanel::Refresh(pt::BitTorrent::TorrentHandle* torrent
             m_size->SetLabel(
                 fmt::format(
                     i18n("d_of_d"),
-                    Utils::toHumanFileSize(status.totalWanted),
-                    Utils::toHumanFileSize(tf->total_size())));
+                    UI::FormatFileSize(status.totalWanted),
+                    UI::FormatFileSize(tf->total_size())));
         }
         else
         {
             m_size->SetLabel(
-                Utils::toHumanFileSize(status.totalWanted));
+                UI::FormatFileSize(status.totalWanted));
         }
     }
 

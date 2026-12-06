@@ -3,8 +3,8 @@
 #include <fmt/format.h>
 #include <fmt/xchar.h>
 
+#include "formatting.hpp"
 #include "translator.hpp"
-#include "../core/utils.hpp"
 
 using pt::UI::StatusBar;
 
@@ -42,7 +42,7 @@ void StatusBar::UpdateTorrentCount(int64_t torrents)
 
 void StatusBar::UpdateTransferRates(int64_t downSpeed, int64_t upSpeed)
 {
-    SetStatusText(fmt::format(i18n("dl_s_ul_s"), Utils::toHumanFileSize(downSpeed), Utils::toHumanFileSize(upSpeed)), 2);
+    SetStatusText(fmt::format(i18n("dl_s_ul_s"), UI::FormatFileSize(downSpeed), UI::FormatFileSize(upSpeed)), 2);
 }
 
 void StatusBar::UpdateIPFilterStatus(bool enabled)

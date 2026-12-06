@@ -146,6 +146,7 @@ add_executable(
 
     # UI
     src/picotorrent/ui/console.cpp
+    src/picotorrent/ui/formatting.cpp
     src/picotorrent/ui/mainframe.cpp
     src/picotorrent/ui/statusbar.cpp
     src/picotorrent/ui/taskbaricon.cpp

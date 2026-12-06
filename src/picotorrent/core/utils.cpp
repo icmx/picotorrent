@@ -9,7 +9,6 @@
 
 #include <Windows.h>
 #include <ShlObj.h>
-#include <shlwapi.h>
 
 namespace fs = std::filesystem;
 
@@ -20,13 +19,6 @@ void Utils::openAndSelect(fs::path path)
     std::wstringstream ss;
     ss << L"explorer.exe /select,\"" << path.native() << L"\"";
     wxExecute(ss.str());
-}
-
-std::wstring Utils::toHumanFileSize(int64_t bytes)
-{
-    TCHAR buf[1024];
-    StrFormatByteSize64(bytes, buf, 1024);
-    return buf;
 }
 
 std::string Utils::toStdString(std::wstring const& input)
