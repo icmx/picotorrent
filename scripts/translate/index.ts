@@ -104,6 +104,10 @@ function findUsages(): Map<string, string[]> {
 }
 
 function validate(english: string, translated: unknown): string[] {
+  if (translated === undefined) {
+    return ['missing from the response'];
+  }
+
   if (typeof translated !== 'string' || translated.trim() === '') {
     return ['empty translation'];
   }
@@ -147,7 +151,7 @@ You translate the user interface of PicoTorrent, a BitTorrent client for Windows
 
 Rules:
 
-- Translate each requested key. Return only the translated strings.
+- Translate each requested key. Return a JSON object that maps each requested key to its translated string, and nothing else.
 - Keep placeholders such as {0}, {1}, {2} exactly as they are.
 - A single '&' marks the keyboard accelerator: keep exactly one '&' before a suitable letter, or, where customary for the language, append '(&X)' with the English accelerator letter. '&&' is a literal ampersand.
 - Keep line breaks, punctuation style, emoji and symbols.
@@ -201,15 +205,6 @@ async function request(
     });
   }
 
-  const properties = keys.map((key) => [key, { type: 'string' }]);
-
-  const schema = {
-    type: 'object',
-    properties: Object.fromEntries(properties),
-    required: keys,
-    additionalProperties: false,
-  };
-
   const response = await fetch(API_URL!, {
     method: 'POST',
     headers: {
@@ -220,10 +215,7 @@ async function request(
       model: MODEL,
       temperature: 0,
       messages,
-      response_format: {
-        type: 'json_schema',
-        json_schema: { name: 'translations', strict: true, schema },
-      },
+      response_format: { type: 'json_object' },
     }),
   });
 
@@ -234,8 +226,13 @@ async function request(
   }
 
   const data = await response.json();
+  const result = JSON.parse(data.choices[0].message.content);
 
-  return JSON.parse(data.choices[0].message.content);
+  if (typeof result !== 'object' || result === null) {
+    throw new Error('the response is not a JSON object');
+  }
+
+  return result;
 }
 
 async function translateLocale(
