@@ -79,8 +79,9 @@ std::string Environment::GetCurrentLocale()
         return "en";
     }
 
+    // res counts the terminating null
     return Utils::toStdString(
-        std::wstring(loc, res));
+        std::wstring(loc, res - 1));
 }
 
 fs::path Environment::GetDatabaseFilePath()
