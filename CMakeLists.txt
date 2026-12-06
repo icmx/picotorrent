@@ -161,6 +161,7 @@ add_executable(
     src/picotorrent/ui/torrentfilelistview.cpp
     src/picotorrent/ui/torrentlistview.cpp
     src/picotorrent/ui/translator.cpp
+    src/picotorrent/ui/updatechecker.cpp
 
     # Widgets
     src/picotorrent/ui/widgets/pieceprogressbar.cpp
