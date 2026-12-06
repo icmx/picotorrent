@@ -97,7 +97,6 @@
     "prompt_restart_title": "Omstart krävs",
     "amp_add_magnet_link_s": "&Lägg till magnetlänk(ar)",
     "add_magnet_link_s": "Lägg till magnetlänk(ar)",
-    "magnet_link_s": "Magnetlänk(ar)",
     "miscellaneous": "Övrigt",
     "start_with_windows": "Starta PicoTorrent med Windows",
     "start_position": "Startposition",
@@ -153,5 +152,6 @@
     "private": "Privat",
     "yes": "Ja",
     "no": "Nej",
-    "options": "Inställningar"
+    "options": "Inställningar",
+    "magnet_link_s": "Magnetlänk(ar)"
 }

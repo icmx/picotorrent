@@ -84,7 +84,6 @@
     "prompt_restart_title": "Repornire necesară",
     "amp_add_magnet_link_s": "&Add link-uri magnet",
     "add_magnet_link_s": "Adaugă link-uri magnet",
-    "magnet_link_s": "Link-uri magnet",
     "miscellaneous": "Diverse",
     "start_with_windows": "Pornește PicoTorrent cu Windows",
     "start_position": "Poziție de pornire",
@@ -107,5 +106,6 @@
     "move_completed_downloads": "Mută descarcările completare",
     "only_move_from_default_save_path": "Mută doar de la ruta de salvare implicită",
     "maximized": "Maximizat",
-    "options": "Opțiuni"
+    "options": "Opțiuni",
+    "magnet_link_s": "Link-uri magnet"
 }

@@ -90,7 +90,6 @@
     "prompt_restart_title": "Uudelleenkäynnistys",
     "amp_add_magnet_link_s": "&Lisää magnet-linkki",
     "add_magnet_link_s": "Lisää magnet-linkki",
-    "magnet_link_s": "Magnet-linkki",
     "miscellaneous": "Sekalaiset",
     "start_with_windows": "Käynnistä Windowsin käynnistyessä",
     "start_position": "Käynnistä tilaan",
@@ -136,5 +135,6 @@
     "skip_add_torrent_dialog": "Ohita 'Lisää torrentti' -dialogi",
     "start_torrent": "Käynnistä torrentti",
     "copy": "Kopioi",
-    "options": "Asetukset"
+    "options": "Asetukset",
+    "magnet_link_s": "Magnet-linkki"
 }

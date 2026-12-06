@@ -88,7 +88,6 @@
     "prompt_restart_title": "Վերսկսումը պահանջվում է",
     "amp_add_magnet_link_s": "&Ավելացնել magnet հղում(ներ)",
     "add_magnet_link_s": "Ավելացնել magnet հղում(ներ)",
-    "magnet_link_s": "Magnet հղում(ներ)",
     "miscellaneous": "Տարբեր",
     "start_with_windows": "Մեկնարկել PicoTorrent-ը Windows-ի հետ։",
     "start_position": "Սկսման դիրքը",
@@ -114,5 +113,6 @@
     "show_picotorrent_in_notification_area": "Ցույց տալ PicoTorrent-ը ծանուցման տարածքում",
     "minimize_to_notification_area": "Նվազեցնելը ծանուցման տարածք",
     "close_to_notification_area": "Փակել ծանուցման տարածքում",
-    "options": "Ընտրանքներ"
+    "options": "Ընտրանքներ",
+    "magnet_link_s": "Magnet հղում(ներ)"
 }

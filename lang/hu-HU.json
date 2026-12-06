@@ -88,7 +88,6 @@
     "prompt_restart_title": "Újraindítás szükséges",
     "amp_add_magnet_link_s": "&Mágnes link hozzáadása",
     "add_magnet_link_s": "Mágnes link hozzáadása",
-    "magnet_link_s": "Mágnes linkek",
     "miscellaneous": "Általános",
     "start_with_windows": "PicoTorrent indítása a Windows-szal",
     "start_position": "Indítás módja",
@@ -143,5 +142,6 @@
     "pause_on_low_disk_space": "Szüneteltetés kevés lemezterület esetén",
     "pause_on_low_disk_space_alert": "Szünetel (kevés lemezterület)",
     "network_adapter": "Hálózati interfész",
-    "options": "Beállítások"
+    "options": "Beállítások",
+    "magnet_link_s": "Mágnes linkek"
 }

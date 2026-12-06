@@ -84,7 +84,6 @@
     "prompt_restart_title": "Necessari reinici",
     "amp_add_magnet_link_s": "&Add enllaç(os) magnètic(s)",
     "add_magnet_link_s": "Afegeix enllaç(os) magnètic(s)",
-    "magnet_link_s": "Enllaç(os) magnètic(s)",
     "miscellaneous": "Divers",
     "start_with_windows": "Inicia PicoTorrent amb Windows",
     "start_position": "Pisició d'inici",
@@ -107,5 +106,6 @@
     "move_completed_downloads": "Moure descarregues completades",
     "only_move_from_default_save_path": "Només moure des de la ruta on guardar per defecte",
     "maximized": "Maximitzat",
-    "options": "Pcions"
+    "options": "Pcions",
+    "magnet_link_s": "Enllaç(os) magnètic(s)"
 }

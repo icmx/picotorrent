@@ -88,7 +88,6 @@
     "prompt_restart_title": "다시 시작하세요",
     "amp_add_magnet_link_s": "&마그넷 링크 추가",
     "add_magnet_link_s": "마그넷 링크 추가",
-    "magnet_link_s": "마그넷 링크",
     "miscellaneous": "기타",
     "start_with_windows": "Picotorrent 자동 시작",
     "start_position": "시작 위치",
@@ -115,5 +114,6 @@
     "show_picotorrent_in_notification_area": "PicoTorrent 알림 영역에 보이기",
     "minimize_to_notification_area": "최소화 시 알림 영역으로 이동",
     "close_to_notification_area": "닫으면 알림 영역으로 이동",
-    "options": "옵션"
+    "options": "옵션",
+    "magnet_link_s": "마그넷 링크"
 }
