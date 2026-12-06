@@ -105,6 +105,13 @@ void pt::UI::CheckForUpdate(wxWindow* parent, std::shared_ptr<Core::Configuratio
                 BOOST_LOG_TRIVIAL(warning) << "Update check returned status " << statusCode;
             }
 
+            // 0 means no response (network error)
+            if (statusCode == 0)
+            {
+                if (force) { ShowMessage(parentRef, i18n("update_check_failed")); }
+                return;
+            }
+
             json release = json::parse(body, nullptr, false);
 
             if (statusCode == 200 && release.is_object())
@@ -137,7 +144,7 @@ void pt::UI::CheckForUpdate(wxWindow* parent, std::shared_ptr<Core::Configuratio
                 }
             }
 
-            // Covers no newer version, 404 (no releases yet) and unusable responses
+            // Also reached on 404, which GitHub returns while there are no releases
             if (force)
             {
                 ShowMessage(parentRef, i18n("no_update_available"));
