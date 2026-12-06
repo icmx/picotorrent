@@ -12,3 +12,5 @@ tools
 *.suo
 *.sdf
 *.user
+
+.env
