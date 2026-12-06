@@ -12,11 +12,6 @@ class wxSingleInstanceChecker;
 
 namespace pt
 {
-namespace API
-{
-    class IPlugin;
-}
-
     class PersistenceManager;
 
     class Application : public wxApp
@@ -34,7 +29,6 @@ namespace API
         void WaitForPreviousInstance(long pid);
 
         pt::CommandLineOptions m_options;
-        std::vector<API::IPlugin*> m_plugins;
         std::unique_ptr<PersistenceManager> m_persistence;
         std::unique_ptr<wxSingleInstanceChecker> m_singleInstance;
     };

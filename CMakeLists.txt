@@ -99,9 +99,6 @@ add_executable(
     src/picotorrent/resources.rc
     ${PICO_LANG_RC}
 
-    # API
-    src/picotorrent/api/libpico.cpp
-
     # BitTorrent
     src/picotorrent/bittorrent/session.cpp
     src/picotorrent/bittorrent/torrenthandle.cpp
@@ -181,8 +178,6 @@ target_compile_definitions(
     -DWIN32
     -DWIN32_LEAN_AND_MEAN
 
-    -DLIBPICO_API_EXPORT
-
     -DPICO_GIT_COMMITISH=${PICO_GIT_COMMITISH}
     -DPICO_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
     -DPICO_VERSION_MINOR=${PROJECT_VERSION_MINOR}
@@ -190,13 +185,6 @@ target_compile_definitions(
 )
 
 target_compile_options(PicoTorrent PRIVATE /guard:cf /W4 /WX)
-
-target_include_directories(
-    PicoTorrent
-    PRIVATE
-
-    include
-)
 
 target_link_libraries(
     PicoTorrent
@@ -234,16 +222,3 @@ target_link_libraries(
 
     unofficial::sqlite3::sqlite3
 )
-
-set_property(TARGET PicoTorrent PROPERTY ENABLE_EXPORTS 1)
-
-# Plugins
-add_library(
-    Plugin_Updater
-    SHARED
-    src/plugins/updater/updater.cpp
-)
-
-target_compile_definitions(Plugin_Updater PRIVATE -D_WIN32 -DUNICODE -DWIN32_LEAN_AND_MEAN)
-target_include_directories(Plugin_Updater PRIVATE include)
-target_link_libraries(Plugin_Updater PRIVATE PicoTorrent Comctl32)
