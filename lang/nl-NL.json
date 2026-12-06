@@ -52,7 +52,7 @@
     "flags": "Vlaggen",
     "next_announce": "Volgende aankondiging",
     "scrape": "Schrapen",
-    "picotorrent_v_available": "PicoTorrent %s beschikbaar",
+    "picotorrent_v_available": "PicoTorrent {0} beschikbaar",
     "no_update_available": "Geen update beschikbaar",
     "show_on_github": "Weergeven op GitHub",
     "new_version_available": "Er is een nieuwere versie van PicoTorrent beschikbaar.",

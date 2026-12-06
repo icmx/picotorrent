@@ -61,7 +61,7 @@
     "url": "URL",
     "next_announce": "Ďalšie ohlásenie",
     "scrape": "Zahodiť",
-    "picotorrent_v_available": "PicoTorrent % je dostupný",
+    "picotorrent_v_available": "PicoTorrent {0} je dostupný",
     "show_on_github": "Zobraziť na GitHub",
     "new_version_available": "Je dostupná nová verzia PicoTorrent.",
     "ignore_update": "Ignorovať túto aktualizáciu",

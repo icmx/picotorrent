@@ -171,7 +171,7 @@
     "client": "Klient",
     "flags": "Značky",
     "next_announce": "Další announce",
-    "picotorrent_v_available": "PicoTorrent %je dostupná",
+    "picotorrent_v_available": "PicoTorrent {0} je dostupná",
     "no_update_available": "Aktualizace není k dispozici",
     "show_on_github": "Zobrazit na GitHub",
     "ignore_update": "Ignorovat tuto aktualizaci",

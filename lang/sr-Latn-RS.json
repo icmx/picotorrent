@@ -147,7 +147,7 @@
     "trackers": "Tragači",
     "next_announce": "Naredna najava",
     "scrape": "Scrape",
-    "picotorrent_v_available": "PicoTorrent %s je dostupan",
+    "picotorrent_v_available": "PicoTorrent {0} je dostupan",
     "no_update_available": "Nema dostupnog ažuriranja",
     "show_on_github": "Prikaži na GitHub-u",
     "new_version_available": "Novija verzija PicoTorrent-a je dostupna.",

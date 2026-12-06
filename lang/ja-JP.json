@@ -69,7 +69,7 @@
     "trackers": "トラッカー",
     "next_announce": "次に発表",
     "scrape": "スクレイプ",
-    "picotorrent_v_available": "PicoTorrent %s 利用可能な",
+    "picotorrent_v_available": "PicoTorrent {0} 利用可能な",
     "show_on_github": "GitHubで見せ",
     "new_version_available": "新しいバージョンのPicoTorrentが存在します。",
     "ignore_update": "この更新無視",
