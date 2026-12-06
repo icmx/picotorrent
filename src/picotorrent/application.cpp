@@ -102,7 +102,7 @@ bool Application::OnInit()
 
     // Load current locale
     pt::UI::Translator& translator = pt::UI::Translator::GetInstance();
-    translator.LoadDatabase(env->GetCoreDbFilePath());
+    translator.LoadEmbedded(GetModuleHandle(nullptr));
     translator.SetLocale(
         cfg->Get<std::string>("locale_name")
             .value_or(env->GetCurrentLocale()));
