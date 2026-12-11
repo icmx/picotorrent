@@ -233,7 +233,7 @@
     "export": "Экспортировать",
     "magnet_link_s": "Magnet-ссылка(и)",
     "torrent_file_s": "Торрент-файл(ы)",
-    "exported_magnet_link_s": "Экспортированные Magnet-сслыки",
+    "exported_magnet_link_s": "Экспортированные magnet-ссылки",
     "theme": "Тема",
     "light_theme": "Светлая",
     "follow_system_theme": "Системная"
