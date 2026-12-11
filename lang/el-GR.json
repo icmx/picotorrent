@@ -76,7 +76,6 @@
     "no_update_available": "Δεν υπάρχει διαθέσιμη ενημέρωση",
     "update_check_failed": "Αδυναμία ελέγχου για ενημερώσεις",
     "show_on_github": "Επίσκεψη GitHub",
-    "new_version_available": "Μια νέα έκδοση PicoTorrent είναι διαθέσημη.",
     "ignore_update": "Αγνόηση ενημέρωσης",
     "confirm_remove_description": "Διαγραφή μεταφορτωμένων αρχείων επιλεγμένου torrent.",
     "confirm_remove": "Επιβεβαίωση διαγραφής",

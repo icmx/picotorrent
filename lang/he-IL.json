@@ -76,7 +76,6 @@
     "no_update_available": "אין עדכון זמין",
     "update_check_failed": "לא ניתן לבדוק עדכונים",
     "show_on_github": "הצג בGitHub",
-    "new_version_available": "גרסה חדשה של PicoTorrent זמינה.",
     "ignore_update": "התעלם מעדכון זה",
     "confirm_remove_description": "פעולה זו תסיר את כל הקבצים של טורנט זה.",
     "confirm_remove": "אשר הסרה",

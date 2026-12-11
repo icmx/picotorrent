@@ -76,7 +76,6 @@
     "no_update_available": "更新はありません",
     "update_check_failed": "更新を確認できませんでした",
     "show_on_github": "GitHubで見せ",
-    "new_version_available": "新しいバージョンのPicoTorrentが存在します。",
     "ignore_update": "この更新無視",
     "confirm_remove_description": "これにより、このトレント用にダウンロードされたファイルがすべて削除されます。",
     "confirm_remove": "削除する確認",

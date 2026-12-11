@@ -76,7 +76,6 @@
     "no_update_available": "Nema ažuriranja",
     "update_check_failed": "Nije moguće provjeriti ažuriranja",
     "show_on_github": "Pregledaj na GitHub",
-    "new_version_available": "Nova inačica PicoTorrent je dostupna.",
     "ignore_update": "Ignoriraj ovo ažuriranje",
     "confirm_remove_description": "Ovo će uklonit sve preuzete datoteke za ovaj torrent.",
     "confirm_remove": "Potvrdi uklanjanje",

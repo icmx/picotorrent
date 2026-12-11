@@ -76,7 +76,6 @@
     "no_update_available": "ไม่มีอัปเดตใหม่",
     "update_check_failed": "ไม่สามารถตรวจสอบการอัปเดตได้",
     "show_on_github": "แสดงบน GitHub",
-    "new_version_available": "มี PicoTorrent เวอร์ชันใหม่พร้อมใช้งาน",
     "ignore_update": "ข้ามอัปเดตนี้",
     "confirm_remove_description": "การดำเนินการนี้จะลบไฟล์ที่ดาวน์โหลดไว้สำหรับทอร์เรนต์นี้ด้วย",
     "confirm_remove": "ยืนยันการลบ",

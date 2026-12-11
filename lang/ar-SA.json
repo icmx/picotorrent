@@ -76,7 +76,6 @@
     "no_update_available": "لا تحديث موجود",
     "update_check_failed": "تعذر التحقق من وجود تحديثات",
     "show_on_github": "المعاينة في موقع GitHub",
-    "new_version_available": "تحديث جديد من بيكوتورنت متوفر.",
     "ignore_update": "تخطى هذا التحديث",
     "confirm_remove_description": "هذا سيحذف أي ملف محمل عن طريق هذه البذرة.",
     "confirm_remove": "تأكيد الحذف",

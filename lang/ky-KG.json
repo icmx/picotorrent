@@ -76,7 +76,6 @@
     "no_update_available": "Жаңыртуулар жок",
     "update_check_failed": "Жаңыртууларды текшерүү мүмкүн болбоду",
     "show_on_github": "GitHub'да көрүү",
-    "new_version_available": "PicoTorrent'тин жаңы версиясы жеткиликтүү.",
     "ignore_update": "Бул жаңыртууну этибарга албоо",
     "confirm_remove_description": "Бул торрент үчүн жүктөлүп алынган бардык файлдар өчүрүлөт.",
     "confirm_remove": "Өчүрүүнү ырастоо",

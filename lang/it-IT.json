@@ -76,7 +76,6 @@
     "no_update_available": "Nessun aggiornamento disponibile",
     "update_check_failed": "Impossibile verificare gli aggiornamenti",
     "show_on_github": "Visualizza in GitHub",
-    "new_version_available": "È disponibile una nuova versione di PicoTorrent.",
     "ignore_update": "Ignora questo aggiornamento",
     "confirm_remove_description": "Questo rimuoverà tutti i file scaricati per questo torrent.",
     "confirm_remove": "Conferma rimozione",

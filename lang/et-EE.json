@@ -76,7 +76,6 @@
     "no_update_available": "Uuendusi pole saadaval",
     "update_check_failed": "Uuenduste kontrollimine ebaõnnestus",
     "show_on_github": "Näita GitHub'is",
-    "new_version_available": "Uuem PicoTorrent'i versioon on saadaval.",
     "ignore_update": "Väldi seda uuendust",
     "confirm_remove_description": "See eemaldab allalaaditud failid sellest torrentist.",
     "confirm_remove": "Kinnita eemaldamine",

@@ -76,7 +76,6 @@
     "no_update_available": "Geen update beschikbaar",
     "update_check_failed": "Kan niet controleren op updates",
     "show_on_github": "Weergeven op GitHub",
-    "new_version_available": "Er is een nieuwere versie van PicoTorrent beschikbaar.",
     "ignore_update": "Negeer deze update",
     "confirm_remove_description": "Dit zal alle bestanden verwijderen van deze torrent.",
     "confirm_remove": "Verwijdering bevestigen",

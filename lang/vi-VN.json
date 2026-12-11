@@ -76,7 +76,6 @@
     "no_update_available": "Không có bản cập nhật mới",
     "update_check_failed": "Không thể kiểm tra bản cập nhật",
     "show_on_github": "Xem trên GitHub",
-    "new_version_available": "Đã có phiên bản PicoTorrent mới hơn.",
     "ignore_update": "Bỏ qua bản cập nhật này",
     "confirm_remove_description": "Thao tác này sẽ xóa mọi tệp tin đã tải xuống của torrent này.",
     "confirm_remove": "Xác nhận xóa tệp tin",

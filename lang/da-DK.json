@@ -76,7 +76,6 @@
     "no_update_available": "Ingen opdatering tilgængelig",
     "update_check_failed": "Kunne ikke søge efter opdateringer",
     "show_on_github": "Vis på GitHub",
-    "new_version_available": "En nyere version af PicoTorrent er tilgængelig.",
     "ignore_update": "Ignorer denne opdatering",
     "confirm_remove_description": "Dette vil fjerne alle downloadede filer for denne torrent.",
     "confirm_remove": "Bekræft fjernelse",

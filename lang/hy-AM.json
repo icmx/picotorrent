@@ -76,7 +76,6 @@
     "no_update_available": "Թարմացումներ չկան",
     "update_check_failed": "Չհաջողվեց ստուգել թարմացումները",
     "show_on_github": "Ցույց տալ Github-ում",
-    "new_version_available": "Հասանելի է նոր տարբերակ",
     "ignore_update": "Անտեսել այս թարմացումը",
     "confirm_remove_description": "Սա կհեռացնի այս տոռենտի համար ներբեռնած բոլոր նիշքերը:",
     "confirm_remove": "Հաստատել հեռացումը",

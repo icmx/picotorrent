@@ -76,7 +76,6 @@
     "no_update_available": "Používate najnovšiu verziu",
     "update_check_failed": "Nepodarilo sa skontrolovať aktualizácie",
     "show_on_github": "Zobraziť na GitHub",
-    "new_version_available": "Je dostupná nová verzia PicoTorrent.",
     "ignore_update": "Ignorovať túto aktualizáciu",
     "confirm_remove_description": "Táto voľba odstráni všetky stiahnuté súbory týmto torrentom.",
     "confirm_remove": "Potvrdiť odstránenie",

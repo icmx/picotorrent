@@ -76,7 +76,6 @@
     "no_update_available": "कोई अद्यतन उपलब्ध नहीं है",
     "update_check_failed": "अद्यतन की जाँच नहीं की जा सकी",
     "show_on_github": "GitHub पर दिखाएँ",
-    "new_version_available": "PicoTorrent का एक नया संस्करण उपलब्ध है।",
     "ignore_update": "इस अद्यतन को अनदेखा करें",
     "confirm_remove_description": "यह इस टोरेंट के लिए किसी भी डाउनलोड की गई फाइल को हटा देगा।",
     "confirm_remove": "हटाने की पुष्टि करें",

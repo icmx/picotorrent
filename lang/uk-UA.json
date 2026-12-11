@@ -76,7 +76,6 @@
     "no_update_available": "Немає оновлень",
     "update_check_failed": "Не вдалося перевірити оновлення",
     "show_on_github": "Показати на GitHub",
-    "new_version_available": "Доступна нова версія PicoTorrent.",
     "ignore_update": "Пропустити це оновлення",
     "confirm_remove_description": "Дія видалить усі завантажені файли цього торрента.",
     "confirm_remove": "Підтвердити видалення",

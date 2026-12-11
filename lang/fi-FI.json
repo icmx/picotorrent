@@ -76,7 +76,6 @@
     "no_update_available": "Päivityksiä ei löytynyt",
     "update_check_failed": "Päivitysten tarkistus epäonnistui",
     "show_on_github": "Näytä GitHubissa",
-    "new_version_available": "Uusi versio PicoTorrentista on saatavilla.",
     "ignore_update": "Piilota tämä päivitys",
     "confirm_remove_description": "Tämä poistaa torrentin lataamat tiedostot.",
     "confirm_remove": "Varmista poistaminen",

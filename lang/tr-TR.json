@@ -76,7 +76,6 @@
     "no_update_available": "Yeni sürüm yok",
     "update_check_failed": "Güncellemeler kontrol edilemedi",
     "show_on_github": "GitHub üzerinde göster",
-    "new_version_available": "Yeni bir PicoTorrent versiyonu mevcut.",
     "ignore_update": "Bu güncellemeyi yoksay",
     "confirm_remove_description": "Bu seçenek bütün indirilen torrent verilerini siler.",
     "confirm_remove": "Silmeyi kabul et",

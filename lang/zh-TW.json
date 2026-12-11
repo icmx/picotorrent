@@ -76,7 +76,6 @@
     "no_update_available": "沒有可用的更新",
     "update_check_failed": "無法檢查更新",
     "show_on_github": "在 GitHub 上顯示",
-    "new_version_available": "有較新版本的 PicoTorrent 可供使用。",
     "ignore_update": "忽略此更新",
     "confirm_remove_description": "這將會刪除所有此種子已下載的檔案。",
     "confirm_remove": "確認刪除",
