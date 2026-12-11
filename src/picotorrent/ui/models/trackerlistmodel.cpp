@@ -331,7 +331,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 
         variant = li->numDownloaded >= 0
             ? std::to_wstring(li->numDownloaded)
-            : i18n("not_available");
+            : L"-";
         break;
     }
     case Column::NumLeeches:
@@ -343,7 +343,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 
         variant = li->numLeeches >= 0
             ? std::to_wstring(li->numLeeches)
-            : i18n("not_available");
+            : L"-";
         break;
     }
     case Column::NumSeeds:
@@ -355,7 +355,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 
         variant = li->numSeeds >= 0
             ? std::to_wstring(li->numSeeds)
-            : i18n("not_available");
+            : L"-";
         break;
     }
     case Column::Fails:
