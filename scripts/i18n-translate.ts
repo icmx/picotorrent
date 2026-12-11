@@ -1,12 +1,12 @@
 // Fills missing strings in lang/*.json through an OpenAI-compatible
 // chat completions API.
-// Usage: node scripts/translate/index.ts [locale...] [--keys key1,key2]
+// Usage: node scripts/i18n-translate.ts [locale...] [--keys key1,key2]
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-const ROOT = path.resolve(import.meta.dirname, '../..');
+const ROOT = path.resolve(import.meta.dirname, '..');
 const LANG_DIR = path.join(ROOT, 'lang');
 const SRC_DIR = path.join(ROOT, 'src');
 const ENV_FILE = path.join(ROOT, '.env');
