@@ -182,7 +182,7 @@
   "status_bar.ip_filter_disabled": "IP filtresi: ❌",
   "status_bar.ip_filter_enabled": "IP filtresi: ✔️",
   "status_bar.torrents": "{0} torrent",
-  "status_bar.transfer_speed": "İL: {9}/s, YL:{1}/s",
+  "status_bar.transfer_speed": "İL: {0}/s, YL: {1}/s",
   "torrent_details.overview.comment": "Yorum",
   "torrent_details.overview.info_hash": "Info hash (torrent'in doğruluğunu kontrol etmek)",
   "torrent_details.overview.last_activity.just_now": "az önce",

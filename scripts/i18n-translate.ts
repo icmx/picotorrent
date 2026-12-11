@@ -1,12 +1,12 @@
 // Fills missing strings in lang/*.json through an OpenAI-compatible
 // chat completions API.
-// Usage: node scripts/translate/index.ts [locale...] [--keys key1,key2]
+// Usage: node scripts/i18n-translate.ts [locale...] [--keys key1,key2]
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-const ROOT = path.resolve(import.meta.dirname, '../..');
+const ROOT = path.resolve(import.meta.dirname, '..');
 const LANG_DIR = path.join(ROOT, 'lang');
 const SRC_DIR = path.join(ROOT, 'src');
 const ENV_FILE = path.join(ROOT, '.env');
@@ -16,14 +16,15 @@ if (fs.existsSync(ENV_FILE)) {
   process.loadEnvFile(ENV_FILE);
 }
 
-const API_URL = process.env.PICOTORRENT_TRANSLATE_API_URL;
-const API_KEY = process.env.PICOTORRENT_TRANSLATE_API_KEY;
-const MODEL = process.env.PICOTORRENT_TRANSLATE_MODEL;
+const API_URL = process.env.PICOTORRENT_I18N_TRANSLATE_API_URL;
+const API_KEY = process.env.PICOTORRENT_I18N_TRANSLATE_API_KEY;
+const MODEL = process.env.PICOTORRENT_I18N_TRANSLATE_MODEL;
 
 if (!API_URL || !API_KEY || !MODEL) {
   console.error(
-    'Set PICOTORRENT_TRANSLATE_API_URL, PICOTORRENT_TRANSLATE_API_KEY ' +
-      'and PICOTORRENT_TRANSLATE_MODEL in the environment or in .env',
+    'Set PICOTORRENT_I18N_TRANSLATE_API_URL, ' +
+      'PICOTORRENT_I18N_TRANSLATE_API_KEY and ' +
+      'PICOTORRENT_I18N_TRANSLATE_MODEL in the environment or in .env',
   );
   process.exit(1);
 }
@@ -113,27 +114,27 @@ function validate(english: string, translated: unknown): string[] {
     return ['empty translation'];
   }
 
-  const placeholders = (text: string): string =>
+  const listPlaceholders = (text: string): string =>
     (text.match(/\{\d+\}/g) ?? []).sort().join(' ');
-  const accelerators = (text: string): number =>
+  const countAccelerators = (text: string): number =>
     text.replaceAll('&&', '').split('&').length - 1;
-  const newlines = (text: string): number => text.split('\n').length - 1;
+  const countNewlines = (text: string): number => text.split('\n').length - 1;
   const errors: string[] = [];
 
-  if (placeholders(english) !== placeholders(translated)) {
-    const expected = placeholders(english) || 'none';
+  if (listPlaceholders(english) !== listPlaceholders(translated)) {
+    const expected = listPlaceholders(english) || 'none';
 
     errors.push(`placeholders must be exactly: ${expected}`);
   }
 
-  if (accelerators(english) !== accelerators(translated)) {
-    const expected = accelerators(english);
+  if (countAccelerators(english) !== countAccelerators(translated)) {
+    const expected = countAccelerators(english);
 
     errors.push(`must contain exactly ${expected} single '&' accelerator(s)`);
   }
 
-  if (newlines(english) !== newlines(translated)) {
-    errors.push(`must contain exactly ${newlines(english)} line break(s)`);
+  if (countNewlines(english) !== countNewlines(translated)) {
+    errors.push(`must contain exactly ${countNewlines(english)} line break(s)`);
   }
 
   if (translated.length > english.length * 3 + 10) {
@@ -143,7 +144,7 @@ function validate(english: string, translated: unknown): string[] {
   return errors;
 }
 
-function systemPrompt(locale: string): string {
+function buildSystemPrompt(locale: string): string {
   const language = new Intl.DisplayNames(['en'], { type: 'language' })
     .of(locale);
 
@@ -194,7 +195,7 @@ async function request(
   };
 
   const messages = [
-    { role: 'system', content: systemPrompt(locale) },
+    { role: 'system', content: buildSystemPrompt(locale) },
     { role: 'user', content: JSON.stringify(input, null, 2) },
   ];
 
@@ -310,7 +311,7 @@ function isLocaleTag(tag: string): boolean {
   }
 }
 
-function allLocales(): string[] {
+function listLocales(): string[] {
   return fs
     .readdirSync(LANG_DIR)
     .filter((file) => file.endsWith('.json'))
@@ -328,7 +329,7 @@ if (unknownKeys.length > 0) {
 let locales = positionals;
 
 if (locales.length === 0) {
-  locales = allLocales();
+  locales = listLocales();
 }
 
 const usages = findUsages();
