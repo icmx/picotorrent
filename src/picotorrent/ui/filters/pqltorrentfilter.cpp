@@ -406,16 +406,17 @@ PqlTorrentFilter::~PqlTorrentFilter()
 std::unique_ptr<pt::UI::Filters::TorrentFilter> PqlTorrentFilter::Create(std::string const& input, std::string* error)
 {
     antlr4::ANTLRInputStream inputStream(input);
+    ExceptionErrorListener errorListener;
 
     pt::PQL::QueryLexer lexer(&inputStream);
     lexer.removeErrorListeners();
-    lexer.addErrorListener(new ExceptionErrorListener());
+    lexer.addErrorListener(&errorListener);
 
     antlr4::CommonTokenStream tokens(&lexer);
 
     pt::PQL::QueryParser parser(&tokens);
     parser.removeErrorListeners();
-    parser.addErrorListener(new ExceptionErrorListener());
+    parser.addErrorListener(&errorListener);
 
     try
     {

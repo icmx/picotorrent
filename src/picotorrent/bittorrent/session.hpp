@@ -158,8 +158,8 @@ namespace BitTorrent
         void UpdateTorrentLabel(TorrentHandle*);
 
         wxEvtHandler* m_parent;
-        wxTimer* m_timer;
-        wxTimer* m_resumeDataTimer;
+        std::unique_ptr<wxTimer> m_timer;
+        std::unique_ptr<wxTimer> m_resumeDataTimer;
 
         std::unique_ptr<libtorrent::session> m_session;
         std::shared_ptr<Core::Database> m_db;

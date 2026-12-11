@@ -173,7 +173,8 @@ bool Environment::IsInstalled()
     }
 
     TCHAR installDirectory[MAX_PATH];
-    DWORD bufSize = MAX_PATH;
+    // Size is in bytes; keep room for a terminator the value may lack
+    DWORD bufSize = sizeof(installDirectory) - sizeof(TCHAR);
 
     lStatus = RegQueryValueEx(
         hKey,
@@ -191,6 +192,8 @@ bool Environment::IsInstalled()
         }
         return false;
     }
+
+    installDirectory[bufSize / sizeof(TCHAR)] = TEXT('\0');
 
     TCHAR currentLocation[MAX_PATH];
     GetModuleFileName(nullptr, currentLocation, ARRAYSIZE(currentLocation));

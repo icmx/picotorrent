@@ -328,6 +328,9 @@ AddTorrentDialog::~AddTorrentDialog()
 
     // Remove all entries except the last 5
     m_db->Execute("DELETE FROM path_history WHERE id NOT IN (SELECT id FROM path_history WHERE type = 'add_torrent_dialog' ORDER BY timestamp DESC LIMIT 5)");
+
+    // Still set if the torrent was not added
+    delete m_params.userdata.get<BitTorrent::AddParams>();
 }
 
 void AddTorrentDialog::MetadataFound(std::shared_ptr<lt::torrent_info> const& ti)
@@ -501,6 +504,10 @@ void AddTorrentDialog::OnOk(wxCommandEvent&)
         // unlikely since we should validate everything here in this
         // dialog, but to be safe.
         m_session->AddTorrent(m_params);
+
+        // The session owns the add params now
+        m_params.userdata = lt::client_data_t();
+
         Close();
     }
     catch (std::exception const& ex)

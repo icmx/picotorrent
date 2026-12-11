@@ -23,11 +23,6 @@ struct NetworkAdapter
     wxString ipv6;
 };
 
-struct Item
-{
-    int id = -1;
-};
-
 using pt::UI::Dialogs::PreferencesConnectionPage;
 
 PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shared_ptr<pt::Core::Configuration> cfg)
@@ -138,7 +133,7 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
         int row = m_listenInterfaces->GetItemCount();
         m_listenInterfaces->InsertItem(row, li.address);
         m_listenInterfaces->SetItem(row, 1, std::to_string(li.port));
-        m_listenInterfaces->SetItemPtrData(row, reinterpret_cast<wxUIntPtr>(new Item{li.id}));
+        m_listenInterfaces->SetItemData(row, li.id);
     }
 
     addInterface->Bind(
@@ -151,7 +146,7 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
                 int row = m_listenInterfaces->GetItemCount();
                 m_listenInterfaces->InsertItem(row, dlg.GetAddress());
                 m_listenInterfaces->SetItem(row, 1, std::to_string(dlg.GetPort()));
-                m_listenInterfaces->SetItemPtrData(row, reinterpret_cast<wxUIntPtr>(new Item()));
+                m_listenInterfaces->SetItemData(row, -1);
             }
         });
 
@@ -185,7 +180,7 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
                 return;
             }
 
-            int id = reinterpret_cast<Item*>(m_listenInterfaces->GetItemData(sel))->id;
+            int id = static_cast<int>(m_listenInterfaces->GetItemData(sel));
             m_listenInterfaces->DeleteItem(sel);
 
             if (id > 0)
@@ -210,7 +205,7 @@ void PreferencesConnectionPage::Save(bool* restartRequired)
     {
         Core::Configuration::ListenInterface li;
         li.address = m_listenInterfaces->GetItemText(i, 0);
-        li.id = reinterpret_cast<Item*>(m_listenInterfaces->GetItemData(i))->id;
+        li.id = static_cast<int>(m_listenInterfaces->GetItemData(i));
         li.port = std::atoi(m_listenInterfaces->GetItemText(i, 1).c_str());
 
         m_cfg->UpsertListenInterface(li);
