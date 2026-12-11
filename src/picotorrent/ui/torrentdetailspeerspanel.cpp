@@ -17,12 +17,12 @@ TorrentDetailsPeersPanel::TorrentDetailsPeersPanel(wxWindow* parent, wxWindowID 
     m_peersView(new wxDataViewCtrl(this, wxID_ANY)),
     m_peersModel(new PeerListModel())
 {
-    m_peersView->AppendTextColumn(i18n("ip"), PeerListModel::Column::IP, wxDATAVIEW_CELL_INERT, FromDIP(110));
-    m_peersView->AppendTextColumn(i18n("client"), PeerListModel::Column::Client, wxDATAVIEW_CELL_INERT, FromDIP(140));
-    m_peersView->AppendTextColumn(i18n("flags"), PeerListModel::Column::Flags, wxDATAVIEW_CELL_INERT, FromDIP(80));
-    m_peersView->AppendTextColumn(i18n("dl"), PeerListModel::Column::DownloadRate, wxDATAVIEW_CELL_INERT, FromDIP(80), wxALIGN_RIGHT);
-    m_peersView->AppendTextColumn(i18n("ul"), PeerListModel::Column::UploadRate, wxDATAVIEW_CELL_INERT, FromDIP(80), wxALIGN_RIGHT);
-    m_peersView->AppendProgressColumn(i18n("progress"), PeerListModel::Column::Progress, wxDATAVIEW_CELL_INERT, FromDIP(100), wxALIGN_LEFT);
+    m_peersView->AppendTextColumn(i18n("torrent_details.peers.column.ip"), PeerListModel::Column::IP, wxDATAVIEW_CELL_INERT, FromDIP(110));
+    m_peersView->AppendTextColumn(i18n("torrent_details.peers.column.client"), PeerListModel::Column::Client, wxDATAVIEW_CELL_INERT, FromDIP(140));
+    m_peersView->AppendTextColumn(i18n("torrent_details.peers.column.flags"), PeerListModel::Column::Flags, wxDATAVIEW_CELL_INERT, FromDIP(80));
+    m_peersView->AppendTextColumn(i18n("torrent_details.peers.column.download_speed"), PeerListModel::Column::DownloadRate, wxDATAVIEW_CELL_INERT, FromDIP(80), wxALIGN_RIGHT);
+    m_peersView->AppendTextColumn(i18n("torrent_details.peers.column.upload_speed"), PeerListModel::Column::UploadRate, wxDATAVIEW_CELL_INERT, FromDIP(80), wxALIGN_RIGHT);
+    m_peersView->AppendProgressColumn(i18n("torrent_details.peers.column.progress"), PeerListModel::Column::Progress, wxDATAVIEW_CELL_INERT, FromDIP(100), wxALIGN_LEFT);
 
     // Ugly hack to prevent the last "real" column from stretching.
     m_peersView->AppendColumn(new wxDataViewColumn(wxEmptyString, new wxDataViewTextRenderer(), PeerListModel::Column::_Max, 0));

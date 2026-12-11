@@ -274,23 +274,23 @@ void FileStorageModel::GetValue(wxVariant &variant, const wxDataViewItem &item, 
     case Columns::Priority:
         if (node->priority == libtorrent::dont_download)
         {
-            variant = i18n("do_not_download");
+            variant = i18n("file_list.priority.do_not_download");
         }
         else if (node->priority == libtorrent::low_priority)
         {
-            variant = i18n("low");
+            variant = i18n("file_list.priority.low");
         }
         else if (node->priority == libtorrent::default_priority)
         {
-            variant = i18n("normal");
+            variant = i18n("file_list.priority.normal");
         }
         else if (node->priority == libtorrent::top_priority)
         {
-            variant = i18n("maximum");
+            variant = i18n("file_list.priority.maximum");
         }
         else
         {
-            variant = i18n("unknown");
+            variant = i18n("file_list.priority.unknown");
         }
 
         break;

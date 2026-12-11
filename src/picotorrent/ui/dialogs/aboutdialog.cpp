@@ -21,15 +21,15 @@ using json = nlohmann::json;
 using pt::UI::Dialogs::AboutDialog;
 
 AboutDialog::AboutDialog(wxWindow* parent, wxWindowID id)
-    : wxDialog(parent, id, i18n("about_picotorrent"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
+    : wxDialog(parent, id, i18n("about_dialog.title"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
 {
     wxIcon icon(L"AppIcon", wxBITMAP_TYPE_ICO_RESOURCE, 128, 128);
     auto bmp = new wxStaticBitmap(this, wxID_ANY, icon);
 
     auto lv = new wxListView(this);
-    lv->AppendColumn(i18n("component"), wxLIST_FORMAT_LEFT, FromDIP(200));
-    lv->AppendColumn(i18n("version"), wxLIST_FORMAT_LEFT, FromDIP(80));
-    lv->AppendColumn(i18n("commitish"), wxLIST_FORMAT_LEFT, FromDIP(80));
+    lv->AppendColumn(i18n("about_dialog.column.component"), wxLIST_FORMAT_LEFT, FromDIP(200));
+    lv->AppendColumn(i18n("about_dialog.column.version"), wxLIST_FORMAT_LEFT, FromDIP(80));
+    lv->AppendColumn(i18n("about_dialog.column.commitish"), wxLIST_FORMAT_LEFT, FromDIP(80));
 
     std::stringstream boostVersion;
     boostVersion << BOOST_VERSION / 100000 << "."
@@ -79,10 +79,10 @@ AboutDialog::AboutDialog(wxWindow* parent, wxWindowID id)
     lv->SetItem(lv->GetItemCount() - 1, 2, "-");
 
     auto desc = new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY);
-    desc->AppendText(i18n("picotorrent_description"));
+    desc->AppendText(i18n("about_dialog.description"));
 
     auto footerSizer = new wxBoxSizer(wxHORIZONTAL);
-    footerSizer->Add(new wxStaticText(this, wxID_ANY, i18n("copyright_text")));
+    footerSizer->Add(new wxStaticText(this, wxID_ANY, i18n("about_dialog.copyright")));
     footerSizer->AddStretchSpacer();
     footerSizer->Add(new wxHyperlinkCtrl(this, wxID_ANY, "https://github.com/icmx/picotorrent", "https://github.com/icmx/picotorrent"));
 

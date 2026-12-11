@@ -51,9 +51,9 @@ namespace
 
     void ShowUpdateAvailable(wxWindow* parent, std::shared_ptr<pt::Core::Configuration> const& cfg, std::string const& version, std::string const& url)
     {
-        std::wstring main = fmt::format(i18n("picotorrent_v_available"), pt::Utils::toStdWString(version));
-        std::wstring show = i18n("show_on_github");
-        std::wstring ignore = i18n("ignore_update");
+        std::wstring main = fmt::format(i18n("update_check.available"), pt::Utils::toStdWString(version));
+        std::wstring show = i18n("update_check.show_on_github");
+        std::wstring ignore = i18n("update_check.ignore");
 
         const TASKDIALOG_BUTTON buttons[] =
         {
@@ -108,7 +108,7 @@ void pt::UI::CheckForUpdate(wxWindow* parent, std::shared_ptr<Core::Configuratio
             // 0 means no response (network error)
             if (statusCode == 0)
             {
-                if (force) { ShowMessage(parentRef, i18n("update_check_failed")); }
+                if (force) { ShowMessage(parentRef, i18n("update_check.check_failed")); }
                 return;
             }
 
@@ -147,7 +147,7 @@ void pt::UI::CheckForUpdate(wxWindow* parent, std::shared_ptr<Core::Configuratio
             // Also reached on 404, which GitHub returns while there are no releases
             if (force)
             {
-                ShowMessage(parentRef, i18n("no_update_available"));
+                ShowMessage(parentRef, i18n("update_check.none_available"));
             }
         });
 }

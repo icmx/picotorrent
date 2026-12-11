@@ -45,21 +45,21 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
         filesPanel);
 
     // Left side panel
-    auto savePathSizer = new wxStaticBoxSizer(wxHORIZONTAL, infoPanel, i18n("save_path"));
+    auto savePathSizer = new wxStaticBoxSizer(wxHORIZONTAL, infoPanel, i18n("add_torrent_dialog.save_path"));
     m_torrentSavePath = new wxComboBox(savePathSizer->GetStaticBox(), ptID_SAVE_PATH_INPUT);
-    m_torrentSavePathBrowse = new wxButton(savePathSizer->GetStaticBox(), ptID_SAVE_PATH_BROWSE, i18n("browse"), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);
+    m_torrentSavePathBrowse = new wxButton(savePathSizer->GetStaticBox(), ptID_SAVE_PATH_BROWSE, i18n("common.button.browse"), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);
     savePathSizer->Add(m_torrentSavePath, 1, wxEXPAND | wxALL, FromDIP(3));
     savePathSizer->Add(m_torrentSavePathBrowse, 0, wxTOP | wxRIGHT | wxBOTTOM, FromDIP(3));
 
-    auto optionsSizer = new wxStaticBoxSizer(wxVERTICAL, infoPanel, i18n("options"));
+    auto optionsSizer = new wxStaticBoxSizer(wxVERTICAL, infoPanel, i18n("add_torrent_dialog.options.title"));
     m_torrentLabel = new wxBitmapComboBox(optionsSizer->GetStaticBox(), ptID_LABEL_COMBO, "", wxDefaultPosition, wxDefaultSize, 0, NULL, wxCB_READONLY);
-    m_sequentialDownload = new wxCheckBox(optionsSizer->GetStaticBox(), ptID_SEQUENTIAL_DOWNLOAD, i18n("sequential_download"));
-    m_startTorrent = new wxCheckBox(optionsSizer->GetStaticBox(), ptID_START_TORRENT, i18n("start_torrent"));
-    m_seedMode = new wxCheckBox(optionsSizer->GetStaticBox(), ptID_SEED_MODE, i18n("seed_mode"));
+    m_sequentialDownload = new wxCheckBox(optionsSizer->GetStaticBox(), ptID_SEQUENTIAL_DOWNLOAD, i18n("add_torrent_dialog.options.sequential_download"));
+    m_startTorrent = new wxCheckBox(optionsSizer->GetStaticBox(), ptID_START_TORRENT, i18n("add_torrent_dialog.options.start_torrent"));
+    m_seedMode = new wxCheckBox(optionsSizer->GetStaticBox(), ptID_SEED_MODE, i18n("add_torrent_dialog.options.seed_mode"));
 
     auto optionsGrid = new wxFlexGridSizer(2, FromDIP(7), FromDIP(10));
     optionsGrid->AddGrowableCol(1, 1);
-    optionsGrid->Add(new wxStaticText(optionsSizer->GetStaticBox(), wxID_ANY, i18n("label")), 0, wxALIGN_CENTER_VERTICAL);
+    optionsGrid->Add(new wxStaticText(optionsSizer->GetStaticBox(), wxID_ANY, i18n("add_torrent_dialog.options.label.title")), 0, wxALIGN_CENTER_VERTICAL);
     optionsGrid->Add(m_torrentLabel, 1, wxEXPAND | wxALL, FromDIP(3));
 
     auto flagsGrid = new wxFlexGridSizer(2, FromDIP(7), FromDIP(10));
@@ -78,8 +78,8 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
     auto trackersPage = new wxPanel(nb, wxID_ANY);
 
     m_trackers = new wxListView(trackersPage, wxID_ANY);
-    m_trackers->AppendColumn(i18n("url"), wxLIST_FORMAT_LEFT, m_trackers->GetSize().GetWidth() - FromDIP(40));
-    m_trackers->AppendColumn(i18n("tier"), wxLIST_FORMAT_RIGHT, FromDIP(40));
+    m_trackers->AppendColumn(i18n("add_torrent_dialog.trackers.column.url"), wxLIST_FORMAT_LEFT, m_trackers->GetSize().GetWidth() - FromDIP(40));
+    m_trackers->AppendColumn(i18n("add_torrent_dialog.trackers.column.tier"), wxLIST_FORMAT_RIGHT, FromDIP(40));
 
     m_addTracker = new wxButton(trackersPage, ptID_TRACKERS_ADD, "+", wxDefaultPosition, wxSize(FromDIP(30), -1));
     m_removeTracker = new wxButton(trackersPage, ptID_TRACKERS_REMOVE, "-", wxDefaultPosition, wxSize(FromDIP(30), -1));
@@ -93,8 +93,7 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
     trackersSizer->Add(trackerButtonsSizer, 0, wxALIGN_RIGHT);
     trackersPage->SetSizerAndFit(trackersSizer);
 
-    nb->AddPage(trackersPage, i18n("trackers"), true);
-    // nb->AddPage(new wxPanel(nb, wxID_ANY), i18n("peers"));
+    nb->AddPage(trackersPage, i18n("add_torrent_dialog.tab.trackers"), true);
 
     auto infoSizer = new wxBoxSizer(wxVERTICAL);
     infoSizer->Add(savePathSizer, 0, wxEXPAND | wxTOP | wxLEFT | wxBOTTOM, FromDIP(11));
@@ -102,7 +101,7 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
     infoSizer->Add(nb, 1, wxEXPAND | wxLEFT | wxBOTTOM, FromDIP(11));
     infoPanel->SetSizerAndFit(infoSizer);
 
-    auto contentsSizer = new wxStaticBoxSizer(wxVERTICAL, filesPanel, i18n("contents"));
+    auto contentsSizer = new wxStaticBoxSizer(wxVERTICAL, filesPanel, i18n("add_torrent_dialog.contents.title"));
     m_filesView = new wxDataViewCtrl(contentsSizer->GetStaticBox(), ptID_FILE_LIST, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE);
     m_torrentName = new wxStaticText(contentsSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END | wxST_NO_AUTORESIZE);
     m_torrentSize = new wxStaticText(contentsSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END | wxST_NO_AUTORESIZE);
@@ -111,13 +110,13 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
 
     auto infoGrid = new wxFlexGridSizer(2, FromDIP(3), FromDIP(15));
     infoGrid->AddGrowableCol(1, 0);
-    infoGrid->Add(new wxStaticText(contentsSizer->GetStaticBox(), wxID_ANY, i18n("name")), 0, wxEXPAND);
+    infoGrid->Add(new wxStaticText(contentsSizer->GetStaticBox(), wxID_ANY, i18n("add_torrent_dialog.contents.name")), 0, wxEXPAND);
     infoGrid->Add(m_torrentName, 0, wxEXPAND);
-    infoGrid->Add(new wxStaticText(contentsSizer->GetStaticBox(), wxID_ANY, i18n("size")));
+    infoGrid->Add(new wxStaticText(contentsSizer->GetStaticBox(), wxID_ANY, i18n("add_torrent_dialog.contents.size")));
     infoGrid->Add(m_torrentSize, 0, wxEXPAND);
-    infoGrid->Add(new wxStaticText(contentsSizer->GetStaticBox(), wxID_ANY, i18n("info_hash")));
+    infoGrid->Add(new wxStaticText(contentsSizer->GetStaticBox(), wxID_ANY, i18n("add_torrent_dialog.contents.info_hash")));
     infoGrid->Add(m_torrentInfoHash, 0, wxEXPAND);
-    infoGrid->Add(new wxStaticText(contentsSizer->GetStaticBox(), wxID_ANY, i18n("comment")));
+    infoGrid->Add(new wxStaticText(contentsSizer->GetStaticBox(), wxID_ANY, i18n("add_torrent_dialog.contents.comment")));
     infoGrid->Add(m_torrentComment, 0, wxEXPAND);
     contentsSizer->Add(infoGrid, 0, wxEXPAND | wxLEFT | wxTOP | wxRIGHT, FromDIP(3));
     contentsSizer->Add(m_filesView, 1, wxEXPAND | wxALL, FromDIP(3));
@@ -127,7 +126,7 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
     filesPanel->SetSizerAndFit(filesSizer);
 
     auto nameCol = new wxDataViewColumn(
-        i18n("name"),
+        i18n("file_list.column.name"),
         new wxDataViewCheckIconTextRenderer(),
         Models::FileStorageModel::Columns::Name,
         FromDIP(180),
@@ -136,14 +135,14 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
     m_filesView->AppendColumn(nameCol);
 
     m_filesView->AppendTextColumn(
-        i18n("size"),
+        i18n("file_list.column.size"),
         Models::FileStorageModel::Columns::Size,
         wxDATAVIEW_CELL_INERT,
         FromDIP(80),
         wxALIGN_RIGHT);
 
     auto prioCol = m_filesView->AppendTextColumn(
-        i18n("priority"),
+        i18n("file_list.column.priority"),
         Models::FileStorageModel::Columns::Priority,
         wxDATAVIEW_CELL_INERT,
         FromDIP(80));
@@ -158,12 +157,12 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
     m_filesModel->DecRef();
 
     auto buttonsSizer = new wxBoxSizer(wxHORIZONTAL);
-    wxButton* ok = new wxButton(this, ptID_OK, i18n("ok"));
+    wxButton* ok = new wxButton(this, ptID_OK, i18n("common.button.ok"));
     ok->SetDefault();
 
     buttonsSizer->Add(ok);
     buttonsSizer->AddSpacer(FromDIP(7));
-    buttonsSizer->Add(new wxButton(this, ptID_CANCEL, i18n("cancel")));
+    buttonsSizer->Add(new wxButton(this, ptID_CANCEL, i18n("common.button.cancel")));
 
     auto sizer = new wxBoxSizer(wxVERTICAL);
     sizer->Add(m_splitter, 1, wxEXPAND, 0);
@@ -179,7 +178,7 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
     lbl.savePath = m_cfg->Get<std::string>("default_save_path").value();
     lbl.savePathEnabled = true;
 
-    m_torrentLabel->Append(i18n("none"), wxNullBitmap, new ClientData<Core::Configuration::Label>(lbl));
+    m_torrentLabel->Append(i18n("add_torrent_dialog.options.label.none"), wxNullBitmap, new ClientData<Core::Configuration::Label>(lbl));
 
     for (auto const& label : cfg->GetLabels())
     {
@@ -637,18 +636,18 @@ void AddTorrentDialog::ShowFileContextMenu(wxDataViewEvent&)
         });
 
     wxMenu* prioMenu = new wxMenu();
-    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_MAXIMUM, i18n("maximum"))
+    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_MAXIMUM, i18n("file_list.priority.maximum"))
         ->Check(allSamePrio && firstPrio == lt::top_priority);
-    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_NORMAL, i18n("normal"))
+    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_NORMAL, i18n("file_list.priority.normal"))
         ->Check(allSamePrio && firstPrio == lt::default_priority);
-    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_LOW, i18n("low"))
+    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_LOW, i18n("file_list.priority.low"))
         ->Check(allSamePrio && firstPrio == lt::low_priority);
     prioMenu->AppendSeparator();
-    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_DO_NOT_DOWNLOAD, i18n("do_not_download"))
+    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_DO_NOT_DOWNLOAD, i18n("file_list.priority.do_not_download"))
         ->Check(allSamePrio && firstPrio == lt::dont_download);
 
     wxMenu menu;
-    menu.AppendSubMenu(prioMenu, i18n("priority"));
+    menu.AppendSubMenu(prioMenu, i18n("file_list.menu.priority"));
     menu.Bind(
         wxEVT_MENU,
         [this, &items](wxCommandEvent& evt)

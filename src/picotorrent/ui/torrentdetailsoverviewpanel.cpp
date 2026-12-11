@@ -38,18 +38,18 @@ std::wstring SecondsToFriendly(std::chrono::seconds secs)
         if (min_left.count() <= 0)
         {
             return fmt::format(
-                i18n("eta_s_format"),
+                i18n("common.format.eta_s"),
                 sec_left.count());
         }
 
         return fmt::format(
-            i18n("eta_ms_format"),
+            i18n("common.format.eta_ms"),
             min_left.count(),
             sec_left.count());
     }
 
     return fmt::format(
-        i18n("eta_hms_format"),
+        i18n("common.format.eta_hms"),
         hours_left.count(),
         min_left.count(),
         sec_left.count());
@@ -70,7 +70,7 @@ public:
                 }
 
                 wxMenu menu;
-                menu.Append(9999, i18n("copy"));
+                menu.Append(9999, i18n("torrent_details.overview.menu.copy"));
                 menu.Bind(wxEVT_MENU,
                     [this](wxCommandEvent const&)
                     {
@@ -110,34 +110,34 @@ TorrentDetailsOverviewPanel::TorrentDetailsOverviewPanel(wxWindow* parent, wxWin
         m_sizer->AddGrowableCol(i * 2 + 1, 1);
     }
 
-    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("name")));
+    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("torrent_details.overview.name")));
     m_sizer->Add(m_name, 0, wxEXPAND);
-    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("info_hash")));
+    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("torrent_details.overview.info_hash")));
     m_sizer->Add(m_infoHash, 0, wxEXPAND);
 
-    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("save_path")));
+    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("torrent_details.overview.save_path")));
     m_sizer->Add(m_savePath, 0, wxEXPAND);
-    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("pieces")));
+    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("torrent_details.overview.pieces")));
     m_sizer->Add(m_pieces, 0, wxEXPAND);
 
-    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("comment")));
+    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("torrent_details.overview.comment")));
     m_sizer->Add(m_comment, 0, wxEXPAND);
-    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("size")));
+    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("torrent_details.overview.size")));
     m_sizer->Add(m_size, 0, wxEXPAND);
 
-    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("private")));
+    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("torrent_details.overview.private.title")));
     m_sizer->Add(m_priv, 0, wxEXPAND);
-    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("ratio")));
+    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("torrent_details.overview.ratio")));
     m_sizer->Add(m_ratio, 0, wxEXPAND);
 
-    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("last_download")));
+    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("torrent_details.overview.last_download")));
     m_sizer->Add(m_lastDownload, 0, wxEXPAND);
-    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("last_upload")));
+    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("torrent_details.overview.last_upload")));
     m_sizer->Add(m_lastUpload, 0, wxEXPAND);
 
-    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("total_download")));
+    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("torrent_details.overview.total_download")));
     m_sizer->Add(m_totalDownload, 0, wxEXPAND);
-    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("total_upload")));
+    m_sizer->Add(BoldLabel(this, wxID_ANY, i18n("torrent_details.overview.total_upload")));
     m_sizer->Add(m_totalUpload, 0, wxEXPAND);
 
     m_mainSizer = new wxBoxSizer(wxVERTICAL);
@@ -169,26 +169,26 @@ void TorrentDetailsOverviewPanel::Refresh(pt::BitTorrent::TorrentHandle* torrent
     m_infoHash->SetLabel(status.infoHash);
     m_pieces->SetLabel(
         fmt::format(
-            i18n("d_of_d"),
+            i18n("common.format.part_of_total"),
             status.pieces.count(),
             status.pieces.size()));
     m_ratio->SetLabel(
         fmt::format("{:.3f}", status.ratio));
 
-    std::wstring activityDown = i18n("last_activity_unknown");
-    std::wstring activityUp = i18n("last_activity_unknown");
+    std::wstring activityDown = i18n("torrent_details.overview.last_activity.never");
+    std::wstring activityUp = i18n("torrent_details.overview.last_activity.never");
 
     if (status.lastDownload.count() >= 0)
     {
         activityDown = status.lastDownload.count() < 2
-            ? i18n("last_activity_just_now")
+            ? i18n("torrent_details.overview.last_activity.just_now")
             : SecondsToFriendly(status.lastDownload);
     }
 
     if (status.lastUpload.count() >= 0)
     {
         activityUp = status.lastUpload.count() < 2
-            ? i18n("last_activity_just_now")
+            ? i18n("torrent_details.overview.last_activity.just_now")
             : SecondsToFriendly(status.lastUpload);
     }
 
@@ -204,14 +204,14 @@ void TorrentDetailsOverviewPanel::Refresh(pt::BitTorrent::TorrentHandle* torrent
         m_comment->SetLabel(tf->comment());
         m_priv->SetLabel(
             tf->priv()
-            ? i18n("yes")
-            : i18n("no"));
+            ? i18n("torrent_details.overview.private.yes")
+            : i18n("torrent_details.overview.private.no"));
 
         if (tf->total_size() != status.totalWanted)
         {
             m_size->SetLabel(
                 fmt::format(
-                    i18n("d_of_d"),
+                    i18n("common.format.part_of_total"),
                     UI::FormatFileSize(status.totalWanted),
                     UI::FormatFileSize(tf->total_size())));
         }

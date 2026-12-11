@@ -11,7 +11,7 @@ PreferencesProxyPage::PreferencesProxyPage(wxWindow* parent, std::shared_ptr<Con
     : wxPanel(parent, wxID_ANY),
     m_cfg(cfg)
 {
-    wxStaticBoxSizer* proxySizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("proxy"));
+    wxStaticBoxSizer* proxySizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("preferences_dialog.proxy.title"));
     wxFlexGridSizer* proxyGrid = new wxFlexGridSizer(2, 10, 10);
 
     m_type = new wxChoice(proxySizer->GetStaticBox(), wxID_ANY);
@@ -20,20 +20,20 @@ PreferencesProxyPage::PreferencesProxyPage(wxWindow* parent, std::shared_ptr<Con
     m_port->SetValidator(wxTextValidator(wxFILTER_DIGITS));
     m_username = new wxTextCtrl(proxySizer->GetStaticBox(), wxID_ANY);
     m_password = new wxTextCtrl(proxySizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_PASSWORD);
-    m_proxyHostnames = new wxCheckBox(proxySizer->GetStaticBox(), wxID_ANY, i18n("proxy_hostnames"));
-    m_proxyPeers = new wxCheckBox(proxySizer->GetStaticBox(), wxID_ANY, i18n("proxy_peer_connections"));
-    m_proxyTrackers = new wxCheckBox(proxySizer->GetStaticBox(), wxID_ANY, i18n("proxy_tracker_connections"));
+    m_proxyHostnames = new wxCheckBox(proxySizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.proxy.hostnames"));
+    m_proxyPeers = new wxCheckBox(proxySizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.proxy.peer_connections"));
+    m_proxyTrackers = new wxCheckBox(proxySizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.proxy.tracker_connections"));
 
     proxyGrid->AddGrowableCol(1, 1);
-    proxyGrid->Add(new wxStaticText(proxySizer->GetStaticBox(), wxID_ANY, i18n("type")), 0, wxALIGN_CENTER_VERTICAL);
+    proxyGrid->Add(new wxStaticText(proxySizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.proxy.type.title")), 0, wxALIGN_CENTER_VERTICAL);
     proxyGrid->Add(m_type, 1, wxEXPAND);
-    proxyGrid->Add(new wxStaticText(proxySizer->GetStaticBox(), wxID_ANY, i18n("host")), 0, wxALIGN_CENTER_VERTICAL);
+    proxyGrid->Add(new wxStaticText(proxySizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.proxy.host")), 0, wxALIGN_CENTER_VERTICAL);
     proxyGrid->Add(m_host, 1, wxEXPAND);
-    proxyGrid->Add(new wxStaticText(proxySizer->GetStaticBox(), wxID_ANY, i18n("port")), 0, wxALIGN_CENTER_VERTICAL);
+    proxyGrid->Add(new wxStaticText(proxySizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.proxy.port")), 0, wxALIGN_CENTER_VERTICAL);
     proxyGrid->Add(m_port, 1);
-    proxyGrid->Add(new wxStaticText(proxySizer->GetStaticBox(), wxID_ANY, i18n("username")), 0, wxALIGN_CENTER_VERTICAL);
+    proxyGrid->Add(new wxStaticText(proxySizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.proxy.username")), 0, wxALIGN_CENTER_VERTICAL);
     proxyGrid->Add(m_username, 1, wxEXPAND);
-    proxyGrid->Add(new wxStaticText(proxySizer->GetStaticBox(), wxID_ANY, i18n("password")), 0, wxALIGN_CENTER_VERTICAL);
+    proxyGrid->Add(new wxStaticText(proxySizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.proxy.password")), 0, wxALIGN_CENTER_VERTICAL);
     proxyGrid->Add(m_password, 1, wxEXPAND);
 
     wxFlexGridSizer* proxySettingsGrid = new wxFlexGridSizer(2, 10, 10);
@@ -50,12 +50,12 @@ PreferencesProxyPage::PreferencesProxyPage(wxWindow* parent, std::shared_ptr<Con
 
     m_type->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) { UpdateUI(); });
 
-    m_type->Append(i18n("none"), new ClientData<Configuration::ConnectionProxyType>(Configuration::ConnectionProxyType::None));
-    m_type->Append(i18n("http"), new ClientData<Configuration::ConnectionProxyType>(Configuration::ConnectionProxyType::HTTP));
-    m_type->Append(i18n("http_with_credentials"), new ClientData<Configuration::ConnectionProxyType>(Configuration::ConnectionProxyType::HTTP_Password));
-    m_type->Append(i18n("socks4"), new ClientData<Configuration::ConnectionProxyType>(Configuration::ConnectionProxyType::SOCKS4));
-    m_type->Append(i18n("socks5"), new ClientData<Configuration::ConnectionProxyType>(Configuration::ConnectionProxyType::SOCKS5));
-    m_type->Append(i18n("socks5_with_credentials"), new ClientData<Configuration::ConnectionProxyType>(Configuration::ConnectionProxyType::SOCKS5_Password));
+    m_type->Append(i18n("preferences_dialog.proxy.type.none"), new ClientData<Configuration::ConnectionProxyType>(Configuration::ConnectionProxyType::None));
+    m_type->Append(i18n("preferences_dialog.proxy.type.http"), new ClientData<Configuration::ConnectionProxyType>(Configuration::ConnectionProxyType::HTTP));
+    m_type->Append(i18n("preferences_dialog.proxy.type.http_with_credentials"), new ClientData<Configuration::ConnectionProxyType>(Configuration::ConnectionProxyType::HTTP_Password));
+    m_type->Append(i18n("preferences_dialog.proxy.type.socks4"), new ClientData<Configuration::ConnectionProxyType>(Configuration::ConnectionProxyType::SOCKS4));
+    m_type->Append(i18n("preferences_dialog.proxy.type.socks5"), new ClientData<Configuration::ConnectionProxyType>(Configuration::ConnectionProxyType::SOCKS5));
+    m_type->Append(i18n("preferences_dialog.proxy.type.socks5_with_credentials"), new ClientData<Configuration::ConnectionProxyType>(Configuration::ConnectionProxyType::SOCKS5_Password));
 
     for (unsigned int i = 0; i < m_type->GetCount(); i++)
     {

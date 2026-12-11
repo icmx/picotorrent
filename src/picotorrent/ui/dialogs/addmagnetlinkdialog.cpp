@@ -13,7 +13,7 @@ namespace lt = libtorrent;
 using pt::UI::Dialogs::AddMagnetLinkDialog;
 
 AddMagnetLinkDialog::AddMagnetLinkDialog(wxWindow* parent, wxWindowID id)
-    : wxDialog(parent, id, i18n("add_magnet_link_s"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
+    : wxDialog(parent, id, i18n("add_magnet_link_dialog.title"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
     m_links(new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxHSCROLL | wxTE_MULTILINE))
 {
     auto buttonsSizer = new wxBoxSizer(wxHORIZONTAL);
@@ -21,11 +21,11 @@ AddMagnetLinkDialog::AddMagnetLinkDialog(wxWindow* parent, wxWindowID id)
     ok->SetDefault();
 
     buttonsSizer->Add(ok);
-    buttonsSizer->Add(new wxButton(this, wxID_CANCEL, i18n("cancel")), 0, wxLEFT, FromDIP(7));
+    buttonsSizer->Add(new wxButton(this, wxID_CANCEL, i18n("common.button.cancel")), 0, wxLEFT, FromDIP(7));
 
     auto mainSizer = new wxBoxSizer(wxVERTICAL);
     mainSizer->AddSpacer(FromDIP(11));
-    mainSizer->Add(new wxStaticText(this, wxID_ANY, i18n("add_magnet_link_s_description")), 0, wxLEFT | wxRIGHT, FromDIP(11));
+    mainSizer->Add(new wxStaticText(this, wxID_ANY, i18n("add_magnet_link_dialog.description")), 0, wxLEFT | wxRIGHT, FromDIP(11));
     mainSizer->AddSpacer(FromDIP(5));
     mainSizer->Add(m_links, 1, wxLEFT | wxRIGHT | wxEXPAND, FromDIP(11));
     mainSizer->AddSpacer(FromDIP(7));

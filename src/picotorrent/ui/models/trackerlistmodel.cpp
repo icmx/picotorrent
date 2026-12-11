@@ -192,7 +192,7 @@ void TrackerListModel::Update(pt::BitTorrent::TorrentHandle* torrent)
         if (tierIter == m_items.end())
         {
             auto newTier = std::make_shared<ListItem>();
-            newTier->key = Utils::toStdString(fmt::format(i18n("tier_n"), iter->tier));
+            newTier->key = Utils::toStdString(fmt::format(i18n("torrent_details.trackers.tier_name"), iter->tier));
             newTier->tier = iter->tier;
 
             m_items.push_back(newTier);
@@ -261,7 +261,7 @@ void TrackerListModel::Update(pt::BitTorrent::TorrentHandle* torrent)
             else if (ah.last_error)
             {
                 std::wstring error = fmt::format(
-                    i18n("error_s"),
+                    i18n("torrent_details.trackers.status.error"),
                     ah.message.empty()
                         ? Utils::toStdWString(ah.last_error.message())
                         : fmt::format(
@@ -311,12 +311,12 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
         }
         case ListItemStatus::updating:
         {
-            variant = i18n("updating");
+            variant = i18n("torrent_details.trackers.status.updating");
             break;
         }
         case ListItemStatus::working:
         {
-            variant = i18n("ok");
+            variant = i18n("torrent_details.trackers.status.working");
             break;
         }
         }
@@ -331,7 +331,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 
         variant = li->numDownloaded >= 0
             ? std::to_wstring(li->numDownloaded)
-            : i18n("not_available");
+            : L"-";
         break;
     }
     case Column::NumLeeches:
@@ -343,7 +343,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 
         variant = li->numLeeches >= 0
             ? std::to_wstring(li->numLeeches)
-            : i18n("not_available");
+            : L"-";
         break;
     }
     case Column::NumSeeds:
@@ -355,7 +355,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 
         variant = li->numSeeds >= 0
             ? std::to_wstring(li->numSeeds)
-            : i18n("not_available");
+            : L"-";
         break;
     }
     case Column::Fails:
@@ -379,7 +379,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
         }
 
         variant = fmt::format(
-            i18n("d_of_d"),
+            i18n("common.format.part_of_total"),
             li->fails,
             li->failLimit);
 
@@ -408,16 +408,16 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
         {
             if (min_left.count() <= 0)
             {
-                variant = fmt::format(i18n("eta_s_format"), sec_left.count());
+                variant = fmt::format(i18n("common.format.eta_s"), sec_left.count());
                 break;
             }
 
-            variant = fmt::format(i18n("eta_ms_format"), min_left.count(), sec_left.count());
+            variant = fmt::format(i18n("common.format.eta_ms"), min_left.count(), sec_left.count());
             break;
         }
 
         variant = fmt::format(
-            i18n("eta_hms_format"),
+            i18n("common.format.eta_hms"),
             hours_left.count(),
             min_left.count(),
             sec_left.count());

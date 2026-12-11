@@ -27,32 +27,32 @@ void StatusBar::UpdateDhtNodesCount(int64_t nodes)
 {
     if (nodes < 0)
     {
-        SetStatusText(i18n("dht_disabled"), 1);
+        SetStatusText(i18n("status_bar.dht_disabled"), 1);
     }
     else
     {
-        SetStatusText(fmt::format(i18n("dht_num_nodes"), nodes), 1);
+        SetStatusText(fmt::format(i18n("status_bar.dht_nodes"), nodes), 1);
     }
 }
 
 void StatusBar::UpdateTorrentCount(int64_t torrents)
 {
-    SetStatusText(fmt::format(i18n("num_torrents"), torrents), 0);
+    SetStatusText(fmt::format(i18n("status_bar.torrents"), torrents), 0);
 }
 
 void StatusBar::UpdateTransferRates(int64_t downSpeed, int64_t upSpeed)
 {
-    SetStatusText(fmt::format(i18n("dl_s_ul_s"), UI::FormatFileSize(downSpeed), UI::FormatFileSize(upSpeed)), 2);
+    SetStatusText(fmt::format(i18n("status_bar.transfer_speed"), UI::FormatFileSize(downSpeed), UI::FormatFileSize(upSpeed)), 2);
 }
 
 void StatusBar::UpdateIPFilterStatus(bool enabled)
 {
     if (enabled)
     {
-        SetStatusText(i18n("ip_filter_enabled"), 3);
+        SetStatusText(i18n("status_bar.ip_filter_enabled"), 3);
     }
     else
     {
-        SetStatusText(i18n("ip_filter_disabled"), 3);
+        SetStatusText(i18n("status_bar.ip_filter_disabled"), 3);
     }
 }

@@ -20,10 +20,10 @@ TorrentDetailsView::TorrentDetailsView(wxWindow* parent, wxWindowID id, std::sha
     m_peers(new TorrentDetailsPeersPanel(this, wxID_ANY)),
     m_trackers(new TorrentDetailsTrackersPanel(this, wxID_ANY))
 {
-    this->AddPage(m_overview, i18n("overview"));
-    this->AddPage(m_files,    i18n("files"));
-    this->AddPage(m_peers,    i18n("peers"));
-    this->AddPage(m_trackers, i18n("trackers"));
+    this->AddPage(m_overview, i18n("torrent_details.tab.overview"));
+    this->AddPage(m_files,    i18n("torrent_details.tab.files"));
+    this->AddPage(m_peers,    i18n("torrent_details.tab.peers"));
+    this->AddPage(m_trackers, i18n("torrent_details.tab.trackers"));
     this->ReloadConfiguration();
 }
 

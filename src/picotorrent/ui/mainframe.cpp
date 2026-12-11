@@ -139,7 +139,7 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
         {
             auto torrent = static_cast<BitTorrent::TorrentHandle*>(evt.GetClientData());
             m_taskBarIcon->ShowBalloon(
-                i18n("torrent_finished"),
+                i18n("main_window.notification.torrent_finished"),
                 Utils::toStdWString(torrent->Status().name));
         });
 
@@ -381,8 +381,8 @@ void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, bool us
     {
         if (!m_options.silent || !use_commandline_options)
         {
-            auto err = i18n("some_torrents_already_in_session");
-            if (params.empty()) err = i18n("all_torrents_already_in_session");
+            auto err = i18n("main_window.already_added.some");
+            if (params.empty()) err = i18n("main_window.already_added.all");
 
             wxMessageBox(err, "PicoTorrent", wxOK, this);
         }
@@ -566,7 +566,7 @@ void MainFrame::CheckDiskSpace(std::vector<pt::BitTorrent::TorrentHandle*> const
                 torrent->Pause();
 
                 m_taskBarIcon->ShowBalloon(
-                    i18n("pause_on_low_disk_space_alert"),
+                    i18n("main_window.notification.low_disk_space_paused"),
                     status.name);
             }
         }
@@ -606,17 +606,17 @@ void MainFrame::CreateLabelMenuItems()
 wxMenuBar* MainFrame::CreateMainMenu()
 {
     auto fileMenu = new wxMenu();
-    fileMenu->Append(ptID_EVT_ADD_TORRENT, i18n("amp_add_torrent"));
-    fileMenu->Append(ptID_EVT_ADD_MAGNET_LINK, i18n("amp_add_magnet_link_s"));
+    fileMenu->Append(ptID_EVT_ADD_TORRENT, i18n("main_menu.file.add_torrent"));
+    fileMenu->Append(ptID_EVT_ADD_MAGNET_LINK, i18n("main_menu.file.add_magnet_links"));
     fileMenu->AppendSeparator();
-    fileMenu->Append(ptID_EVT_CREATE_TORRENT, i18n("amp_create_torrent"));
+    fileMenu->Append(ptID_EVT_CREATE_TORRENT, i18n("main_menu.file.create_torrent"));
     fileMenu->AppendSeparator();
-    fileMenu->Append(ptID_EVT_EXIT, i18n("amp_exit"));
+    fileMenu->Append(ptID_EVT_EXIT, i18n("main_menu.file.exit"));
 
     m_viewMenu = new wxMenu();
 
     m_filtersMenu = new wxMenu();
-    m_filtersMenu->Append(ptID_EVT_FILTERS_NONE, i18n("none"));
+    m_filtersMenu->Append(ptID_EVT_FILTERS_NONE, i18n("main_menu.view.filter.none"));
     m_filtersMenu->Bind(
         wxEVT_MENU,
         [this](wxCommandEvent& evt)
@@ -636,7 +636,7 @@ wxMenuBar* MainFrame::CreateMainMenu()
         });
 
     m_labelsMenu = new wxMenu();
-    m_labelsMenu->AppendRadioItem(ptID_EVT_LABELS_NONE, i18n("none"));
+    m_labelsMenu->AppendRadioItem(ptID_EVT_LABELS_NONE, i18n("main_menu.view.labels.none"));
     m_labelsMenu->Bind(
         wxEVT_MENU,
         [this](wxCommandEvent& evt)
@@ -652,27 +652,27 @@ wxMenuBar* MainFrame::CreateMainMenu()
             }
         });
 
-    m_menuItemFilters = m_viewMenu->AppendSubMenu(m_filtersMenu, i18n("amp_filter"));
+    m_menuItemFilters = m_viewMenu->AppendSubMenu(m_filtersMenu, i18n("main_menu.view.filter.title"));
     m_viewMenu->AppendSeparator();
-    m_menuItemLabels = m_viewMenu->AppendSubMenu(m_labelsMenu, i18n("labels"));
+    m_menuItemLabels = m_viewMenu->AppendSubMenu(m_labelsMenu, i18n("main_menu.view.labels.title"));
     m_viewMenu->AppendSeparator();
 
-    m_menuItemConsoleInput = m_viewMenu->Append(ptID_EVT_SHOW_CONSOLE, i18n("amp_console"));
-    m_menuItemDetailsPanel = m_viewMenu->Append(ptID_EVT_SHOW_DETAILS, i18n("amp_details_panel"));
-    m_menuItemStatusBar = m_viewMenu->Append(ptID_EVT_SHOW_STATUS_BAR, i18n("amp_status_bar"));
+    m_menuItemConsoleInput = m_viewMenu->Append(ptID_EVT_SHOW_CONSOLE, i18n("main_menu.view.console"));
+    m_menuItemDetailsPanel = m_viewMenu->Append(ptID_EVT_SHOW_DETAILS, i18n("main_menu.view.details_panel"));
+    m_menuItemStatusBar = m_viewMenu->Append(ptID_EVT_SHOW_STATUS_BAR, i18n("main_menu.view.status_bar"));
     m_viewMenu->AppendSeparator();
-    m_viewMenu->Append(ptID_EVT_VIEW_PREFERENCES, i18n("amp_preferences"));
+    m_viewMenu->Append(ptID_EVT_VIEW_PREFERENCES, i18n("main_menu.view.preferences"));
 
     auto helpMenu = new wxMenu();
-    helpMenu->Append(ptID_EVT_CHECK_FOR_UPDATE, i18n("amp_check_for_update"));
+    helpMenu->Append(ptID_EVT_CHECK_FOR_UPDATE, i18n("main_menu.help.check_for_update"));
     helpMenu->AppendSeparator();
-    helpMenu->Append(ptID_EVT_VIEW_HELP, i18n("view_help"));
-    helpMenu->Append(ptID_EVT_ABOUT, i18n("amp_about"));
+    helpMenu->Append(ptID_EVT_VIEW_HELP, i18n("main_menu.help.view_help"));
+    helpMenu->Append(ptID_EVT_ABOUT, i18n("main_menu.help.about"));
 
     auto mainMenu = new wxMenuBar();
-    mainMenu->Append(fileMenu, i18n("amp_file"));
-    mainMenu->Append(m_viewMenu, i18n("amp_view"));
-    mainMenu->Append(helpMenu, i18n("amp_help"));
+    mainMenu->Append(fileMenu, i18n("main_menu.file.title"));
+    mainMenu->Append(m_viewMenu, i18n("main_menu.view.title"));
+    mainMenu->Append(helpMenu, i18n("main_menu.help.title"));
 
     return mainMenu;
 }
@@ -719,7 +719,7 @@ void MainFrame::OnFileAddTorrent(wxCommandEvent&)
     });
 
     ofd.SetOption(Win32::OpenFileDialog::Option::Multi);
-    ofd.SetTitle(i18n("add_torrent_s"));
+    ofd.SetTitle(i18n("main_window.open_torrents.title"));
     ofd.Show(this);
 
     std::vector<std::wstring> files;

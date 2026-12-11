@@ -22,7 +22,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("name"),
+                i18n("torrent_list.column.name"),
                 new wxDataViewTextRenderer(),
                 TorrentListModel::Columns::Name,
                 FromDIP(180),
@@ -32,7 +32,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("queue_position"),
+                i18n("torrent_list.column.queue_position"),
                 new wxDataViewTextRenderer(),
                 TorrentListModel::Columns::QueuePosition,
                 FromDIP(30),
@@ -42,7 +42,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("size"),
+                i18n("torrent_list.column.size"),
                 new wxDataViewTextRenderer(),
                 TorrentListModel::Columns::Size,
                 FromDIP(80),
@@ -52,7 +52,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("size_remaining"),
+                i18n("torrent_list.column.size_remaining"),
                 new wxDataViewTextRenderer(),
                 TorrentListModel::Columns::SizeRemaining,
                 FromDIP(80),
@@ -63,7 +63,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("status"),
+                i18n("torrent_list.column.status"),
                 new wxDataViewTextRenderer(),
                 TorrentListModel::Columns::Status,
                 FromDIP(120),
@@ -73,7 +73,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("progress"),
+                i18n("torrent_list.column.progress"),
                 new wxDataViewProgressRenderer(),
                 TorrentListModel::Columns::Progress,
                 FromDIP(100),
@@ -83,7 +83,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("eta"),
+                i18n("torrent_list.column.eta"),
                 new wxDataViewTextRenderer(),
                 TorrentListModel::Columns::ETA,
                 FromDIP(80),
@@ -93,7 +93,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("dl"),
+                i18n("torrent_list.column.download_speed"),
                 new wxDataViewTextRenderer(),
                 TorrentListModel::Columns::DownloadSpeed,
                 FromDIP(80),
@@ -103,7 +103,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("ul"),
+                i18n("torrent_list.column.upload_speed"),
                 new wxDataViewTextRenderer(),
                 TorrentListModel::Columns::UploadSpeed,
                 FromDIP(80),
@@ -113,7 +113,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("availability"),
+                i18n("torrent_list.column.availability"),
                 new wxDataViewTextRenderer(),
                 TorrentListModel::Columns::Availability,
                 FromDIP(80),
@@ -123,7 +123,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("ratio"),
+                i18n("torrent_list.column.ratio"),
                 new wxDataViewTextRenderer(),
                 TorrentListModel::Columns::Ratio,
                 FromDIP(80),
@@ -133,7 +133,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("seeds"),
+                i18n("torrent_list.column.seeds"),
                 new wxDataViewTextRenderer(),
                 TorrentListModel::Columns::Seeds,
                 FromDIP(80),
@@ -143,7 +143,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("peers"),
+                i18n("torrent_list.column.peers"),
                 new wxDataViewTextRenderer(),
                 TorrentListModel::Columns::Peers,
                 FromDIP(80),
@@ -153,7 +153,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("added_on"),
+                i18n("torrent_list.column.added_on"),
                 new wxDataViewTextRenderer(),
                 TorrentListModel::Columns::AddedOn,
                 FromDIP(120),
@@ -163,7 +163,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("completed_on"),
+                i18n("torrent_list.column.completed_on"),
                 new wxDataViewTextRenderer(),
                 TorrentListModel::Columns::CompletedOn,
                 FromDIP(120),
@@ -173,7 +173,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     m_columns.push_back(
         ColumnMetadata(
             new wxDataViewColumn(
-                i18n("label"),
+                i18n("torrent_list.column.label"),
                 new wxDataViewIconTextRenderer(),
                 TorrentListModel::Columns::Label,
                 FromDIP(80),
@@ -241,8 +241,8 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
             if (items.IsEmpty()) { return; }
 
             if (wxMessageBox(
-                i18n("confirm_remove_description"),
-                i18n("confirm_remove"),
+                i18n("torrent_list.remove_files_dialog.message"),
+                i18n("torrent_list.remove_files_dialog.title"),
                 wxOK | wxCANCEL | wxICON_INFORMATION,
                 m_parent) != wxOK) {
                 return;

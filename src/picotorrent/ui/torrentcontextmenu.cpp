@@ -23,19 +23,19 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
     m_parent(parent)
 {
     wxMenu* queueMenu = new wxMenu();
-    queueMenu->Append(ptID_QUEUE_UP, i18n("up"));
-    queueMenu->Append(ptID_QUEUE_DOWN, i18n("down"));
+    queueMenu->Append(ptID_QUEUE_UP, i18n("torrent_list.menu.queue.up"));
+    queueMenu->Append(ptID_QUEUE_DOWN, i18n("torrent_list.menu.queue.down"));
     queueMenu->AppendSeparator();
-    queueMenu->Append(ptID_QUEUE_TOP, i18n("top"));
-    queueMenu->Append(ptID_QUEUE_BOTTOM, i18n("bottom"));
+    queueMenu->Append(ptID_QUEUE_TOP, i18n("torrent_list.menu.queue.top"));
+    queueMenu->Append(ptID_QUEUE_BOTTOM, i18n("torrent_list.menu.queue.bottom"));
 
     wxMenu* removeMenu = new wxMenu();
-    removeMenu->Append(ptID_REMOVE, i18n("remove_torrent"));
-    removeMenu->Append(ptID_REMOVE_FILES, i18n("remove_torrent_and_files"));
+    removeMenu->Append(ptID_REMOVE, i18n("torrent_list.menu.remove.torrent"));
+    removeMenu->Append(ptID_REMOVE_FILES, i18n("torrent_list.menu.remove.torrent_and_files"));
 
     wxMenu* exportMenu = new wxMenu();
-    exportMenu->Append(ptID_EXPORT_MAGNET_LINK, i18n("magnet_link_s"));
-    exportMenu->Append(ptID_EXPORT_TORRENT_FILE, i18n("torrent_file_s"));
+    exportMenu->Append(ptID_EXPORT_MAGNET_LINK, i18n("torrent_list.menu.export.magnet_links"));
+    exportMenu->Append(ptID_EXPORT_TORRENT_FILE, i18n("torrent_list.menu.export.torrent_files"));
 
     bool allPaused = std::all_of(
         selectedTorrents.begin(),
@@ -53,9 +53,9 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
             return !torrent->Status().paused;
         });
 
-    wxMenuItem* resume = Append(ptID_RESUME, i18n("resume"));
-    wxMenuItem* resumeForced = Append(ptID_RESUME_FORCE, i18n("resume_force"));
-    wxMenuItem* pause = Append(ptID_PAUSE, i18n("pause"));
+    wxMenuItem* resume = Append(ptID_RESUME, i18n("torrent_list.menu.resume"));
+    wxMenuItem* resumeForced = Append(ptID_RESUME_FORCE, i18n("torrent_list.menu.resume_force"));
+    wxMenuItem* pause = Append(ptID_PAUSE, i18n("torrent_list.menu.pause"));
 
     if (allPaused)
     {
@@ -69,8 +69,8 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
     }
 
     AppendSeparator();
-    Append(ptID_FORCE_REANNOUNCE, i18n("force_reannounce"));
-    Append(ptID_FORCE_RECHECK, i18n("force_recheck"));
+    Append(ptID_FORCE_REANNOUNCE, i18n("torrent_list.menu.force_reannounce"));
+    Append(ptID_FORCE_RECHECK, i18n("torrent_list.menu.force_recheck"));
 
     if (selectedTorrents.size() == 1)
     {
@@ -78,7 +78,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
 
         BitTorrent::TorrentHandle* t = selectedTorrents.at(0);
 
-        wxMenuItem* item = Append(ptID_SEQUENTIAL_DOWNLOAD, i18n("sequential_download"));
+        wxMenuItem* item = Append(ptID_SEQUENTIAL_DOWNLOAD, i18n("torrent_list.menu.sequential_download"));
         item->SetCheckable(true);
         item->Check(t->IsSequentialDownload());
     }
@@ -93,7 +93,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
 
         if (selectedTorrents.size() == 1)
         {
-            wxMenuItem* noneItem = labelsMenu->AppendRadioItem(ptID_LABELS_NONE, i18n("none"));
+            wxMenuItem* noneItem = labelsMenu->AppendRadioItem(ptID_LABELS_NONE, i18n("torrent_list.menu.label.none"));
 
             if (selectedTorrents.at(0)->Label() < 0)
             {
@@ -102,7 +102,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
         }
         else
         {
-            labelsMenu->Append(ptID_LABELS_NONE, i18n("none"));
+            labelsMenu->Append(ptID_LABELS_NONE, i18n("torrent_list.menu.label.none"));
         }
 
         for (auto const& label : labels)
@@ -120,18 +120,18 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
             m_labels.insert({ label.id, label.name });
         }
 
-        AppendSubMenu(labelsMenu, i18n("label"));
+        AppendSubMenu(labelsMenu, i18n("torrent_list.menu.label.title"));
     }
 
     AppendSeparator();
-    AppendSubMenu(exportMenu, i18n("export"));
-    Append(ptID_MOVE, i18n("move"));
-    AppendSubMenu(removeMenu, i18n("remove"));
+    AppendSubMenu(exportMenu, i18n("torrent_list.menu.export.title"));
+    Append(ptID_MOVE, i18n("torrent_list.menu.move"));
+    AppendSubMenu(removeMenu, i18n("torrent_list.menu.remove.title"));
     AppendSeparator();
-    AppendSubMenu(queueMenu, i18n("queuing"));
+    AppendSubMenu(queueMenu, i18n("torrent_list.menu.queue.title"));
     AppendSeparator();
-    Append(ptID_COPY_INFO_HASH, i18n("copy_info_hash"));
-    Append(ptID_OPEN_IN_EXPLORER, i18n("open_in_explorer"));
+    Append(ptID_COPY_INFO_HASH, i18n("torrent_list.menu.copy_info_hash"));
+    Append(ptID_OPEN_IN_EXPLORER, i18n("torrent_list.menu.open_in_explorer"));
 
     // Bind events
     Bind(
@@ -160,7 +160,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
                 ss << lt::make_magnet_uri(torrent->WrappedHandle()) << "\n";
             }
 
-            TextOutputDialog dlg(m_parent, wxID_ANY, i18n("magnet_link_s"), i18n("exported_magnet_link_s"));
+            TextOutputDialog dlg(m_parent, wxID_ANY, i18n("torrent_list.export_magnet_links_dialog.title"), i18n("torrent_list.export_magnet_links_dialog.description"));
             dlg.SetOutputText(ss.str());
             dlg.ShowModal();
         },
@@ -172,7 +172,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
         {
             wxDirDialog dlg(
                 m_parent,
-                i18n("select_destination"),
+                i18n("torrent_list.export_torrent_files_dialog.title"),
                 wxEmptyString,
                 wxDD_DIR_MUST_EXIST);
 
@@ -204,7 +204,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
         {
             wxDirDialog dlg(
                 m_parent,
-                i18n("select_destination"),
+                i18n("torrent_list.move_dialog.title"),
                 wxEmptyString,
                 wxDD_DIR_MUST_EXIST);
 
@@ -232,8 +232,8 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
         [&](wxCommandEvent&)
         {
             if (wxMessageBox(
-                i18n("confirm_remove_description"),
-                i18n("confirm_remove"),
+                i18n("torrent_list.remove_files_dialog.message"),
+                i18n("torrent_list.remove_files_dialog.title"),
                 wxOK | wxCANCEL | wxICON_INFORMATION,
                 m_parent) != wxOK) { return; }
 
