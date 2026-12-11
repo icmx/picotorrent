@@ -182,7 +182,7 @@
   "status_bar.ip_filter_disabled": "Filtro IP: ❌",
   "status_bar.ip_filter_enabled": "Filtro IP: ✔️",
   "status_bar.torrents": "{0} torrent",
-  "status_bar.transfer_speed": "DL: {0}/s, UL: {0}/s",
+  "status_bar.transfer_speed": "DL: {0}/s, UL: {1}/s",
   "torrent_details.overview.comment": "Commento",
   "torrent_details.overview.info_hash": "Informazioni hash",
   "torrent_details.overview.last_activity.just_now": "proprio ora",
