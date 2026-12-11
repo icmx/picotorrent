@@ -530,6 +530,9 @@ void Session::OnAlert()
         case lt::add_torrent_alert::alert_type: {
             lt::add_torrent_alert* ata = lt::alert_cast<lt::add_torrent_alert>(alert);
 
+            // client_data_t does not own the pointer, so take ownership here
+            std::unique_ptr<AddParams> add(ata->params.userdata.get<AddParams>());
+
             if (ata->error)
             {
                 BOOST_LOG_TRIVIAL(error) << "Failed to add torrent to session: " << ata->error;
@@ -549,7 +552,6 @@ void Session::OnAlert()
 
             TorrentHandle* handle = new TorrentHandle(this, ata->handle);
 
-            AddParams* add = ata->params.userdata.get<AddParams>();
             if (add && add->labelId > 0)
             {
                 handle->SetLabel(add->labelId, add->labelName, true);
