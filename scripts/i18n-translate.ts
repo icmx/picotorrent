@@ -16,14 +16,15 @@ if (fs.existsSync(ENV_FILE)) {
   process.loadEnvFile(ENV_FILE);
 }
 
-const API_URL = process.env.PICOTORRENT_TRANSLATE_API_URL;
-const API_KEY = process.env.PICOTORRENT_TRANSLATE_API_KEY;
-const MODEL = process.env.PICOTORRENT_TRANSLATE_MODEL;
+const API_URL = process.env.PICOTORRENT_I18N_TRANSLATE_API_URL;
+const API_KEY = process.env.PICOTORRENT_I18N_TRANSLATE_API_KEY;
+const MODEL = process.env.PICOTORRENT_I18N_TRANSLATE_MODEL;
 
 if (!API_URL || !API_KEY || !MODEL) {
   console.error(
-    'Set PICOTORRENT_TRANSLATE_API_URL, PICOTORRENT_TRANSLATE_API_KEY ' +
-      'and PICOTORRENT_TRANSLATE_MODEL in the environment or in .env',
+    'Set PICOTORRENT_I18N_TRANSLATE_API_URL, ' +
+      'PICOTORRENT_I18N_TRANSLATE_API_KEY and ' +
+      'PICOTORRENT_I18N_TRANSLATE_MODEL in the environment or in .env',
   );
   process.exit(1);
 }
