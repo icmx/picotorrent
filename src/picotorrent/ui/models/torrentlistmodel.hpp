@@ -65,15 +65,15 @@ public:
     void SetFilter(std::unique_ptr<Filters::TorrentFilter> filter);
     void SetLabelFilter(int labelId);
 
-    int Compare(const wxDataViewItem& item1, const wxDataViewItem& item2, unsigned int column, bool ascending) const wxOVERRIDE;
+    int Compare(const wxDataViewItem& item1, const wxDataViewItem& item2, unsigned int column, bool ascending) const override;
 
-    bool GetAttrByRow(unsigned int row, unsigned int col, wxDataViewItemAttr& attr) const wxOVERRIDE;
+    bool GetAttrByRow(unsigned int row, unsigned int col, wxDataViewItemAttr& attr) const override;
 
-    unsigned int GetCount() const wxOVERRIDE;
+    unsigned int GetCount() const override;
 
-    void GetValueByRow(wxVariant& variant, unsigned row, unsigned col) const wxOVERRIDE;
+    void GetValueByRow(wxVariant& variant, unsigned row, unsigned col) const override;
 
-    bool SetValueByRow(const wxVariant&, uint32_t, uint32_t) wxOVERRIDE
+    bool SetValueByRow(const wxVariant&, uint32_t, uint32_t) override
     {
         return false;
     }

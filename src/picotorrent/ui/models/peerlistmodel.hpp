@@ -37,8 +37,8 @@ namespace UI
             void Update(std::vector<libtorrent::peer_info> const&);
 
         private:
-            void GetValueByRow(wxVariant& variant, unsigned row, unsigned col) const wxOVERRIDE;
-            bool SetValueByRow(const wxVariant& variant, unsigned row, unsigned col) wxOVERRIDE;
+            void GetValueByRow(wxVariant& variant, unsigned row, unsigned col) const override;
+            bool SetValueByRow(const wxVariant& variant, unsigned row, unsigned col) override;
 
             std::vector<libtorrent::peer_info> m_data;
         };

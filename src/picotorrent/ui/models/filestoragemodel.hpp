@@ -33,11 +33,11 @@ namespace UI
             FileStorageModel(std::function<void(wxDataViewItemArray&, libtorrent::download_priority_t)> const& priorityChanged = nullptr);
 
             // Things we need to override
-            void GetValue(wxVariant& variant, const wxDataViewItem& item, unsigned int col) const wxOVERRIDE;
-            bool SetValue(const wxVariant& variant, const wxDataViewItem& item, unsigned int col) wxOVERRIDE;
-            wxDataViewItem GetParent(const wxDataViewItem& item) const wxOVERRIDE;
-            bool IsContainer(const wxDataViewItem& item) const wxOVERRIDE;
-            unsigned int GetChildren(const wxDataViewItem& parent, wxDataViewItemArray& array) const wxOVERRIDE;
+            void GetValue(wxVariant& variant, const wxDataViewItem& item, unsigned int col) const override;
+            bool SetValue(const wxVariant& variant, const wxDataViewItem& item, unsigned int col) override;
+            wxDataViewItem GetParent(const wxDataViewItem& item) const override;
+            bool IsContainer(const wxDataViewItem& item) const override;
+            unsigned int GetChildren(const wxDataViewItem& parent, wxDataViewItemArray& array) const override;
 
             void ClearNodes();
             std::vector<libtorrent::file_index_t> GetFileIndices(wxDataViewItemArray&);

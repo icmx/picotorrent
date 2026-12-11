@@ -66,11 +66,11 @@ namespace UI
             virtual ~TrackerListModel();
 
             // Things we need to override
-            void GetValue(wxVariant& variant, const wxDataViewItem& item, unsigned int col) const wxOVERRIDE;
-            bool SetValue(const wxVariant& variant, const wxDataViewItem& item, unsigned int col) wxOVERRIDE;
-            wxDataViewItem GetParent(const wxDataViewItem& item) const wxOVERRIDE;
-            bool IsContainer(const wxDataViewItem& item) const wxOVERRIDE;
-            unsigned int GetChildren(const wxDataViewItem& item, wxDataViewItemArray& array) const wxOVERRIDE;
+            void GetValue(wxVariant& variant, const wxDataViewItem& item, unsigned int col) const override;
+            bool SetValue(const wxVariant& variant, const wxDataViewItem& item, unsigned int col) override;
+            wxDataViewItem GetParent(const wxDataViewItem& item) const override;
+            bool IsContainer(const wxDataViewItem& item) const override;
+            unsigned int GetChildren(const wxDataViewItem& item, wxDataViewItemArray& array) const override;
 
             wxDataViewItemArray GetTierNodes();
             void ResetTrackers();

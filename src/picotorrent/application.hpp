@@ -20,9 +20,9 @@ public:
     Application();
     virtual ~Application();
 
-    virtual bool OnCmdLineParsed(wxCmdLineParser& parser) wxOVERRIDE;
-    virtual bool OnInit() wxOVERRIDE;
-    virtual void OnInitCmdLine(wxCmdLineParser&) wxOVERRIDE;
+    virtual bool OnCmdLineParsed(wxCmdLineParser& parser) override;
+    virtual bool OnInit() override;
+    virtual void OnInitCmdLine(wxCmdLineParser&) override;
 
 private:
     void ActivateOtherInstance();

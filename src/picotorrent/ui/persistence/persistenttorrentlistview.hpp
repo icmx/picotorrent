@@ -19,11 +19,11 @@ namespace UI
         {
         public:
             PersistentTorrentListView(TorrentListView* lv);
-            virtual wxString GetKind() const wxOVERRIDE;
+            virtual wxString GetKind() const override;
 
         protected:
-            bool Restore() wxOVERRIDE;
-            void Save() const wxOVERRIDE;
+            bool Restore() override;
+            void Save() const override;
 
         private:
             TorrentListView* m_tlv;
