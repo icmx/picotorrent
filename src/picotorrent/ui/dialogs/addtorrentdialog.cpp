@@ -94,7 +94,6 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
     trackersPage->SetSizerAndFit(trackersSizer);
 
     nb->AddPage(trackersPage, i18n("trackers"), true);
-    // nb->AddPage(new wxPanel(nb, wxID_ANY), i18n("peers"));
 
     auto infoSizer = new wxBoxSizer(wxVERTICAL);
     infoSizer->Add(savePathSizer, 0, wxEXPAND | wxTOP | wxLEFT | wxBOTTOM, FromDIP(11));
