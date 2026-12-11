@@ -180,7 +180,7 @@ bool Environment::IsInstalled()
         L"InstallDirectory",
         nullptr,
         nullptr,
-        (LPBYTE)installDirectory,
+        reinterpret_cast<LPBYTE>(installDirectory),
         &bufSize);
 
     if (lStatus != ERROR_SUCCESS)

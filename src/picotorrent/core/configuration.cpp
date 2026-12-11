@@ -225,7 +225,7 @@ bool Configuration::IsSystemDarkMode()
     DWORD dwBufSize = sizeof(dwValue);
     if (RegOpenKeyEx(HKEY_CURRENT_USER, TEXT("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"), 0, KEY_QUERY_VALUE, &hKey) == ERROR_SUCCESS)
     {
-        RegQueryValueEx(hKey, TEXT("AppsUseLightTheme"), nullptr, nullptr, (LPBYTE)&dwValue, &dwBufSize);
+        RegQueryValueEx(hKey, TEXT("AppsUseLightTheme"), nullptr, nullptr, reinterpret_cast<LPBYTE>(&dwValue), &dwBufSize);
         RegCloseKey(hKey);
     }
     if (dwValue == 0)

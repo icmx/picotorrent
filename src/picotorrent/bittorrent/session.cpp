@@ -269,7 +269,7 @@ bool ParseIPv4Address(std::string const& input, lt::address& output)
 
         for (size_t i = 0; i < bytes.size(); i++)
         {
-            bytes[i] = (unsigned char)std::stoi(input.substr(off, pos - off));
+            bytes[i] = static_cast<unsigned char>(std::stoi(input.substr(off, pos - off)));
 
             if (pos == std::string::npos)
             {

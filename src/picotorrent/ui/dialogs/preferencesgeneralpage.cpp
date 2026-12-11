@@ -39,8 +39,8 @@ struct AutoRunKey
             L"PicoTorrent",
             0,
             REG_SZ,
-            (const BYTE*)p.c_str(),
-            (DWORD)((p.size() + 1) * sizeof(wchar_t)));
+            reinterpret_cast<const BYTE*>(p.c_str()),
+            static_cast<DWORD>((p.size() + 1) * sizeof(wchar_t)));
 
         if (res != ERROR_SUCCESS)
         {

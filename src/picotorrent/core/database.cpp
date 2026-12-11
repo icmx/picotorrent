@@ -299,7 +299,7 @@ void Database::GetKnownFolderPath(sqlite3_context* ctx, int argc, sqlite3_value*
 {
     if (argc > 0)
     {
-        std::string folderId((const char*)sqlite3_value_text(argv[0]));
+        std::string folderId(reinterpret_cast<const char*>(sqlite3_value_text(argv[0])));
         KNOWNFOLDERID fid = {0};
 
         if (folderId == "FOLDERID_Downloads")
