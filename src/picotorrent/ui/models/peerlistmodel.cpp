@@ -176,7 +176,7 @@ void PeerListModel::GetValueByRow(wxVariant &variant, unsigned int row, unsigned
         else
         {
             variant = fmt::format(
-                i18n("per_second_format"),
+                i18n("common.format.per_second"),
                 UI::FormatFileSize(peer.payload_down_speed));
         }
 
@@ -191,7 +191,7 @@ void PeerListModel::GetValueByRow(wxVariant &variant, unsigned int row, unsigned
         else
         {
             variant = fmt::format(
-                i18n("per_second_format"),
+                i18n("common.format.per_second"),
                 UI::FormatFileSize(peer.payload_up_speed));
         }
 

@@ -22,7 +22,7 @@
 using pt::UI::Dialogs::PreferencesDialog;
 
 PreferencesDialog::PreferencesDialog(wxWindow* parent, std::shared_ptr<pt::Core::Configuration> cfg)
-    : wxDialog(parent, wxID_ANY, i18n("preferences"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
+    : wxDialog(parent, wxID_ANY, i18n("preferences_dialog.title"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
     m_book(new wxSimplebook(this, wxID_ANY)),
     m_general(new PreferencesGeneralPage(m_book, cfg)),
     m_downloads(new PreferencesDownloadsPage(m_book, cfg)),
@@ -33,12 +33,12 @@ PreferencesDialog::PreferencesDialog(wxWindow* parent, std::shared_ptr<pt::Core:
     m_wantsRestart(false)
 {
     m_list = new wxListBox(this, wxID_ANY);
-    m_list->Append(i18n("general"));
-    m_list->Append(i18n("downloads"));
-    m_list->Append(i18n("labels"));
-    m_list->Append(i18n("connection"));
-    m_list->Append(i18n("proxy"));
-    m_list->Append(i18n("advanced"));
+    m_list->Append(i18n("preferences_dialog.page.general"));
+    m_list->Append(i18n("preferences_dialog.page.downloads"));
+    m_list->Append(i18n("preferences_dialog.page.labels"));
+    m_list->Append(i18n("preferences_dialog.page.connection"));
+    m_list->Append(i18n("preferences_dialog.page.proxy"));
+    m_list->Append(i18n("preferences_dialog.page.advanced"));
     m_list->Select(0);
 
     m_book->AddPage(m_general, wxEmptyString, true);
@@ -53,11 +53,11 @@ PreferencesDialog::PreferencesDialog(wxWindow* parent, std::shared_ptr<pt::Core:
     m_mainSizer->Add(m_book, 1, wxEXPAND);
 
     auto buttonSizer = new wxBoxSizer(wxHORIZONTAL);
-    buttonSizer->Add(new wxHyperlinkCtrl(this, wxID_ANY, i18n("documentation"), "https://github.com/icmx/picotorrent/blob/master/docs/configuration.md"), 0, wxALIGN_CENTER_VERTICAL);
+    buttonSizer->Add(new wxHyperlinkCtrl(this, wxID_ANY, i18n("preferences_dialog.documentation"), "https://github.com/icmx/picotorrent/blob/master/docs/configuration.md"), 0, wxALIGN_CENTER_VERTICAL);
     buttonSizer->AddStretchSpacer(1);
-    buttonSizer->Add(new wxButton(this, ptID_BTN_RESTORE_DEFAULTS, i18n("restore_defaults")), 0, wxRIGHT, FromDIP(7));
-    buttonSizer->Add(new wxButton(this, wxID_OK, i18n("ok")), 0, wxRIGHT, FromDIP(7));
-    buttonSizer->Add(new wxButton(this, wxID_CANCEL, i18n("cancel")));
+    buttonSizer->Add(new wxButton(this, ptID_BTN_RESTORE_DEFAULTS, i18n("preferences_dialog.restore_defaults.title")), 0, wxRIGHT, FromDIP(7));
+    buttonSizer->Add(new wxButton(this, wxID_OK, i18n("common.button.ok")), 0, wxRIGHT, FromDIP(7));
+    buttonSizer->Add(new wxButton(this, wxID_CANCEL, i18n("common.button.cancel")));
 
     auto sizer = new wxBoxSizer(wxVERTICAL);
     sizer->Add(m_mainSizer, 1, wxEXPAND | wxTOP | wxLEFT | wxRIGHT, FromDIP(11));
@@ -85,7 +85,7 @@ PreferencesDialog::PreferencesDialog(wxWindow* parent, std::shared_ptr<pt::Core:
         [this, cfg](wxCommandEvent&)
         {
             if (wxMessageBox(
-                    i18n("restore_defaults_description"),
+                    i18n("preferences_dialog.restore_defaults.message"),
                     "PicoTorrent",
                     wxICON_WARNING | wxYES_NO | wxNO_DEFAULT) == wxYES)
             {
@@ -151,9 +151,9 @@ void PreferencesDialog::OnOk(wxCommandEvent& evt)
 
 void PreferencesDialog::ShowRestartRequiredDialog()
 {
-    std::wstring btn = i18n("restart_picotorrent");
-    std::wstring main = i18n("prompt_restart");
-    std::wstring title = i18n("prompt_restart_title");
+    std::wstring btn = i18n("preferences_dialog.restart.restart_now");
+    std::wstring main = i18n("preferences_dialog.restart.message");
+    std::wstring title = i18n("preferences_dialog.restart.title");
 
     const TASKDIALOG_BUTTON pButtons[] =
     {

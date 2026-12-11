@@ -13,20 +13,20 @@ PreferencesDownloadsPage::PreferencesDownloadsPage(wxWindow* parent, std::shared
     : wxPanel(parent, wxID_ANY),
     m_cfg(cfg)
 {
-    wxStaticBoxSizer* transfersSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("transfers"));
+    wxStaticBoxSizer* transfersSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("preferences_dialog.downloads.transfers.title"));
     wxFlexGridSizer* transfersGrid = new wxFlexGridSizer(2, 10, 10);
 
     m_savePathCtrl = new wxDirPickerCtrl(transfersSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDirSelectorPromptStr, wxDefaultPosition, wxDefaultSize, wxDIRP_DEFAULT_STYLE | wxDIRP_SMALL);
     m_savePathCtrl->SetPath(wxString::FromUTF8(m_cfg->Get<std::string>("default_save_path").value()));
 
-    m_moveCompletedEnabled = new wxCheckBox(transfersSizer->GetStaticBox(), wxID_ANY, i18n("move_completed_downloads"));
+    m_moveCompletedEnabled = new wxCheckBox(transfersSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.downloads.transfers.move_completed"));
     m_moveCompletedPathCtrl = new wxDirPickerCtrl(transfersSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDirSelectorPromptStr, wxDefaultPosition, wxDefaultSize, wxDIRP_DEFAULT_STYLE | wxDIRP_SMALL);
-    m_moveCompletedOnlyFromDefault = new wxCheckBox(transfersSizer->GetStaticBox(), wxID_ANY, i18n("only_move_from_default_save_path"));
-    m_pauseLowDiskSpace = new wxCheckBox(transfersSizer->GetStaticBox(), wxID_ANY, i18n("pause_on_low_disk_space"));
+    m_moveCompletedOnlyFromDefault = new wxCheckBox(transfersSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.downloads.transfers.move_only_from_default"));
+    m_pauseLowDiskSpace = new wxCheckBox(transfersSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.downloads.transfers.pause_on_low_disk_space"));
     m_pauseLowDiskSpace->SetValue(cfg->Get<bool>("pause_on_low_disk_space").value());
 
     transfersGrid->AddGrowableCol(1, 1);
-    transfersGrid->Add(new wxStaticText(transfersSizer->GetStaticBox(), wxID_ANY, i18n("save_path")), 0, wxALIGN_CENTER_VERTICAL);
+    transfersGrid->Add(new wxStaticText(transfersSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.downloads.transfers.save_path")), 0, wxALIGN_CENTER_VERTICAL);
     transfersGrid->Add(m_savePathCtrl, 1, wxEXPAND);
 
     transfersSizer->Add(transfersGrid, 1, wxEXPAND | wxALL, 5);
@@ -45,12 +45,12 @@ PreferencesDownloadsPage::PreferencesDownloadsPage(wxWindow* parent, std::shared
     transfersSizer->Add(new wxStaticLine(transfersSizer->GetStaticBox(), wxID_ANY), 0, wxEXPAND | wxALL, 5);
     transfersSizer->Add(m_pauseLowDiskSpace, 0, wxALL, 5);
 
-    wxStaticBoxSizer* limitsSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("limits"));
+    wxStaticBoxSizer* limitsSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("preferences_dialog.downloads.limits.title"));
 
     /* Rate limits */
     wxFlexGridSizer* transferLimitsGrid = new wxFlexGridSizer(3, 10, 10);
 
-    m_enableDownloadLimit = new wxCheckBox(limitsSizer->GetStaticBox(), wxID_ANY, i18n("dl_limit"));
+    m_enableDownloadLimit = new wxCheckBox(limitsSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.downloads.limits.download_limit"));
     m_enableDownloadLimit->SetValue(m_cfg->Get<bool>("libtorrent.enable_download_rate_limit").value());
 
     m_downloadLimit = new wxTextCtrl(limitsSizer->GetStaticBox(), wxID_ANY);
@@ -58,7 +58,7 @@ PreferencesDownloadsPage::PreferencesDownloadsPage(wxWindow* parent, std::shared
     m_downloadLimit->SetValidator(wxTextValidator(wxFILTER_DIGITS));
     m_downloadLimit->SetValue(std::to_string(m_cfg->Get<int>("libtorrent.download_rate_limit").value()));
 
-    m_enableUploadLimit = new wxCheckBox(limitsSizer->GetStaticBox(), wxID_ANY, i18n("ul_limit"));
+    m_enableUploadLimit = new wxCheckBox(limitsSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.downloads.limits.upload_limit"));
     m_enableUploadLimit->SetValue(m_cfg->Get<bool>("libtorrent.enable_upload_rate_limit").value());
 
     m_uploadLimit = new wxTextCtrl(limitsSizer->GetStaticBox(), wxID_ANY);
@@ -97,13 +97,13 @@ PreferencesDownloadsPage::PreferencesDownloadsPage(wxWindow* parent, std::shared
     m_connectionsLimit->SetValue(std::to_string(m_cfg->Get<int>("libtorrent.connections_limit").value()));
 
     activeLimitsGrid->AddGrowableCol(0, 1);
-    activeLimitsGrid->Add(new wxStaticText(limitsSizer->GetStaticBox(), wxID_ANY, i18n("total_active")));
+    activeLimitsGrid->Add(new wxStaticText(limitsSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.downloads.limits.total_active")));
     activeLimitsGrid->Add(m_activeLimit, 0, wxALIGN_RIGHT);
-    activeLimitsGrid->Add(new wxStaticText(limitsSizer->GetStaticBox(), wxID_ANY, i18n("active_downloads")));
+    activeLimitsGrid->Add(new wxStaticText(limitsSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.downloads.limits.active_downloads")));
     activeLimitsGrid->Add(m_activeDownloadsLimit, 0, wxALIGN_RIGHT);
-    activeLimitsGrid->Add(new wxStaticText(limitsSizer->GetStaticBox(), wxID_ANY, i18n("active_seeds")));
+    activeLimitsGrid->Add(new wxStaticText(limitsSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.downloads.limits.active_seeds")));
     activeLimitsGrid->Add(m_activeSeedsLimit, 0, wxALIGN_RIGHT);
-    activeLimitsGrid->Add(new wxStaticText(limitsSizer->GetStaticBox(), wxID_ANY, i18n("connections")));
+    activeLimitsGrid->Add(new wxStaticText(limitsSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.downloads.limits.connections")));
     activeLimitsGrid->Add(m_connectionsLimit, 0, wxALIGN_RIGHT);
 
     limitsSizer->Add(transferLimitsGrid, 0, wxEXPAND | wxALL, 5);

@@ -31,24 +31,24 @@ ListenInterfaceDialog::ListenInterfaceDialog(wxWindow* parent, wxWindowID id, st
     m_adapters = new wxChoice(this, wxID_ANY);
     m_port = new wxTextCtrl(this, wxID_ANY);
 
-    grid->Add(new wxStaticText(this, wxID_ANY, i18n("network_adapter")));
+    grid->Add(new wxStaticText(this, wxID_ANY, i18n("listen_interface_dialog.network_adapter")));
     grid->Add(m_adapters, 1, wxEXPAND | wxALL);
-    grid->Add(new wxStaticText(this, wxID_ANY, i18n("port")));
+    grid->Add(new wxStaticText(this, wxID_ANY, i18n("listen_interface_dialog.port")));
     grid->Add(m_port);
 
-    auto ok = new wxButton(this, wxID_OK, i18n("ok"));
+    auto ok = new wxButton(this, wxID_OK, i18n("common.button.ok"));
 
     auto buttonSizer = new wxBoxSizer(wxHORIZONTAL);
     buttonSizer->AddStretchSpacer();
     buttonSizer->Add(ok);
-    buttonSizer->Add(new wxButton(this, wxID_CANCEL, i18n("cancel")));
+    buttonSizer->Add(new wxButton(this, wxID_CANCEL, i18n("common.button.cancel")));
 
     auto sizer = new wxBoxSizer(wxVERTICAL);
     sizer->Add(grid, 1, wxEXPAND | wxALL, FromDIP(10));
     sizer->Add(buttonSizer, 0, wxEXPAND | wxBOTTOM | wxRIGHT, FromDIP(10));
 
     this->SetSizerAndFit(sizer);
-    this->SetTitle(i18n("listen_interface"));
+    this->SetTitle(i18n("listen_interface_dialog.title"));
 
     wxSize size{ FromDIP(380), this->GetSize().GetHeight() };
     this->SetSize(size);

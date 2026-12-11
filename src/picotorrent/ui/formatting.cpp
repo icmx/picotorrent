@@ -14,7 +14,7 @@ std::wstring pt::UI::FormatFileSize(int64_t bytes)
 {
     if (bytes < 1000)
     {
-        return fmt::format(i18n("bytes_format"), bytes);
+        return fmt::format(i18n("common.format.size_b"), bytes);
     }
 
     // 0 = KB, 1 = MB, 2 = GB, 3 = TB
@@ -45,9 +45,9 @@ std::wstring pt::UI::FormatFileSize(int64_t bytes)
 
     switch (unit)
     {
-    case 0: return fmt::format(i18n("kilobytes_format"), number);
-    case 1: return fmt::format(i18n("megabytes_format"), number);
-    case 2: return fmt::format(i18n("gigabytes_format"), number);
-    default: return fmt::format(i18n("terabytes_format"), number);
+    case 0: return fmt::format(i18n("common.format.size_kb"), number);
+    case 1: return fmt::format(i18n("common.format.size_mb"), number);
+    case 2: return fmt::format(i18n("common.format.size_gb"), number);
+    default: return fmt::format(i18n("common.format.size_tb"), number);
     }
 }

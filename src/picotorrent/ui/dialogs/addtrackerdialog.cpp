@@ -7,22 +7,22 @@
 using pt::UI::Dialogs::AddTrackerDialog;
 
 AddTrackerDialog::AddTrackerDialog(wxWindow* parent, wxWindowID id)
-    : wxDialog(parent, id, i18n("add_tracker"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
+    : wxDialog(parent, id, i18n("add_tracker_dialog.title"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
     m_url(new wxTextCtrl(this, wxID_ANY)),
     m_tier(new wxTextCtrl(this, wxID_ANY, "1", wxDefaultPosition, wxSize(parent->FromDIP(30), -1), wxTE_RIGHT))
 {
     auto buttonsSizer = new wxBoxSizer(wxHORIZONTAL);
-    wxButton* ok = new wxButton(this, wxID_OK, i18n("ok"));
+    wxButton* ok = new wxButton(this, wxID_OK, i18n("common.button.ok"));
     ok->SetDefault();
 
     buttonsSizer->Add(ok);
-    buttonsSizer->Add(new wxButton(this, wxID_CANCEL, i18n("cancel")), 0, wxLEFT, FromDIP(7));
+    buttonsSizer->Add(new wxButton(this, wxID_CANCEL, i18n("common.button.cancel")), 0, wxLEFT, FromDIP(7));
 
     auto formSizer = new wxFlexGridSizer(2, FromDIP(7), FromDIP(10));
     formSizer->AddGrowableCol(1, 1);
-    formSizer->Add(new wxStaticText(this, wxID_ANY, i18n("url")), 0);
+    formSizer->Add(new wxStaticText(this, wxID_ANY, i18n("add_tracker_dialog.url")), 0);
     formSizer->Add(m_url, 1, wxEXPAND);
-    formSizer->Add(new wxStaticText(this, wxID_ANY, i18n("tier")), 0);
+    formSizer->Add(new wxStaticText(this, wxID_ANY, i18n("add_tracker_dialog.tier")), 0);
     formSizer->Add(m_tier, 0);
 
     auto sizer = new wxBoxSizer(wxVERTICAL);

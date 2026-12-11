@@ -10,28 +10,28 @@ TorrentFileListView::TorrentFileListView(wxWindow* parent, wxWindowID id)
     : wxDataViewCtrl(parent, id, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE, wxDefaultValidator, "TorrentFileListView")
 {
     auto nameCol = AppendIconTextColumn(
-        i18n("name"),
+        i18n("file_list.column.name"),
         FileStorageModel::Columns::Name,
         wxDATAVIEW_CELL_INERT,
         FromDIP(220),
         wxALIGN_LEFT);
 
     AppendTextColumn(
-        i18n("size"),
+        i18n("file_list.column.size"),
         FileStorageModel::Columns::Size,
         wxDATAVIEW_CELL_INERT,
         FromDIP(80),
         wxALIGN_RIGHT);
 
     AppendProgressColumn(
-        i18n("progress"),
+        i18n("file_list.column.progress"),
         FileStorageModel::Columns::Progress,
         wxDATAVIEW_CELL_INERT,
         FromDIP(80),
         wxALIGN_LEFT);
 
     AppendTextColumn(
-        i18n("priority"),
+        i18n("file_list.column.priority"),
         FileStorageModel::Columns::Priority,
         wxDATAVIEW_CELL_INERT,
         FromDIP(120));

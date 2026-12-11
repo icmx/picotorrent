@@ -16,10 +16,10 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
     : wxPanel(parent, wxID_ANY),
     m_cfg(cfg)
 {
-    auto labelsListSizer = new wxStaticBoxSizer(wxHORIZONTAL, this, i18n("labels"));
+    auto labelsListSizer = new wxStaticBoxSizer(wxHORIZONTAL, this, i18n("preferences_dialog.labels.list.title"));
 
     m_labelsList = new wxListView(labelsListSizer->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_SINGLE_SEL);
-    m_labelsList->AppendColumn(i18n("name"), wxLIST_FORMAT_LEFT, FromDIP(280));
+    m_labelsList->AppendColumn(i18n("preferences_dialog.labels.list.column.name"), wxLIST_FORMAT_LEFT, FromDIP(280));
 
     auto buttonsSizer = new wxBoxSizer(wxVERTICAL);
     auto addLabel = new wxButton(labelsListSizer->GetStaticBox(), wxID_ANY, "+");
@@ -30,7 +30,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
     labelsListSizer->Add(m_labelsList, 1, wxEXPAND | wxALL, FromDIP(5));
     labelsListSizer->Add(buttonsSizer, 0, wxEXPAND | wxALL, FromDIP(5));
 
-    auto labelDetailsSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("label_details"));
+    auto labelDetailsSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("preferences_dialog.labels.details.title"));
 
     m_name = new wxTextCtrl(labelDetailsSizer->GetStaticBox(), wxID_ANY, wxEmptyString);
     m_colorEnabled = new wxCheckBox(labelDetailsSizer->GetStaticBox(), wxID_ANY, wxEmptyString);
@@ -42,22 +42,22 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
 
     auto labelDetailsGrid = new wxFlexGridSizer(2, FromDIP(4), FromDIP(25));
     labelDetailsGrid->AddGrowableCol(1, 1);
-    labelDetailsGrid->Add(new wxStaticText(labelDetailsSizer->GetStaticBox(), wxID_ANY, i18n("name")), 0, wxALL | wxALIGN_CENTER_VERTICAL, FromDIP(3));
+    labelDetailsGrid->Add(new wxStaticText(labelDetailsSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.labels.details.name")), 0, wxALL | wxALIGN_CENTER_VERTICAL, FromDIP(3));
     labelDetailsGrid->Add(m_name, 1, wxEXPAND | wxALL, FromDIP(3));
 
-    labelDetailsGrid->Add(new wxStaticText(labelDetailsSizer->GetStaticBox(), wxID_ANY, i18n("color")), 0, wxALL | wxALIGN_CENTER_VERTICAL, FromDIP(3));
+    labelDetailsGrid->Add(new wxStaticText(labelDetailsSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.labels.details.color")), 0, wxALL | wxALIGN_CENTER_VERTICAL, FromDIP(3));
     auto colorSizer = new wxBoxSizer(wxHORIZONTAL);
     colorSizer->Add(m_colorEnabled, 0, wxALIGN_CENTER_VERTICAL);
     colorSizer->Add(m_colorPicker);
     labelDetailsGrid->Add(colorSizer, 1, wxALL, FromDIP(3));
 
-    labelDetailsGrid->Add(new wxStaticText(labelDetailsSizer->GetStaticBox(), wxID_ANY, i18n("save_path")), 0, wxALL | wxALIGN_CENTER_VERTICAL, FromDIP(3));
+    labelDetailsGrid->Add(new wxStaticText(labelDetailsSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.labels.details.save_path")), 0, wxALL | wxALIGN_CENTER_VERTICAL, FromDIP(3));
     auto savePathSizer = new wxBoxSizer(wxHORIZONTAL);
     savePathSizer->Add(m_savePathEnabled, 0, wxALIGN_CENTER_VERTICAL);
     savePathSizer->Add(m_savePath, 1, wxEXPAND);
     labelDetailsGrid->Add(savePathSizer, 1, wxEXPAND | wxALL, FromDIP(3));
 
-    labelDetailsGrid->Add(new wxStaticText(labelDetailsSizer->GetStaticBox(), wxID_ANY, i18n("apply_filter")), 0, wxALL | wxALIGN_CENTER_VERTICAL, FromDIP(3));
+    labelDetailsGrid->Add(new wxStaticText(labelDetailsSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.labels.details.apply_filter")), 0, wxALL | wxALIGN_CENTER_VERTICAL, FromDIP(3));
     auto applyFilterSizer = new wxBoxSizer(wxHORIZONTAL);
     applyFilterSizer->Add(m_applyFilterEnabled, 0, wxALIGN_CENTER_VERTICAL);
     applyFilterSizer->Add(m_applyFilter, 1, wxEXPAND);

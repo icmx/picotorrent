@@ -23,47 +23,47 @@ TorrentDetailsTrackersPanel::TorrentDetailsTrackersPanel(wxWindow* parent, wxWin
     m_torrent(nullptr)
 {
     m_trackersView->AppendTextColumn(
-        i18n("url"),
+        i18n("torrent_details.trackers.column.url"),
         TrackerListModel::Column::Url,
         wxDATAVIEW_CELL_INERT,
         FromDIP(220));
 
     m_trackersView->AppendTextColumn(
-        i18n("status"),
+        i18n("torrent_details.trackers.column.status"),
         TrackerListModel::Column::Status,
         wxDATAVIEW_CELL_INERT,
         FromDIP(160));
 
     m_trackersView->AppendTextColumn(
-        i18n("downloaded"),
+        i18n("torrent_details.trackers.column.downloaded"),
         TrackerListModel::Column::NumDownloaded,
         wxDATAVIEW_CELL_INERT,
         FromDIP(80),
         wxALIGN_RIGHT);
 
     m_trackersView->AppendTextColumn(
-        i18n("leeches"),
+        i18n("torrent_details.trackers.column.leeches"),
         TrackerListModel::Column::NumLeeches,
         wxDATAVIEW_CELL_INERT,
         FromDIP(80),
         wxALIGN_RIGHT);
 
     m_trackersView->AppendTextColumn(
-        i18n("seeds"),
+        i18n("torrent_details.trackers.column.seeds"),
         TrackerListModel::Column::NumSeeds,
         wxDATAVIEW_CELL_INERT,
         FromDIP(80),
         wxALIGN_RIGHT);
 
     m_trackersView->AppendTextColumn(
-        i18n("fails"),
+        i18n("torrent_details.trackers.column.fails"),
         TrackerListModel::Column::Fails,
         wxDATAVIEW_CELL_INERT,
         FromDIP(80),
         wxALIGN_RIGHT);
 
     m_trackersView->AppendTextColumn(
-        i18n("next_announce"),
+        i18n("torrent_details.trackers.column.next_announce"),
         TrackerListModel::Column::NextAnnounce,
         wxDATAVIEW_CELL_INERT,
         FromDIP(120),
@@ -123,7 +123,7 @@ void TorrentDetailsTrackersPanel::ShowTrackerContextMenu(wxDataViewEvent& evt)
     {
         // add tracker
         wxMenu addTrackerMenu;
-        addTrackerMenu.Append(ptID_CONTEXT_MENU_ADD_TRACKER, i18n("add_tracker"));
+        addTrackerMenu.Append(ptID_CONTEXT_MENU_ADD_TRACKER, i18n("torrent_details.trackers.menu.add_tracker"));
         addTrackerMenu.Bind(
             wxEVT_MENU,
             [this](wxCommandEvent const&)
@@ -165,15 +165,15 @@ void TorrentDetailsTrackersPanel::ShowTrackerContextMenu(wxDataViewEvent& evt)
 
     if (item->children.size() > 0)
     {
-        menu.Append(ptID_CONTEXT_MENU_REMOVE_TIER, i18n("remove_tier"));
+        menu.Append(ptID_CONTEXT_MENU_REMOVE_TIER, i18n("torrent_details.trackers.menu.remove_tier"));
     }
     else
     {
-        menu.Append(ptID_CONTEXT_MENU_COPY_URL, i18n("copy_url"));
-        menu.Append(ptID_CONTEXT_MENU_FORCE_REANNOUNCE, i18n("force_reannounce"));
-        menu.Append(ptID_CONTEXT_MENU_SCRAPE, i18n("scrape"));
+        menu.Append(ptID_CONTEXT_MENU_COPY_URL, i18n("torrent_details.trackers.menu.copy_url"));
+        menu.Append(ptID_CONTEXT_MENU_FORCE_REANNOUNCE, i18n("torrent_details.trackers.menu.force_reannounce"));
+        menu.Append(ptID_CONTEXT_MENU_SCRAPE, i18n("torrent_details.trackers.menu.scrape"));
         menu.AppendSeparator();
-        menu.Append(ptID_CONTEXT_MENU_REMOVE_TRACKER, i18n("remove"));
+        menu.Append(ptID_CONTEXT_MENU_REMOVE_TRACKER, i18n("torrent_details.trackers.menu.remove"));
     }
 
     menu.Bind(

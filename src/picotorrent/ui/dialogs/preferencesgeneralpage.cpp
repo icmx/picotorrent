@@ -85,23 +85,23 @@ PreferencesGeneralPage::PreferencesGeneralPage(wxWindow* parent, std::shared_ptr
     : wxPanel(parent),
     m_cfg(cfg)
 {
-    wxStaticBoxSizer* uiSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("user_interface"));
+    wxStaticBoxSizer* uiSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("preferences_dialog.general.ui.title"));
     wxFlexGridSizer* uiGrid = new wxFlexGridSizer(2, FromDIP(10), FromDIP(10));
     m_language = new wxChoice(uiSizer->GetStaticBox(), wxID_ANY);
     m_theme = new wxChoice(uiSizer->GetStaticBox(), wxID_ANY);
     uiGrid->AddGrowableCol(1, 1);
-    uiGrid->Add(new wxStaticText(uiSizer->GetStaticBox(), wxID_ANY, i18n("language")), 0, wxALIGN_CENTER_VERTICAL);
+    uiGrid->Add(new wxStaticText(uiSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.general.ui.language")), 0, wxALIGN_CENTER_VERTICAL);
     uiGrid->Add(m_language, 1, wxALIGN_RIGHT | wxALIGN_CENTER_VERTICAL);
-    uiGrid->Add(new wxStaticText(uiSizer->GetStaticBox(), wxID_ANY, i18n("theme")), 0, wxALIGN_CENTER_VERTICAL);
+    uiGrid->Add(new wxStaticText(uiSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.general.ui.theme.title")), 0, wxALIGN_CENTER_VERTICAL);
     uiGrid->Add(m_theme, 1, wxALIGN_RIGHT | wxALIGN_CENTER_VERTICAL);
     uiSizer->Add(uiGrid, 1, wxEXPAND | wxALL, FromDIP(5));
 
-    wxStaticBoxSizer* miscSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("miscellaneous"));
+    wxStaticBoxSizer* miscSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("preferences_dialog.general.misc.title"));
     wxFlexGridSizer* miscGrid = new wxFlexGridSizer(2, FromDIP(10), FromDIP(10));
 
-    m_labelColor = new wxCheckBox(miscSizer->GetStaticBox(), wxID_ANY, i18n("use_label_color_as_background_in_torrent_list"));
-    m_skipAddTorrentDialog = new wxCheckBox(miscSizer->GetStaticBox(), wxID_ANY, i18n("skip_add_torrent_dialog"));
-    m_autoStart = new wxCheckBox(miscSizer->GetStaticBox(), wxID_ANY, i18n("start_with_windows"));
+    m_labelColor = new wxCheckBox(miscSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.general.misc.label_color_as_background"));
+    m_skipAddTorrentDialog = new wxCheckBox(miscSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.general.misc.skip_add_torrent_dialog"));
+    m_autoStart = new wxCheckBox(miscSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.general.misc.start_with_windows"));
     m_startPosition = new wxChoice(miscSizer->GetStaticBox(), wxID_ANY);
 
     miscGrid->AddGrowableCol(1, 1);
@@ -111,16 +111,16 @@ PreferencesGeneralPage::PreferencesGeneralPage(wxWindow* parent, std::shared_ptr
     miscGrid->Add(0, 0);
     miscGrid->Add(m_autoStart, 0, wxALIGN_CENTER_VERTICAL);
     miscGrid->Add(0, 0);
-    miscGrid->Add(new wxStaticText(miscSizer->GetStaticBox(), wxID_ANY, i18n("start_position")), 0, wxALIGN_CENTER_VERTICAL);
+    miscGrid->Add(new wxStaticText(miscSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.general.misc.start_position.title")), 0, wxALIGN_CENTER_VERTICAL);
     miscGrid->Add(m_startPosition, 1, wxALIGN_RIGHT | wxALIGN_CENTER_VERTICAL);
     miscSizer->Add(miscGrid, 1, wxEXPAND | wxALL, FromDIP(5));
 
-    wxStaticBoxSizer* notifSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("notification_area"));
+    wxStaticBoxSizer* notifSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("preferences_dialog.general.notification_area.title"));
     wxFlexGridSizer* notifGrid = new wxFlexGridSizer(1, FromDIP(10), FromDIP(10));
 
-    m_showNotificationIcon = new wxCheckBox(notifSizer->GetStaticBox(), wxID_ANY, i18n("show_picotorrent_in_notification_area"));
-    m_minimizeNotification = new wxCheckBox(notifSizer->GetStaticBox(), wxID_ANY, i18n("minimize_to_notification_area"));
-    m_closeNotification = new wxCheckBox(notifSizer->GetStaticBox(), wxID_ANY, i18n("close_to_notification_area"));
+    m_showNotificationIcon = new wxCheckBox(notifSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.general.notification_area.show_icon"));
+    m_minimizeNotification = new wxCheckBox(notifSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.general.notification_area.minimize_to_icon"));
+    m_closeNotification = new wxCheckBox(notifSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.general.notification_area.close_to_icon"));
 
     notifGrid->AddGrowableCol(0, 1);
     notifGrid->Add(m_showNotificationIcon);
@@ -148,8 +148,8 @@ PreferencesGeneralPage::PreferencesGeneralPage(wxWindow* parent, std::shared_ptr
         }
     }
     
-    m_theme->Append(i18n("follow_system_theme"), new ClientData<std::string>("system"));
-    m_theme->Append(i18n("light_theme"), new ClientData<std::string>("light"));
+    m_theme->Append(i18n("preferences_dialog.general.ui.theme.system"), new ClientData<std::string>("system"));
+    m_theme->Append(i18n("preferences_dialog.general.ui.theme.light"), new ClientData<std::string>("light"));
     if (m_cfg->Get<std::string>("theme_id").value_or("system") == "light")
     {
         m_theme->SetSelection(1);
@@ -168,10 +168,10 @@ PreferencesGeneralPage::PreferencesGeneralPage(wxWindow* parent, std::shared_ptr
         m_autoStart->SetValue(true);
     }
 
-    m_startPosition->Append(i18n("normal"), new ClientData<Configuration::WindowState>(Configuration::WindowState::Normal));
-    m_startPosition->Append(i18n("minimized"), new ClientData<Configuration::WindowState>(Configuration::WindowState::Minimized));
-    m_startPosition->Append(i18n("hidden"), new ClientData<Configuration::WindowState>(Configuration::WindowState::Hidden));
-    m_startPosition->Append(i18n("maximized"), new ClientData<Configuration::WindowState>(Configuration::WindowState::Maximized));
+    m_startPosition->Append(i18n("preferences_dialog.general.misc.start_position.normal"), new ClientData<Configuration::WindowState>(Configuration::WindowState::Normal));
+    m_startPosition->Append(i18n("preferences_dialog.general.misc.start_position.minimized"), new ClientData<Configuration::WindowState>(Configuration::WindowState::Minimized));
+    m_startPosition->Append(i18n("preferences_dialog.general.misc.start_position.tray"), new ClientData<Configuration::WindowState>(Configuration::WindowState::Hidden));
+    m_startPosition->Append(i18n("preferences_dialog.general.misc.start_position.maximized"), new ClientData<Configuration::WindowState>(Configuration::WindowState::Maximized));
     m_startPosition->SetSelection(m_cfg->Get<int>("start_position").value());
 
     // Notification area

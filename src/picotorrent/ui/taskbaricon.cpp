@@ -24,11 +24,11 @@ void TaskBarIcon::Show()
 wxMenu* TaskBarIcon::CreatePopupMenu()
 {
     wxMenu* menu = new wxMenu();
-    menu->Append(ptID_EVT_ADD_TORRENT, i18n("amp_add_torrent"));
-    menu->Append(ptID_EVT_ADD_MAGNET_LINK, i18n("amp_add_magnet_link_s"));
+    menu->Append(ptID_EVT_ADD_TORRENT, i18n("tray_menu.add_torrent"));
+    menu->Append(ptID_EVT_ADD_MAGNET_LINK, i18n("tray_menu.add_magnet_links"));
     menu->AppendSeparator();
-    menu->Append(ptID_EVT_VIEW_PREFERENCES, i18n("preferences"));
+    menu->Append(ptID_EVT_VIEW_PREFERENCES, i18n("tray_menu.preferences"));
     menu->AppendSeparator();
-    menu->Append(ptID_EVT_EXIT, i18n("amp_exit"));
+    menu->Append(ptID_EVT_EXIT, i18n("tray_menu.exit"));
     return menu;
 }
