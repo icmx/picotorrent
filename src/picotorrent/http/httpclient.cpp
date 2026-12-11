@@ -14,8 +14,8 @@ struct State
 
     std::shared_ptr<pt::Http::HttpClient> client;
     std::function<void(int, std::string const&)> callback;
-    HINTERNET hConnect = NULL;
-    HINTERNET hRequest = NULL;
+    HINTERNET hConnect = nullptr;
+    HINTERNET hRequest = nullptr;
     std::vector<char> buffer;
     std::string response;
     int statusCode = 0;
@@ -52,7 +52,7 @@ HttpClient::HttpClient()
         m_session,
         &HttpClient::StatusCallbackProxy,
         WINHTTP_CALLBACK_FLAG_ALL_COMPLETIONS,
-        NULL);
+        0);
 }
 
 HttpClient::~HttpClient()
@@ -80,9 +80,9 @@ void HttpClient::Get(wxString const& url, std::function<void(int, std::string co
     }
 
     std::wstring host(uc.lpszHostName, uc.dwHostNameLength);
-    state->hConnect = WinHttpConnect(m_session, host.c_str(), uc.nPort, NULL);
+    state->hConnect = WinHttpConnect(m_session, host.c_str(), uc.nPort, 0);
 
-    if (state->hConnect == NULL)
+    if (state->hConnect == nullptr)
     {
         Fail(state, "WinHttpConnect", GetLastError());
         return;
@@ -92,12 +92,12 @@ void HttpClient::Get(wxString const& url, std::function<void(int, std::string co
         state->hConnect,
         L"GET",
         uc.lpszUrlPath,
-        NULL,
+        nullptr,
         WINHTTP_NO_REFERER,
         WINHTTP_DEFAULT_ACCEPT_TYPES,
         uc.nScheme == INTERNET_SCHEME_HTTPS ? WINHTTP_FLAG_SECURE : 0);
 
-    if (state->hRequest == NULL)
+    if (state->hRequest == nullptr)
     {
         Fail(state, "WinHttpOpenRequest", GetLastError());
         return;
@@ -106,7 +106,7 @@ void HttpClient::Get(wxString const& url, std::function<void(int, std::string co
     if (!WinHttpSendRequest(
             state->hRequest,
             WINHTTP_NO_ADDITIONAL_HEADERS,
-            NULL,
+            0,
             WINHTTP_NO_REQUEST_DATA,
             0,
             0,
@@ -133,7 +133,7 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
 
         state->buffer.resize(available);
 
-        if (!WinHttpReadData(state->hRequest, state->buffer.data(), available, NULL))
+        if (!WinHttpReadData(state->hRequest, state->buffer.data(), available, nullptr))
         {
             Fail(state, "WinHttpReadData", GetLastError());
         }
@@ -159,7 +159,7 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
 
         state->statusCode = static_cast<int>(statusCode);
 
-        if (!WinHttpQueryDataAvailable(state->hRequest, NULL))
+        if (!WinHttpQueryDataAvailable(state->hRequest, nullptr))
         {
             Fail(state, "WinHttpQueryDataAvailable", GetLastError());
         }
@@ -177,7 +177,7 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
 
         state->response.append(state->buffer.data(), dwStatusInformationLength);
 
-        if (!WinHttpQueryDataAvailable(state->hRequest, NULL))
+        if (!WinHttpQueryDataAvailable(state->hRequest, nullptr))
         {
             Fail(state, "WinHttpQueryDataAvailable", GetLastError());
         }
@@ -186,7 +186,7 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
     }
 
     case WINHTTP_CALLBACK_STATUS_SENDREQUEST_COMPLETE: {
-        if (!WinHttpReceiveResponse(state->hRequest, NULL))
+        if (!WinHttpReceiveResponse(state->hRequest, nullptr))
         {
             Fail(state, "WinHttpReceiveResponse", GetLastError());
         }

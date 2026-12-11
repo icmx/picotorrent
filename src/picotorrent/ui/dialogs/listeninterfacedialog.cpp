@@ -149,7 +149,7 @@ void ListenInterfaceDialog::LoadAdapters()
 
     if (result == NO_ERROR)
     {
-        for (const IP_ADAPTER_ADDRESSES* adapter = adapters; adapter != NULL; adapter = adapter->Next)
+        for (const IP_ADAPTER_ADDRESSES* adapter = adapters; adapter != nullptr; adapter = adapter->Next)
         {
             // Ignore the loopback device.
             if (adapter->IfType == IF_TYPE_SOFTWARE_LOOPBACK)

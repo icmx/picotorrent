@@ -52,7 +52,7 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
     savePathSizer->Add(m_torrentSavePathBrowse, 0, wxTOP | wxRIGHT | wxBOTTOM, FromDIP(3));
 
     auto optionsSizer = new wxStaticBoxSizer(wxVERTICAL, infoPanel, i18n("add_torrent_dialog.options.title"));
-    m_torrentLabel = new wxBitmapComboBox(optionsSizer->GetStaticBox(), ptID_LABEL_COMBO, "", wxDefaultPosition, wxDefaultSize, 0, NULL, wxCB_READONLY);
+    m_torrentLabel = new wxBitmapComboBox(optionsSizer->GetStaticBox(), ptID_LABEL_COMBO, "", wxDefaultPosition, wxDefaultSize, 0, nullptr, wxCB_READONLY);
     m_sequentialDownload = new wxCheckBox(optionsSizer->GetStaticBox(), ptID_SEQUENTIAL_DOWNLOAD, i18n("add_torrent_dialog.options.sequential_download"));
     m_startTorrent = new wxCheckBox(optionsSizer->GetStaticBox(), ptID_START_TORRENT, i18n("add_torrent_dialog.options.start_torrent"));
     m_seedMode = new wxCheckBox(optionsSizer->GetStaticBox(), ptID_SEED_MODE, i18n("add_torrent_dialog.options.seed_mode"));

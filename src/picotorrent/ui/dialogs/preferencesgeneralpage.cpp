@@ -17,19 +17,19 @@ struct AutoRunKey
             HKEY_CURRENT_USER,
             TEXT("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run"),
             0,
-            NULL,
+            nullptr,
             0,
             KEY_READ | KEY_WRITE,
-            NULL,
+            nullptr,
             &m_key,
-            NULL);
+            nullptr);
     }
 
     void Create()
     {
         TCHAR path[MAX_PATH];
         TCHAR quoted[MAX_PATH];
-        GetModuleFileName(NULL, path, ARRAYSIZE(path));
+        GetModuleFileName(nullptr, path, ARRAYSIZE(path));
         StringCchPrintf(quoted, ARRAYSIZE(quoted), L"\"%s\"", path);
 
         std::wstring p(quoted);
@@ -60,16 +60,16 @@ struct AutoRunKey
         return RegQueryValueEx(
                    m_key,
                    TEXT("PicoTorrent"),
-                   NULL,
-                   NULL,
-                   NULL,
-                   NULL) == ERROR_SUCCESS;
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr) == ERROR_SUCCESS;
         ;
     }
 
     ~AutoRunKey()
     {
-        if (m_key != NULL)
+        if (m_key != nullptr)
         {
             RegCloseKey(m_key);
         }

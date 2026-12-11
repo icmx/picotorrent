@@ -22,7 +22,7 @@ OpenFileDialog::OpenFileDialog()
     : m_wrappedDialog(nullptr)
 {
     if (!SUCCEEDED(CoCreateInstance(CLSID_FileOpenDialog,
-                                    NULL,
+                                    nullptr,
                                     CLSCTX_INPROC_SERVER,
                                     IID_PPV_ARGS(&m_wrappedDialog))))
     {

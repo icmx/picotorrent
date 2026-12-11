@@ -202,7 +202,7 @@ bool Database::Migrate()
     std::vector<Migration> migrations;
 
     EnumResourceNames(
-        NULL,
+        nullptr,
         TEXT("DBMIGRATION"),
         &EnumMigrations,
         reinterpret_cast<LONG_PTR>(&migrations));

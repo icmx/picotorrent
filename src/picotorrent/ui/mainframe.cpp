@@ -803,7 +803,7 @@ void MainFrame::OnViewPreferences(wxCommandEvent&)
         if (dlg.WantsRestart())
         {
             TCHAR path[MAX_PATH];
-            GetModuleFileName(NULL, path, ARRAYSIZE(path));
+            GetModuleFileName(nullptr, path, ARRAYSIZE(path));
 
             std::wstringstream proc;
             proc << L"\"" << path << L"\" --wait-for-pid=" << std::to_wstring(GetCurrentProcessId());

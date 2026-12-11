@@ -60,7 +60,7 @@ fs::path Environment::GetApplicationDataPath()
 fs::path Environment::GetApplicationPath()
 {
     TCHAR path[MAX_PATH];
-    GetModuleFileName(NULL, path, ARRAYSIZE(path));
+    GetModuleFileName(nullptr, path, ARRAYSIZE(path));
     PathRemoveFileSpec(path);
 
     return path;
@@ -144,7 +144,7 @@ fs::path Environment::GetLogFilePath()
 bool Environment::IsAppContainerProcess()
 {
     TCHAR path[MAX_PATH];
-    GetModuleFileName(NULL, path, ARRAYSIZE(path));
+    GetModuleFileName(nullptr, path, ARRAYSIZE(path));
     PathRemoveFileSpec(path);
     PathCombine(path, path, TEXT("appx.dummy"));
     DWORD dwAttr = GetFileAttributes(path);
@@ -154,7 +154,7 @@ bool Environment::IsAppContainerProcess()
 
 bool Environment::IsInstalled()
 {
-    HKEY hKey = NULL;
+    HKEY hKey = nullptr;
 
     LSTATUS lStatus = RegOpenKeyEx(
         HKEY_LOCAL_MACHINE,
@@ -165,7 +165,7 @@ bool Environment::IsInstalled()
 
     if (lStatus != ERROR_SUCCESS)
     {
-        if (hKey != NULL)
+        if (hKey != nullptr)
         {
             RegCloseKey(hKey);
         }
@@ -178,14 +178,14 @@ bool Environment::IsInstalled()
     lStatus = RegQueryValueEx(
         hKey,
         L"InstallDirectory",
-        NULL,
-        NULL,
+        nullptr,
+        nullptr,
         (LPBYTE)installDirectory,
         &bufSize);
 
     if (lStatus != ERROR_SUCCESS)
     {
-        if (hKey != NULL)
+        if (hKey != nullptr)
         {
             RegCloseKey(hKey);
         }
@@ -193,21 +193,21 @@ bool Environment::IsInstalled()
     }
 
     TCHAR currentLocation[MAX_PATH];
-    GetModuleFileName(NULL, currentLocation, ARRAYSIZE(currentLocation));
+    GetModuleFileName(nullptr, currentLocation, ARRAYSIZE(currentLocation));
 
     TCHAR installedFile[MAX_PATH];
     PathCombine(installedFile, installDirectory, TEXT("PicoTorrent.exe"));
 
     if (StrCmp(currentLocation, installedFile) == 0)
     {
-        if (hKey != NULL)
+        if (hKey != nullptr)
         {
             RegCloseKey(hKey);
         }
         return true;
     }
 
-    if (hKey != NULL)
+    if (hKey != nullptr)
     {
         RegCloseKey(hKey);
     }

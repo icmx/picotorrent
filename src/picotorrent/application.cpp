@@ -157,10 +157,10 @@ void Application::OnInitCmdLine(wxCmdLineParser& parser)
 {
     static const wxCmdLineEntryDesc cmdLineDesc[] =
         {
-            {wxCMD_LINE_OPTION, NULL, "wait-for-pid", NULL, wxCMD_LINE_VAL_NUMBER, wxCMD_LINE_PARAM_OPTIONAL},
-            {wxCMD_LINE_SWITCH, NULL, "silent", NULL, wxCMD_LINE_VAL_NONE, wxCMD_LINE_PARAM_OPTIONAL},
-            {wxCMD_LINE_OPTION, NULL, "save-path", NULL, wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL},
-            {wxCMD_LINE_PARAM, NULL, NULL, "params", wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL | wxCMD_LINE_PARAM_MULTIPLE},
+            {wxCMD_LINE_OPTION, nullptr, "wait-for-pid", nullptr, wxCMD_LINE_VAL_NUMBER, wxCMD_LINE_PARAM_OPTIONAL},
+            {wxCMD_LINE_SWITCH, nullptr, "silent", nullptr, wxCMD_LINE_VAL_NONE, wxCMD_LINE_PARAM_OPTIONAL},
+            {wxCMD_LINE_OPTION, nullptr, "save-path", nullptr, wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL},
+            {wxCMD_LINE_PARAM, nullptr, nullptr, "params", wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL | wxCMD_LINE_PARAM_MULTIPLE},
             {wxCMD_LINE_NONE}};
 
     parser.SetDesc(cmdLineDesc);
@@ -197,7 +197,7 @@ void Application::ActivateOtherInstance()
 void Application::WaitForPreviousInstance(long pid)
 {
     HANDLE hProc = OpenProcess(SYNCHRONIZE, FALSE, pid);
-    if (hProc == NULL)
+    if (hProc == nullptr)
     {
         return;
     }
