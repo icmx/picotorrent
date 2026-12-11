@@ -20,21 +20,21 @@ public:
     PersistenceManager(std::shared_ptr<Core::Database> db);
     virtual ~PersistenceManager();
 
-    virtual bool RestoreValue(const wxPersistentObject& who, const wxString& name, bool* value);
+    virtual bool RestoreValue(const wxPersistentObject& who, const wxString& name, bool* value) override;
 
-    virtual bool RestoreValue(const wxPersistentObject& who, const wxString& name, int* value);
+    virtual bool RestoreValue(const wxPersistentObject& who, const wxString& name, int* value) override;
 
-    virtual bool RestoreValue(const wxPersistentObject& who, const wxString& name, long* value);
+    virtual bool RestoreValue(const wxPersistentObject& who, const wxString& name, long* value) override;
 
-    virtual bool RestoreValue(const wxPersistentObject& who, const wxString& name, wxString* value);
+    virtual bool RestoreValue(const wxPersistentObject& who, const wxString& name, wxString* value) override;
 
-    virtual bool SaveValue(const wxPersistentObject& who, const wxString& name, bool value);
+    virtual bool SaveValue(const wxPersistentObject& who, const wxString& name, bool value) override;
 
-    virtual bool SaveValue(const wxPersistentObject& who, const wxString& name, int value);
+    virtual bool SaveValue(const wxPersistentObject& who, const wxString& name, int value) override;
 
-    virtual bool SaveValue(const wxPersistentObject& who, const wxString& name, long value);
+    virtual bool SaveValue(const wxPersistentObject& who, const wxString& name, long value) override;
 
-    virtual bool SaveValue(const wxPersistentObject& who, const wxString& name, wxString value);
+    virtual bool SaveValue(const wxPersistentObject& who, const wxString& name, wxString value) override;
 
 private:
     wxString GetKey(const wxPersistentObject& who, const wxString& name);
