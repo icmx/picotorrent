@@ -325,40 +325,40 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
         {
         case TorrentStatus::State::CheckingFiles:
         case TorrentStatus::State::DownloadingChecking:
-            variant = i18n("state_downloading_checking");
+            variant = i18n("torrent_list.state.checking");
             break;
 
         case TorrentStatus::State::CheckingResumeData:
-            variant = i18n("state_checking_resume_data");
+            variant = i18n("torrent_list.state.checking_resume_data");
             break;
 
         case TorrentStatus::State::Downloading:
-            variant = i18n("state_downloading");
+            variant = i18n("torrent_list.state.downloading");
             break;
 
         case TorrentStatus::State::DownloadingMetadata:
-            variant = i18n("state_downloading_metadata");
+            variant = i18n("torrent_list.state.downloading_metadata");
             break;
 
         case TorrentStatus::State::DownloadingPaused:
-            variant = i18n("state_downloading_paused");
+            variant = i18n("torrent_list.state.paused");
             break;
 
         case TorrentStatus::State::DownloadingQueued:
-            variant = i18n("state_downloading_queued");
+            variant = i18n("torrent_list.state.queued_for_download");
             break;
 
         case TorrentStatus::State::Error:
             if (status.errorDetails.empty())
             {
                 variant = fmt::format(
-                    i18n("state_error"),
+                    i18n("torrent_list.state.error"),
                     Utils::toStdWString(status.error).c_str());
             }
             else
             {
                 variant = fmt::format(
-                    i18n("state_error_details"),
+                    i18n("torrent_list.state.error_details"),
                     Utils::toStdWString(status.error).c_str(),
                     Utils::toStdWString(status.errorDetails).c_str());
             }
@@ -366,19 +366,19 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
             break;
 
         case TorrentStatus::State::Unknown:
-            variant = i18n("state_unknown");
+            variant = i18n("torrent_list.state.unknown");
             break;
 
         case TorrentStatus::State::Uploading:
-            variant = i18n("state_uploading");
+            variant = i18n("torrent_list.state.seeding");
             break;
 
         case TorrentStatus::State::UploadingPaused:
-            variant = i18n("state_uploading_paused");
+            variant = i18n("torrent_list.state.completed");
             break;
 
         case TorrentStatus::State::UploadingQueued:
-            variant = i18n("state_uploading_queued");
+            variant = i18n("torrent_list.state.queued_for_seeding");
             break;
         default:
             variant = "-";
@@ -409,16 +409,16 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
         {
             if (min_left.count() <= 0)
             {
-                variant = fmt::format(i18n("eta_s_format"), sec_left.count());
+                variant = fmt::format(i18n("common.format.eta_s"), sec_left.count());
                 break;
             }
 
-            variant = fmt::format(i18n("eta_ms_format"), min_left.count(), sec_left.count());
+            variant = fmt::format(i18n("common.format.eta_ms"), min_left.count(), sec_left.count());
             break;
         }
 
         variant = fmt::format(
-            i18n("eta_hms_format"),
+            i18n("common.format.eta_hms"),
             hours_left.count(),
             min_left.count(),
             sec_left.count());
@@ -435,7 +435,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
         }
 
         variant = fmt::format(
-            i18n("per_second_format"),
+            i18n("common.format.per_second"),
             UI::FormatFileSize(status.downloadPayloadRate));
 
         break;
@@ -450,7 +450,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
         }
 
         variant = fmt::format(
-            i18n("per_second_format"),
+            i18n("common.format.per_second"),
             UI::FormatFileSize(status.uploadPayloadRate));
 
         break;
@@ -483,7 +483,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
         }
 
         variant = fmt::format(
-            i18n("d_of_d"),
+            i18n("common.format.part_of_total"),
             status.seedsCurrent,
             status.seedsTotal);
 
@@ -499,7 +499,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
         }
 
         variant = fmt::format(
-            i18n("d_of_d"),
+            i18n("common.format.part_of_total"),
             status.peersCurrent,
             status.peersTotal);
 

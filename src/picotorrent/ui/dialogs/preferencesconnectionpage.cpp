@@ -35,15 +35,15 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
     m_parent(parent),
     m_cfg(cfg)
 {
-    wxStaticBoxSizer* listenSizer = new wxStaticBoxSizer(wxHORIZONTAL, this, i18n("listen_interface"));
+    wxStaticBoxSizer* listenSizer = new wxStaticBoxSizer(wxHORIZONTAL, this, i18n("preferences_dialog.connection.listen_interface.title"));
  
     m_listenInterfaces = new wxListView(listenSizer->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_SINGLE_SEL);
-    m_listenInterfaces->AppendColumn(i18n("address"), wxLIST_FORMAT_LEFT, FromDIP(180));
-    m_listenInterfaces->AppendColumn(i18n("port"), wxLIST_FORMAT_RIGHT);
+    m_listenInterfaces->AppendColumn(i18n("preferences_dialog.connection.listen_interface.column.address"), wxLIST_FORMAT_LEFT, FromDIP(180));
+    m_listenInterfaces->AppendColumn(i18n("preferences_dialog.connection.listen_interface.column.port"), wxLIST_FORMAT_RIGHT);
 
     auto buttonSizer = new wxBoxSizer(wxVERTICAL);
     auto addInterface = new wxButton(listenSizer->GetStaticBox(), wxID_ANY, "+");
-    auto editInterface = new wxButton(listenSizer->GetStaticBox(), wxID_ANY, i18n("edit"));
+    auto editInterface = new wxButton(listenSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.connection.listen_interface.edit"));
     auto removeInterface = new wxButton(listenSizer->GetStaticBox(), wxID_ANY, "-");
     buttonSizer->Add(addInterface);
     buttonSizer->Add(editInterface);
@@ -52,13 +52,13 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
     listenSizer->Add(m_listenInterfaces, 1, wxEXPAND | wxALL, FromDIP(5));
     listenSizer->Add(buttonSizer, 0, wxEXPAND | wxALL, FromDIP(5));
 
-    wxStaticBoxSizer* encryptionSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("encryption"));
+    wxStaticBoxSizer* encryptionSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("preferences_dialog.connection.encryption.title"));
     wxFlexGridSizer* encryptionGrid = new wxFlexGridSizer(1, 10, 10);
 
-    m_incomingEncryption = new wxCheckBox(encryptionSizer->GetStaticBox(), wxID_ANY, i18n("require_encryption_incoming"));
+    m_incomingEncryption = new wxCheckBox(encryptionSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.connection.encryption.require_incoming"));
     m_incomingEncryption->SetValue(m_cfg->Get<bool>("libtorrent.require_incoming_encryption").value());
 
-    m_outgoingEncryption = new wxCheckBox(encryptionSizer->GetStaticBox(), wxID_ANY, i18n("require_encryption_outgoing"));
+    m_outgoingEncryption = new wxCheckBox(encryptionSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.connection.encryption.require_outgoing"));
     m_outgoingEncryption->SetValue(m_cfg->Get<bool>("libtorrent.require_outgoing_encryption").value());
 
     encryptionGrid->AddGrowableCol(0, 1);
@@ -66,16 +66,16 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
     encryptionGrid->Add(m_outgoingEncryption, 1, wxEXPAND);
     encryptionSizer->Add(encryptionGrid, 1, wxEXPAND | wxALL, 5);
 
-    wxStaticBoxSizer* privacySizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("privacy"));
+    wxStaticBoxSizer* privacySizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("preferences_dialog.connection.privacy.title"));
     wxFlexGridSizer* privacyGrid = new wxFlexGridSizer(3, 10, 10);
 
-    m_enableDht = new wxCheckBox(privacySizer->GetStaticBox(), wxID_ANY, i18n("enable_dht"));
+    m_enableDht = new wxCheckBox(privacySizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.connection.privacy.enable_dht"));
     m_enableDht->SetValue(m_cfg->Get<bool>("libtorrent.enable_dht").value());
 
-    m_enableLsd = new wxCheckBox(privacySizer->GetStaticBox(), wxID_ANY, i18n("enable_lsd"));
+    m_enableLsd = new wxCheckBox(privacySizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.connection.privacy.enable_lsd"));
     m_enableLsd->SetValue(m_cfg->Get<bool>("libtorrent.enable_lsd").value());
 
-    m_enablePex = new wxCheckBox(privacySizer->GetStaticBox(), wxID_ANY, i18n("enable_pex"));
+    m_enablePex = new wxCheckBox(privacySizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.connection.privacy.enable_pex"));
     m_enablePex->SetValue(m_cfg->Get<bool>("libtorrent.enable_pex").value());
 
     privacyGrid->AddGrowableCol(0, 1);
@@ -86,13 +86,13 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
     privacyGrid->Add(m_enablePex, 1, wxEXPAND);
     privacySizer->Add(privacyGrid, 1, wxEXPAND | wxALL, 5);
 
-    wxStaticBoxSizer* filterSizer = new wxStaticBoxSizer(wxHORIZONTAL, this, i18n("ip_filter"));
+    wxStaticBoxSizer* filterSizer = new wxStaticBoxSizer(wxHORIZONTAL, this, i18n("preferences_dialog.connection.ip_filter.title"));
     m_enableFilter = new wxCheckBox(filterSizer->GetStaticBox(), wxID_ANY, wxEmptyString);
     m_enableFilter->SetValue(m_cfg->Get<bool>("ipfilter.enabled").value());
 
     m_filterPath = new wxTextCtrl(filterSizer->GetStaticBox(), wxID_ANY, m_cfg->Get<std::string>("ipfilter.file_path").value_or(""));
     m_filterPath->Enable(m_cfg->Get<bool>("ipfilter.enabled").value());
-    m_filterBrowse = new wxButton(filterSizer->GetStaticBox(), wxID_ANY, i18n("browse"), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);
+    m_filterBrowse = new wxButton(filterSizer->GetStaticBox(), wxID_ANY, i18n("common.button.browse"), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);
     m_filterBrowse->Enable(m_cfg->Get<bool>("ipfilter.enabled").value());
 
     auto filterInputSizer = new wxBoxSizer(wxHORIZONTAL);
@@ -114,7 +114,7 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
         wxEVT_BUTTON,
         [this](wxCommandEvent&)
         {
-            wxFileDialog ofd(this, i18n("select_ip_filter_file"), "", "", i18n("file_filter_all_files"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+            wxFileDialog ofd(this, i18n("preferences_dialog.connection.ip_filter.select_file"), "", "", i18n("preferences_dialog.connection.ip_filter.file_types"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
             if (ofd.ShowModal() != wxID_OK)
             {
                 return;

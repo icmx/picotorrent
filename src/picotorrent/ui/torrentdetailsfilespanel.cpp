@@ -107,18 +107,18 @@ void TorrentDetailsFilesPanel::ShowFileContextMenu(wxCommandEvent&)
         });
 
     wxMenu* prioMenu = new wxMenu();
-    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_MAXIMUM, i18n("maximum"))
+    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_MAXIMUM, i18n("file_list.priority.maximum"))
         ->Check(allSamePrio && firstPrio == lt::top_priority);
-    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_NORMAL, i18n("normal"))
+    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_NORMAL, i18n("file_list.priority.normal"))
         ->Check(allSamePrio && firstPrio == lt::default_priority);
-    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_LOW, i18n("low"))
+    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_LOW, i18n("file_list.priority.low"))
         ->Check(allSamePrio && firstPrio == lt::low_priority);
     prioMenu->AppendSeparator();
-    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_DO_NOT_DOWNLOAD, i18n("do_not_download"))
+    prioMenu->AppendCheckItem(ptID_CONTEXT_MENU_DO_NOT_DOWNLOAD, i18n("file_list.priority.do_not_download"))
         ->Check(allSamePrio && firstPrio == lt::dont_download);
 
     wxMenu menu;
-    menu.AppendSubMenu(prioMenu, i18n("priority"));
+    menu.AppendSubMenu(prioMenu, i18n("file_list.menu.priority"));
     menu.Bind(
         wxEVT_MENU,
         [this, &fileIndices, &priorities](wxCommandEvent& evt)

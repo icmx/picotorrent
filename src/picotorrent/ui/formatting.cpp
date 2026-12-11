@@ -3,7 +3,6 @@
 #include <Windows.h>
 
 #include <algorithm>
-#include <iterator>
 
 #include <fmt/format.h>
 #include <fmt/xchar.h>
@@ -13,23 +12,16 @@
 
 std::wstring pt::UI::FormatFileSize(int64_t bytes)
 {
-    static const char* units[] =
-    {
-        "kilobytes_format",
-        "megabytes_format",
-        "gigabytes_format",
-        "terabytes_format",
-    };
-
     if (bytes < 1000)
     {
-        return fmt::format(i18n("bytes_format"), bytes);
+        return fmt::format(i18n("common.format.size_b"), bytes);
     }
 
+    // 0 = KB, 1 = MB, 2 = GB, 3 = TB
     double value = static_cast<double>(bytes) / 1024;
-    size_t unit = 0;
+    int unit = 0;
 
-    while (value >= 1000 && unit < std::size(units) - 1)
+    while (value >= 1000 && unit < 3)
     {
         value /= 1024;
         unit++;
@@ -51,5 +43,11 @@ std::wstring pt::UI::FormatFileSize(int64_t bytes)
         std::replace(number.begin(), number.end(), L'.', separator[0]);
     }
 
-    return fmt::format(i18n(units[unit]), number);
+    switch (unit)
+    {
+    case 0: return fmt::format(i18n("common.format.size_kb"), number);
+    case 1: return fmt::format(i18n("common.format.size_mb"), number);
+    case 2: return fmt::format(i18n("common.format.size_gb"), number);
+    default: return fmt::format(i18n("common.format.size_tb"), number);
+    }
 }

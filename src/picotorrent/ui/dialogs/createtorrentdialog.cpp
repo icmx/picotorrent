@@ -81,15 +81,15 @@ struct StopPayload
 };
 
 CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::shared_ptr<Session> session)
-    : wxDialog(parent, id, i18n("create_torrent"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
+    : wxDialog(parent, id, i18n("create_torrent_dialog.title"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
     m_session(session)
 {
-    auto pathSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("files"));
+    auto pathSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("create_torrent_dialog.files.title"));
     m_numFiles = new wxStaticText(pathSizer->GetStaticBox(), wxID_ANY, wxEmptyString);
     m_path = new wxTextCtrl(pathSizer->GetStaticBox(), ptID_TXT_PATH);
     m_path->SetFocus();
-    m_selectFile = new wxButton(pathSizer->GetStaticBox(), ptID_BTN_BROWSE_FILE, i18n("select_file"));
-    m_selectDir = new wxButton(pathSizer->GetStaticBox(), ptID_BTN_BROWSE_DIR, i18n("select_directory"));
+    m_selectFile = new wxButton(pathSizer->GetStaticBox(), ptID_BTN_BROWSE_FILE, i18n("create_torrent_dialog.files.select_file"));
+    m_selectDir = new wxButton(pathSizer->GetStaticBox(), ptID_BTN_BROWSE_DIR, i18n("create_torrent_dialog.files.select_directory"));
 
     auto selectSizer = new wxBoxSizer(wxHORIZONTAL);
     selectSizer->Add(m_numFiles, 0, wxALIGN_CENTER_VERTICAL);
@@ -101,26 +101,26 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
     pathSizer->Add(m_path, 1, wxEXPAND | wxALL, FromDIP(3));
     pathSizer->Add(selectSizer, 0, wxEXPAND | wxALL, FromDIP(3));
 
-    auto optionsSizer = new wxStaticBoxSizer(wxHORIZONTAL, this, i18n("options"));
+    auto optionsSizer = new wxStaticBoxSizer(wxHORIZONTAL, this, i18n("create_torrent_dialog.options.title"));
     m_mode = new wxChoice(optionsSizer->GetStaticBox(), wxID_ANY);
-    m_mode->Append(i18n("mode_v1"));
-    m_mode->Append(i18n("mode_hybrid"));
-    m_mode->Append(i18n("mode_v2"));
+    m_mode->Append(i18n("create_torrent_dialog.options.mode.v1"));
+    m_mode->Append(i18n("create_torrent_dialog.options.mode.hybrid"));
+    m_mode->Append(i18n("create_torrent_dialog.options.mode.v2"));
     m_mode->Select(1);
 
-    m_private = new wxCheckBox(optionsSizer->GetStaticBox(), wxID_ANY, i18n("private"));
-    m_addToSession = new wxCheckBox(optionsSizer->GetStaticBox(), wxID_ANY, i18n("add_to_session"));
+    m_private = new wxCheckBox(optionsSizer->GetStaticBox(), wxID_ANY, i18n("create_torrent_dialog.options.private"));
+    m_addToSession = new wxCheckBox(optionsSizer->GetStaticBox(), wxID_ANY, i18n("create_torrent_dialog.options.add_to_session"));
     m_addToSession->SetValue(true);
     m_comment = new wxTextCtrl(optionsSizer->GetStaticBox(), wxID_ANY, wxEmptyString);
     m_creator = new wxTextCtrl(optionsSizer->GetStaticBox(), wxID_ANY, fmt::format("PicoTorrent {0}", pt::BuildInfo::version()));
 
     auto optionsGrid = new wxFlexGridSizer(2, FromDIP(7), FromDIP(25));
     optionsGrid->AddGrowableCol(1, 1);
-    optionsGrid->Add(new wxStaticText(optionsSizer->GetStaticBox(), wxID_ANY, i18n("mode")), 0, wxALL, FromDIP(3));
+    optionsGrid->Add(new wxStaticText(optionsSizer->GetStaticBox(), wxID_ANY, i18n("create_torrent_dialog.options.mode.title")), 0, wxALL, FromDIP(3));
     optionsGrid->Add(m_mode, 1, wxEXPAND | wxALL, FromDIP(3));
-    optionsGrid->Add(new wxStaticText(optionsSizer->GetStaticBox(), wxID_ANY, i18n("comment")), 0, wxALL, FromDIP(3));
+    optionsGrid->Add(new wxStaticText(optionsSizer->GetStaticBox(), wxID_ANY, i18n("create_torrent_dialog.options.comment")), 0, wxALL, FromDIP(3));
     optionsGrid->Add(m_comment, 1, wxEXPAND | wxALL, FromDIP(3));
-    optionsGrid->Add(new wxStaticText(optionsSizer->GetStaticBox(), wxID_ANY, i18n("creator")), 0, wxALL, FromDIP(3));
+    optionsGrid->Add(new wxStaticText(optionsSizer->GetStaticBox(), wxID_ANY, i18n("create_torrent_dialog.options.creator")), 0, wxALL, FromDIP(3));
     optionsGrid->Add(m_creator, 1, wxEXPAND | wxALL, FromDIP(3));
     optionsGrid->AddStretchSpacer(0);
 
@@ -132,18 +132,18 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
     optionsSizer->Add(optionsGrid, 1, wxEXPAND);
 
     // Trackers
-    auto trackersSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("trackers_input_per_line"));
+    auto trackersSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("create_torrent_dialog.trackers"));
     m_trackers = new wxTextCtrl(trackersSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxHSCROLL | wxTE_MULTILINE);
     trackersSizer->Add(m_trackers, 1, wxEXPAND);
 
     // URL seeds
-    auto urlSeedsSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("url_seeds_input_per_line"));
+    auto urlSeedsSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("create_torrent_dialog.url_seeds"));
     m_urlSeeds = new wxTextCtrl(urlSeedsSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxHSCROLL | wxTE_MULTILINE);
     urlSeedsSizer->Add(m_urlSeeds, 1, wxEXPAND);
 
     // Progress, in the bottom
     auto progressSizer = new wxBoxSizer(wxVERTICAL);
-    m_status = new wxTextCtrl(this, wxID_ANY, fmt::format(i18n("status_s"), i18n("status_select_file_or_directory")), wxDefaultPosition, wxDefaultSize, wxTE_READONLY | wxBORDER_NONE);
+    m_status = new wxTextCtrl(this, wxID_ANY, fmt::format(i18n("create_torrent_dialog.status.title"), i18n("create_torrent_dialog.status.select_path")), wxDefaultPosition, wxDefaultSize, wxTE_READONLY | wxBORDER_NONE);
     m_progress = new wxGauge(this, wxID_ANY, 0);
     m_progress->SetRange(100);
     progressSizer->Add(m_status, 0, wxEXPAND);
@@ -151,15 +151,15 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
     progressSizer->Add(m_progress, 0, wxEXPAND);
 
     auto buttonsSizer = new wxBoxSizer(wxHORIZONTAL);
-    m_create = new wxButton(this, ptID_BTN_CREATE_TORRENT, i18n("create_torrent"));
+    m_create = new wxButton(this, ptID_BTN_CREATE_TORRENT, i18n("create_torrent_dialog.create"));
     m_create->Disable();
     m_create->SetDefault();
 
-    buttonsSizer->Add(new wxHyperlinkCtrl(this, wxID_ANY, i18n("how_to_create_torrents"), "https://github.com/icmx/picotorrent/blob/master/docs/creating-torrents.md"), 0, wxALIGN_CENTER_VERTICAL);
+    buttonsSizer->Add(new wxHyperlinkCtrl(this, wxID_ANY, i18n("create_torrent_dialog.help_link"), "https://github.com/icmx/picotorrent/blob/master/docs/creating-torrents.md"), 0, wxALIGN_CENTER_VERTICAL);
     buttonsSizer->AddStretchSpacer();
     buttonsSizer->Add(m_create);
     buttonsSizer->AddSpacer(FromDIP(7));
-    buttonsSizer->Add(new wxButton(this, wxID_CANCEL, i18n("cancel")));
+    buttonsSizer->Add(new wxButton(this, wxID_CANCEL, i18n("common.button.cancel")));
 
     auto sizer = new wxBoxSizer(wxVERTICAL);
     sizer->Add(pathSizer, 0, wxEXPAND | wxALL, FromDIP(11));
@@ -179,7 +179,7 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
     this->Bind(ptEVT_CREATE_TORRENT_THREAD_START,
         [this](wxThreadEvent&)
         {
-            m_status->SetLabel(fmt::format(i18n("status_s"), i18n("status_adding_files")));
+            m_status->SetLabel(fmt::format(i18n("create_torrent_dialog.status.title"), i18n("create_torrent_dialog.status.adding_files")));
             this->SetEnabledState(false);
         });
 
@@ -192,7 +192,7 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
             std::string err = evt.GetPayload<std::string>();
             wxMessageBox(err, "PicoTorrent", wxICON_ERROR, this);
 
-            m_status->SetLabel(fmt::format(i18n("status_s"), Utils::toStdWString(err)));
+            m_status->SetLabel(fmt::format(i18n("create_torrent_dialog.status.title"), Utils::toStdWString(err)));
         });
 
     this->Bind(ptEVT_CREATE_TORRENT_THREAD_STOP,
@@ -201,7 +201,7 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
             this->SetCursor(wxCURSOR_DEFAULT);
             this->SetEnabledState(true);
 
-            m_status->SetLabel(fmt::format(i18n("status_s"), i18n("status_saving_torrent")));
+            m_status->SetLabel(fmt::format(i18n("create_torrent_dialog.status.title"), i18n("create_torrent_dialog.status.saving_torrent")));
 
             wxFileDialog save(
                 this,
@@ -213,7 +213,7 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
 
             if (save.ShowModal() != wxID_OK)
             {
-                m_status->SetLabel(fmt::format(i18n("status_s"), i18n("status_ready")));
+                m_status->SetLabel(fmt::format(i18n("create_torrent_dialog.status.title"), i18n("create_torrent_dialog.status.ready")));
                 return;
             }
 
@@ -240,9 +240,9 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
             auto pp = evt.GetPayload<ProgressPayload>();
             m_status->SetLabel(
                 fmt::format(
-                    i18n("status_s"),
+                    i18n("create_torrent_dialog.status.title"),
                     fmt::format(
-                        i18n("status_hashing_piece"), pp.currentPiece + 1, pp.totalPieces)));
+                        i18n("create_torrent_dialog.status.hashing_piece"), pp.currentPiece + 1, pp.totalPieces)));
 
             float progress = 0;
 
@@ -371,7 +371,7 @@ void CreateTorrentDialog::OnCreateTorrent(wxCommandEvent&)
 
     if (!fs::exists(p))
     {
-        wxMessageBox(i18n("no_such_file_or_directory"), "PicoTorrent", wxICON_WARNING, this);
+        wxMessageBox(i18n("create_torrent_dialog.path_not_found"), "PicoTorrent", wxICON_WARNING, this);
         m_path->SetFocus();
         return;
     }
@@ -423,13 +423,13 @@ void CreateTorrentDialog::UpdateState()
     if (m_path->GetValue().IsEmpty())
     {
         m_status->SetLabel(
-            fmt::format(i18n("status_s"), i18n("status_select_file_or_directory")));
+            fmt::format(i18n("create_torrent_dialog.status.title"), i18n("create_torrent_dialog.status.select_path")));
         m_create->Disable();
     }
     else
     {
         m_status->SetLabel(
-            fmt::format(i18n("status_s"), i18n("status_ready")));
+            fmt::format(i18n("create_torrent_dialog.status.title"), i18n("create_torrent_dialog.status.ready")));
         m_create->Enable();
     }
 }
