@@ -29,6 +29,7 @@
     "normal": "Normal",
     "low": "Low",
     "do_not_download": "Do not download",
+    "unknown": "Unknown",
     "priority": "Priority",
     "save_path": "Save path",
     "browse": "…",

@@ -29,6 +29,7 @@
     "normal": "보통",
     "low": "낮음",
     "do_not_download": "다운로드 하지 않음",
+    "unknown": "알 수 없음",
     "priority": "우선도",
     "save_path": "경로 저장",
     "browse": "…",

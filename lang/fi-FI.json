@@ -29,6 +29,7 @@
     "normal": "Normaali",
     "low": "Matala",
     "do_not_download": "Älä lataa",
+    "unknown": "Tuntematon",
     "priority": "Prioriteetti",
     "save_path": "Tallennussijainti",
     "browse": "…",

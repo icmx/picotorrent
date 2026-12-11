@@ -29,6 +29,7 @@
     "normal": "Обычный",
     "low": "Низкий",
     "do_not_download": "Не загружать",
+    "unknown": "Неизвестно",
     "priority": "Приоритет",
     "save_path": "Папка загрузки",
     "browse": "…",
