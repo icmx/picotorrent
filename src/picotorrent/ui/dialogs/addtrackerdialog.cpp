@@ -8,8 +8,8 @@ using pt::UI::Dialogs::AddTrackerDialog;
 
 AddTrackerDialog::AddTrackerDialog(wxWindow* parent, wxWindowID id)
     : wxDialog(parent, id, i18n("add_tracker_dialog.title"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
-    m_url(new wxTextCtrl(this, wxID_ANY)),
-    m_tier(new wxTextCtrl(this, wxID_ANY, "1", wxDefaultPosition, wxSize(parent->FromDIP(30), -1), wxTE_RIGHT))
+      m_url(new wxTextCtrl(this, wxID_ANY)),
+      m_tier(new wxTextCtrl(this, wxID_ANY, "1", wxDefaultPosition, wxSize(parent->FromDIP(30), -1), wxTE_RIGHT))
 {
     auto buttonsSizer = new wxBoxSizer(wxHORIZONTAL);
     wxButton* ok = new wxButton(this, wxID_OK, i18n("common.button.ok"));
@@ -48,11 +48,7 @@ AddTrackerDialog::AddTrackerDialog(wxWindow* parent, wxWindowID id)
                 std::string d = data.GetText();
 
                 auto colIdx = d.find_first_of(':');
-                bool maybeUrl = colIdx != std::string::npos
-                    && (d.substr(0, colIdx) == "http"
-                        || d.substr(0, colIdx) == "https"
-                        || d.substr(0, colIdx) == "udp");
-
+                bool maybeUrl = colIdx != std::string::npos && (d.substr(0, colIdx) == "http" || d.substr(0, colIdx) == "https" || d.substr(0, colIdx) == "udp");
 
                 if (maybeUrl)
                 {

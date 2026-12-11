@@ -12,24 +12,24 @@ class wxSingleInstanceChecker;
 
 namespace pt
 {
-    class PersistenceManager;
+class PersistenceManager;
 
-    class Application : public wxApp
-    {
-    public:
-        Application();
-        virtual ~Application();
+class Application : public wxApp
+{
+public:
+    Application();
+    virtual ~Application();
 
-        virtual bool OnCmdLineParsed(wxCmdLineParser& parser) wxOVERRIDE;
-        virtual bool OnInit() wxOVERRIDE;
-        virtual void OnInitCmdLine(wxCmdLineParser&) wxOVERRIDE;
+    virtual bool OnCmdLineParsed(wxCmdLineParser& parser) wxOVERRIDE;
+    virtual bool OnInit() wxOVERRIDE;
+    virtual void OnInitCmdLine(wxCmdLineParser&) wxOVERRIDE;
 
-    private:
-        void ActivateOtherInstance();
-        void WaitForPreviousInstance(long pid);
+private:
+    void ActivateOtherInstance();
+    void WaitForPreviousInstance(long pid);
 
-        pt::CommandLineOptions m_options;
-        std::unique_ptr<PersistenceManager> m_persistence;
-        std::unique_ptr<wxSingleInstanceChecker> m_singleInstance;
-    };
+    pt::CommandLineOptions m_options;
+    std::unique_ptr<PersistenceManager> m_persistence;
+    std::unique_ptr<wxSingleInstanceChecker> m_singleInstance;
+};
 }

@@ -26,7 +26,7 @@ bool Configuration::GetValue(std::string const& key, std::string& val)
 {
     auto stmt = m_db->CreateStatement("SELECT IFNULL(value, default_value) FROM setting WHERE key = ?");
     stmt->Bind(1, key);
-    
+
     if (!stmt->Execute())
     {
         return false;
@@ -79,7 +79,7 @@ std::vector<Configuration::Filter> Configuration::GetFilters()
     {
         Filter f;
         f.id = stmt->GetInt(0);
-        f.name= stmt->GetString(1);
+        f.name = stmt->GetString(1);
         f.filter = stmt->GetString(2);
 
         result.push_back(f);
@@ -238,6 +238,6 @@ bool Configuration::IsSystemDarkMode()
 bool Configuration::IsDarkMode()
 {
     return Configuration::Get<std::string>("theme_id").value_or("system") == "light"
-        ? false
-        : Configuration::IsSystemDarkMode();
+               ? false
+               : Configuration::IsSystemDarkMode();
 }

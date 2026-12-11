@@ -53,20 +53,20 @@ const char* WindowTitle = "PicoTorrent";
 
 MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr<pt::Core::Database> db, std::shared_ptr<pt::Core::Configuration> cfg, pt::CommandLineOptions const& options)
     : wxFrame(nullptr, wxID_ANY, WindowTitle, wxDefaultPosition, wxDefaultSize, wxDEFAULT_FRAME_STYLE, "MainFrame"),
-    m_env(env),
-    m_db(db),
-    m_cfg(cfg),
-    m_options(options),
-    m_session(new BitTorrent::Session(this, db, cfg, env)),
-    m_splitter(new wxSplitterWindow(this, ptID_MAIN_SPLITTER)),
-    m_statusBar(new StatusBar(this)),
-    m_taskBarIcon(new TaskBarIcon(this)),
-    m_torrentDetails(new TorrentDetailsView(m_splitter, ptID_MAIN_TORRENT_DETAILS, cfg)),
-    m_torrentListModel(new Models::TorrentListModel()),
-    m_torrentList(new TorrentListView(m_splitter, ptID_MAIN_TORRENT_LIST, m_torrentListModel)),
-    m_torrentsCount(0),
-    m_menuItemFilters(nullptr),
-    m_ipc(std::make_unique<IPC::Server>(this))
+      m_env(env),
+      m_db(db),
+      m_cfg(cfg),
+      m_options(options),
+      m_session(new BitTorrent::Session(this, db, cfg, env)),
+      m_splitter(new wxSplitterWindow(this, ptID_MAIN_SPLITTER)),
+      m_statusBar(new StatusBar(this)),
+      m_taskBarIcon(new TaskBarIcon(this)),
+      m_torrentDetails(new TorrentDetailsView(m_splitter, ptID_MAIN_TORRENT_DETAILS, cfg)),
+      m_torrentListModel(new Models::TorrentListModel()),
+      m_torrentList(new TorrentListView(m_splitter, ptID_MAIN_TORRENT_LIST, m_torrentListModel)),
+      m_torrentsCount(0),
+      m_menuItemFilters(nullptr),
+      m_ipc(std::make_unique<IPC::Server>(this))
 {
     m_console = new Console(this, wxID_ANY, m_torrentListModel, m_cfg->IsDarkMode());
 
@@ -88,10 +88,10 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
 
     // Keyboard accelerators
     std::vector<wxAcceleratorEntry> entries =
-    {
-        wxAcceleratorEntry(wxACCEL_CTRL,   int('U'),   ptID_KEY_ADD_MAGNET_LINK),
-        wxAcceleratorEntry(wxACCEL_CTRL,   int('O'),   ptID_KEY_ADD_TORRENT),
-        wxAcceleratorEntry(wxACCEL_NORMAL, WXK_F1,     ptID_KEY_VIEW_HELP),
+        {
+            wxAcceleratorEntry(wxACCEL_CTRL, int('U'), ptID_KEY_ADD_MAGNET_LINK),
+            wxAcceleratorEntry(wxACCEL_CTRL, int('O'), ptID_KEY_ADD_TORRENT),
+            wxAcceleratorEntry(wxACCEL_NORMAL, WXK_F1, ptID_KEY_VIEW_HELP),
     };
 
     this->SetAcceleratorTable(wxAcceleratorTable(static_cast<int>(entries.size()), entries.data()));
@@ -112,9 +112,18 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
     m_menuItemStatusBar->SetCheckable(true);
     m_menuItemStatusBar->Check(m_cfg->Get<bool>("ui.show_status_bar").value());
 
-    if (!m_cfg->Get<bool>("ui.show_console_input").value()) { m_console->Hide(); }
-    if (!m_cfg->Get<bool>("ui.show_details_panel").value()) { m_splitter->Unsplit(); }
-    if (!m_cfg->Get<bool>("ui.show_status_bar").value()) { m_statusBar->Hide(); }
+    if (!m_cfg->Get<bool>("ui.show_console_input").value())
+    {
+        m_console->Hide();
+    }
+    if (!m_cfg->Get<bool>("ui.show_details_panel").value())
+    {
+        m_splitter->Unsplit();
+    }
+    if (!m_cfg->Get<bool>("ui.show_status_bar").value())
+    {
+        m_statusBar->Hide();
+    }
 
     if (!wxPersistenceManager::Get().RegisterAndRestore(this))
     {
@@ -122,108 +131,98 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
     }
 
     // Session events
-    this->Bind(ptEVT_SESSION_STATISTICS, [this](pt::BitTorrent::SessionStatisticsEvent& evt)
+    this->Bind(ptEVT_SESSION_STATISTICS, [this](pt::BitTorrent::SessionStatisticsEvent& evt) {
+        bool dhtEnabled = m_cfg->Get<bool>("libtorrent.enable_dht").value();
+        m_statusBar->UpdateDhtNodesCount(dhtEnabled ? evt.GetData().dhtNodes : -1);
+    });
+
+    this->Bind(ptEVT_TORRENT_ADDED, [this](wxCommandEvent& evt) {
+        m_torrentsCount++;
+        m_statusBar->UpdateTorrentCount(m_torrentsCount);
+        m_torrentListModel->AddTorrent(static_cast<BitTorrent::TorrentHandle*>(evt.GetClientData()));
+    });
+
+    this->Bind(ptEVT_TORRENT_FINISHED, [this](wxCommandEvent& evt) {
+        auto torrent = static_cast<BitTorrent::TorrentHandle*>(evt.GetClientData());
+        m_taskBarIcon->ShowBalloon(
+            i18n("main_window.notification.torrent_finished"),
+            Utils::toStdWString(torrent->Status().name));
+    });
+
+    this->Bind(ptEVT_TORRENT_REMOVED, [this](pt::BitTorrent::InfoHashEvent& evt) {
+        m_torrentsCount--;
+        m_statusBar->UpdateTorrentCount(m_torrentsCount);
+        m_torrentListModel->RemoveTorrent(evt.GetData());
+
+        // If this torrent is in our selection, remove it and clear the details view
+        auto iter = m_selection.find(evt.GetData());
+
+        if (iter != m_selection.end())
         {
-            bool dhtEnabled = m_cfg->Get<bool>("libtorrent.enable_dht").value();
-            m_statusBar->UpdateDhtNodesCount(dhtEnabled ? evt.GetData().dhtNodes : -1);
-        });
+            m_selection.erase(iter);
+            m_torrentDetails->Reset();
+        }
+    });
 
-    this->Bind(ptEVT_TORRENT_ADDED, [this](wxCommandEvent& evt)
+    this->Bind(ptEVT_TORRENT_STATISTICS, [this](pt::BitTorrent::TorrentStatisticsEvent& evt) {
+        auto stats = evt.GetData();
+
+        m_statusBar->UpdateTransferRates(
+            stats.totalPayloadDownloadRate,
+            stats.totalPayloadUploadRate);
+
+        if (wxTaskBarButton* tbb = MSWGetTaskBarButton())
         {
-            m_torrentsCount++;
-            m_statusBar->UpdateTorrentCount(m_torrentsCount);
-            m_torrentListModel->AddTorrent(static_cast<BitTorrent::TorrentHandle*>(evt.GetClientData()));
-        });
-
-    this->Bind(ptEVT_TORRENT_FINISHED, [this](wxCommandEvent& evt)
-        {
-            auto torrent = static_cast<BitTorrent::TorrentHandle*>(evt.GetClientData());
-            m_taskBarIcon->ShowBalloon(
-                i18n("main_window.notification.torrent_finished"),
-                Utils::toStdWString(torrent->Status().name));
-        });
-
-    this->Bind(ptEVT_TORRENT_REMOVED, [this](pt::BitTorrent::InfoHashEvent& evt)
-        {
-            m_torrentsCount--;
-            m_statusBar->UpdateTorrentCount(m_torrentsCount);
-            m_torrentListModel->RemoveTorrent(evt.GetData());
-
-            // If this torrent is in our selection, remove it and clear the details view
-            auto iter = m_selection.find(evt.GetData());
-
-            if (iter != m_selection.end())
+            if (stats.isDownloadingAny && stats.totalWanted > 0)
             {
-                m_selection.erase(iter);
-                m_torrentDetails->Reset();
+                float totalProgress = stats.totalWantedDone / static_cast<float>(stats.totalWanted);
+
+                tbb->SetProgressState(wxTaskBarButtonState::wxTASKBAR_BUTTON_NORMAL);
+                tbb->SetProgressRange(static_cast<int>(100));
+                tbb->SetProgressValue(static_cast<int>(totalProgress * 100));
             }
-        });
-
-    this->Bind(ptEVT_TORRENT_STATISTICS, [this](pt::BitTorrent::TorrentStatisticsEvent& evt)
-        {
-            auto stats = evt.GetData();
-
-            m_statusBar->UpdateTransferRates(
-                stats.totalPayloadDownloadRate,
-                stats.totalPayloadUploadRate);
-
-            if (wxTaskBarButton* tbb = MSWGetTaskBarButton())
+            else
             {
-                if (stats.isDownloadingAny && stats.totalWanted > 0)
-                {
-                    float totalProgress = stats.totalWantedDone / static_cast<float>(stats.totalWanted);
-
-                    tbb->SetProgressState(wxTaskBarButtonState::wxTASKBAR_BUTTON_NORMAL);
-                    tbb->SetProgressRange(static_cast<int>(100));
-                    tbb->SetProgressValue(static_cast<int>(totalProgress * 100));
-                }
-                else
-                {
-                    tbb->SetProgressState(wxTaskBarButtonState::wxTASKBAR_BUTTON_NO_PROGRESS);
-                }
+                tbb->SetProgressState(wxTaskBarButtonState::wxTASKBAR_BUTTON_NO_PROGRESS);
             }
-        });
+        }
+    });
 
-    this->Bind(ptEVT_TORRENTS_UPDATED, [this](pt::BitTorrent::TorrentsUpdatedEvent& evt)
+    this->Bind(ptEVT_TORRENTS_UPDATED, [this](pt::BitTorrent::TorrentsUpdatedEvent& evt) {
+        auto torrents = evt.GetData();
+        m_torrentListModel->UpdateTorrents(torrents);
+
+        std::map<lt::info_hash_t, pt::BitTorrent::TorrentHandle*> selectedUpdated;
+
+        for (auto torrent : torrents)
         {
-            auto torrents = evt.GetData();
-            m_torrentListModel->UpdateTorrents(torrents);
+            auto infoHash = torrent->InfoHash();
 
-            std::map<lt::info_hash_t, pt::BitTorrent::TorrentHandle*> selectedUpdated;
-
-            for (auto torrent : torrents)
+            if (m_selection.find(infoHash) != m_selection.end())
             {
-                auto infoHash = torrent->InfoHash();
-
-                if (m_selection.find(infoHash) != m_selection.end())
-                {
-                    selectedUpdated.insert({ infoHash, torrent });
-                }
+                selectedUpdated.insert({infoHash, torrent});
             }
+        }
 
-            if (selectedUpdated.size() > 0)
-            {
-                m_torrentDetails->Refresh(selectedUpdated);
-            }
-
-            this->CheckDiskSpace(torrents);
-        });
-
-    this->Bind(wxEVT_DATAVIEW_ITEM_ACTIVATED, [this](wxCommandEvent&)
+        if (selectedUpdated.size() > 0)
         {
+            m_torrentDetails->Refresh(selectedUpdated);
+        }
+
+        this->CheckDiskSpace(torrents);
+    });
+
+    this->Bind(wxEVT_DATAVIEW_ITEM_ACTIVATED, [this](wxCommandEvent&) {
             for (auto const& sel : m_selection)
             {
                 auto status = sel.second->Status();
                 fs::path p = fs::path(status.savePath) / status.name;
                 if (fs::exists(p)) { Utils::openAndSelect(p); }
-            }
-        }, ptID_MAIN_TORRENT_LIST);
+            } }, ptID_MAIN_TORRENT_LIST);
 
     this->Bind(wxEVT_DATAVIEW_ITEM_CONTEXT_MENU, &MainFrame::ShowTorrentContextMenu, this, ptID_MAIN_TORRENT_LIST);
 
-    this->Bind(wxEVT_DATAVIEW_SELECTION_CHANGED,
-        [this](wxCommandEvent&)
-        {
+    this->Bind(wxEVT_DATAVIEW_SELECTION_CHANGED, [this](wxCommandEvent&) {
             wxDataViewItemArray items;
             m_torrentList->GetSelections(items);
 
@@ -241,8 +240,7 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
                 m_selection.insert({ torrent->InfoHash(), torrent });
             }
 
-            m_torrentDetails->Refresh(m_selection);
-        }, ptID_MAIN_TORRENT_LIST);
+            m_torrentDetails->Refresh(m_selection); }, ptID_MAIN_TORRENT_LIST);
 
     // connect events
     this->Bind(wxEVT_CLOSE_WINDOW, &MainFrame::OnClose, this, wxID_ANY);
@@ -269,20 +267,25 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
 
     this->Bind(
         wxEVT_MENU,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             m_cfg->Set("ui.show_console_input", m_menuItemConsoleInput->IsChecked());
 
-            if (m_menuItemConsoleInput->IsChecked()) { m_console->Show(); }
-            else { m_console->Hide(); }
+            if (m_menuItemConsoleInput->IsChecked())
+            {
+                m_console->Show();
+            }
+            else
+            {
+                m_console->Hide();
+            }
 
             this->SendSizeEvent();
-        }, ptID_EVT_SHOW_CONSOLE);
+        },
+        ptID_EVT_SHOW_CONSOLE);
 
     this->Bind(
         wxEVT_MENU,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             m_cfg->Set("ui.show_details_panel", m_menuItemDetailsPanel->IsChecked());
 
             if (m_menuItemDetailsPanel->IsChecked())
@@ -295,24 +298,30 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
             {
                 m_splitter->Unsplit();
             }
-        }, ptID_EVT_SHOW_DETAILS);
+        },
+        ptID_EVT_SHOW_DETAILS);
 
     this->Bind(
         wxEVT_MENU,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             m_cfg->Set("ui.show_status_bar", m_menuItemStatusBar->IsChecked());
 
-            if (m_menuItemStatusBar->IsChecked()) { m_statusBar->Show(); }
-            else { m_statusBar->Hide(); }
+            if (m_menuItemStatusBar->IsChecked())
+            {
+                m_statusBar->Show();
+            }
+            else
+            {
+                m_statusBar->Hide();
+            }
 
             this->SendSizeEvent();
-        }, ptID_EVT_SHOW_STATUS_BAR);
+        },
+        ptID_EVT_SHOW_STATUS_BAR);
 
     this->Bind(
         ptEVT_TORRENT_METADATA_FOUND,
-        [this](pt::BitTorrent::MetadataFoundEvent& evt)
-        {
+        [this](pt::BitTorrent::MetadataFoundEvent& evt) {
             for (auto dlg : m_addDialogs)
             {
                 wxPostEvent(dlg, evt);
@@ -321,8 +330,7 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
 
     this->Bind(
         ptEVT_FILTER_CHANGED,
-        [this](wxCommandEvent& evt)
-        {
+        [this](wxCommandEvent& evt) {
             std::string filter = evt.GetString().ToStdString();
             m_cfg->Set("current_filter", filter);
         });
@@ -363,8 +371,14 @@ void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, bool us
     for (auto it = params.begin(); it != params.end();)
     {
         lt::info_hash_t ih;
-        if (it->ti) { ih = it->ti->info_hashes(); }
-        else { ih = it->info_hashes; }
+        if (it->ti)
+        {
+            ih = it->ti->info_hashes();
+        }
+        else
+        {
+            ih = it->info_hashes;
+        }
 
         if (m_session->HasTorrent(ih))
         {
@@ -382,7 +396,8 @@ void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, bool us
         if (!m_options.silent || !use_commandline_options)
         {
             auto err = i18n("main_window.already_added.some");
-            if (params.empty()) err = i18n("main_window.already_added.all");
+            if (params.empty())
+                err = i18n("main_window.already_added.all");
 
             wxMessageBox(err, "PicoTorrent", wxOK, this);
         }
@@ -419,9 +434,7 @@ void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, bool us
         // let the session find metadata for us
 
         if (
-            ((p.info_hashes.has_v1() && !p.info_hashes.v1.is_all_zeros())
-                || (p.info_hashes.has_v2() && !p.info_hashes.v2.is_all_zeros()))
-            && !p.ti)
+            ((p.info_hashes.has_v1() && !p.info_hashes.v1.is_all_zeros()) || (p.info_hashes.has_v2() && !p.info_hashes.v2.is_all_zeros())) && !p.ti)
         {
             hashes.push_back(p.info_hashes);
         }
@@ -429,15 +442,20 @@ void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, bool us
         // match any label that has an apply filter
         for (auto const& label : labels)
         {
-            if (!label.applyFilterEnabled
-                || label.applyFilter.empty())
+            if (!label.applyFilterEnabled || label.applyFilter.empty())
             {
                 continue;
             }
 
             std::string name;
-            if (auto ti = p.ti) { name = ti->name(); }
-            if (p.name.size() > 0) { name = p.name; }
+            if (auto ti = p.ti)
+            {
+                name = ti->name();
+            }
+            if (p.name.size() > 0)
+            {
+                name = p.name;
+            }
 
             if (name.empty())
             {
@@ -445,14 +463,13 @@ void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, bool us
             }
 
             std::regex re(label.applyFilter, std::regex_constants::ECMAScript | std::regex_constants::icase);
-            
+
             if (std::regex_search(name, re))
             {
                 // we have a match
                 our->labelId = label.id;
 
-                if (label.savePath.size() > 0
-                    && label.savePathEnabled)
+                if (label.savePath.size() > 0 && label.savePathEnabled)
                 {
                     p.save_path = label.savePath;
                 }
@@ -477,8 +494,7 @@ void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, bool us
         auto dlg = new Dialogs::AddTorrentDialog(this, wxID_ANY, param, m_db, m_cfg, m_session);
         dlg->Bind(
             wxEVT_CLOSE_WINDOW,
-            [this, dlg, hashes](wxCloseEvent& evt)
-            {
+            [this, dlg, hashes](wxCloseEvent& evt) {
                 evt.Skip();
                 m_addDialogs.erase(dlg);
                 m_session->RemoveMetadataSearch(hashes);
@@ -559,9 +575,9 @@ void MainFrame::CheckDiskSpace(std::vector<pt::BitTorrent::TorrentHandle*> const
             if (diskSpaceAvailable < diskSpaceLimit)
             {
                 BOOST_LOG_TRIVIAL(info) << "Pausing torrent "
-                    << status.infoHash << " due to disk space too low (avail: "
-                    << diskSpaceAvailable << ", limit: "
-                    << diskSpaceLimit << ")";
+                                        << status.infoHash << " due to disk space too low (avail: "
+                                        << diskSpaceAvailable << ", limit: "
+                                        << diskSpaceLimit << ")";
 
                 torrent->Pause();
 
@@ -578,7 +594,10 @@ void MainFrame::CreateFilterMenuItems()
     for (int i = static_cast<int>(m_filtersMenu->GetMenuItemCount()) - 1; i >= 0; i--)
     {
         wxMenuItem* item = m_filtersMenu->FindItemByPosition(i);
-        if (item->GetId() <= ptID_EVT_FILTERS_USER) { continue; }
+        if (item->GetId() <= ptID_EVT_FILTERS_USER)
+        {
+            continue;
+        }
         m_filtersMenu->Delete(item);
     }
 
@@ -593,7 +612,10 @@ void MainFrame::CreateLabelMenuItems()
     for (int i = static_cast<int>(m_labelsMenu->GetMenuItemCount()) - 1; i >= 0; i--)
     {
         wxMenuItem* item = m_labelsMenu->FindItemByPosition(i);
-        if (item->GetId() <= ptID_EVT_LABELS_USER) { continue; }
+        if (item->GetId() <= ptID_EVT_LABELS_USER)
+        {
+            continue;
+        }
         m_labelsMenu->Delete(item);
     }
 
@@ -619,8 +641,7 @@ wxMenuBar* MainFrame::CreateMainMenu()
     m_filtersMenu->Append(ptID_EVT_FILTERS_NONE, i18n("main_menu.view.filter.none"));
     m_filtersMenu->Bind(
         wxEVT_MENU,
-        [this](wxCommandEvent& evt)
-        {
+        [this](wxCommandEvent& evt) {
             if (evt.GetId() > ptID_EVT_FILTERS_USER)
             {
                 int filterId = evt.GetId() - ptID_EVT_FILTERS_USER;
@@ -639,8 +660,7 @@ wxMenuBar* MainFrame::CreateMainMenu()
     m_labelsMenu->AppendRadioItem(ptID_EVT_LABELS_NONE, i18n("main_menu.view.labels.none"));
     m_labelsMenu->Bind(
         wxEVT_MENU,
-        [this](wxCommandEvent& evt)
-        {
+        [this](wxCommandEvent& evt) {
             if (evt.GetId() > ptID_EVT_LABELS_USER)
             {
                 int labelId = evt.GetId() - ptID_EVT_LABELS_USER;
@@ -679,9 +699,7 @@ wxMenuBar* MainFrame::CreateMainMenu()
 
 void MainFrame::OnClose(wxCloseEvent& evt)
 {
-    if (evt.CanVeto()
-        && m_cfg->Get<bool>("show_in_notification_area").value()
-        && m_cfg->Get<bool>("close_to_notification_area").value())
+    if (evt.CanVeto() && m_cfg->Get<bool>("show_in_notification_area").value() && m_cfg->Get<bool>("close_to_notification_area").value())
     {
         Hide();
         MSWGetTaskBarButton()->Hide();
@@ -713,10 +731,8 @@ void MainFrame::OnFileAddTorrent(wxCommandEvent&)
 {
     Win32::OpenFileDialog ofd;
 
-    ofd.SetFileTypes({
-        std::make_tuple(L"Torrent files", L"*.torrent"),
-        std::make_tuple(L"All files (*.*)", L"*.*")
-    });
+    ofd.SetFileTypes({std::make_tuple(L"Torrent files", L"*.torrent"),
+                      std::make_tuple(L"All files (*.*)", L"*.*")});
 
     ofd.SetOption(Win32::OpenFileDialog::Option::Multi);
     ofd.SetTitle(i18n("main_window.open_torrents.title"));
@@ -740,10 +756,9 @@ void MainFrame::OnFileCreateTorrent(wxCommandEvent&)
     auto dlg = new Dialogs::CreateTorrentDialog(this, wxID_ANY, m_session);
     dlg->Show();
     dlg->Bind(wxEVT_CLOSE_WINDOW,
-        [dlg](wxCloseEvent&)
-        {
-            dlg->Destroy();
-        });
+              [dlg](wxCloseEvent&) {
+                  dlg->Destroy();
+              });
 }
 
 void MainFrame::OnViewHelp(wxCommandEvent&)
@@ -759,9 +774,7 @@ void MainFrame::OnHelpAbout(wxCommandEvent&)
 
 void MainFrame::OnIconize(wxIconizeEvent& ev)
 {
-    if (ev.IsIconized()
-        && m_cfg->Get<bool>("show_in_notification_area").value()
-        && m_cfg->Get<bool>("minimize_to_notification_area").value())
+    if (ev.IsIconized() && m_cfg->Get<bool>("show_in_notification_area").value() && m_cfg->Get<bool>("minimize_to_notification_area").value())
     {
         MSWGetTaskBarButton()->Hide();
     }
@@ -784,7 +797,7 @@ void MainFrame::OnTaskBarLeftDown(wxTaskBarIconEvent&)
 void MainFrame::OnViewPreferences(wxCommandEvent&)
 {
     Dialogs::PreferencesDialog dlg(this, m_cfg);
-    
+
     if (dlg.ShowModal() == wxID_OK)
     {
         if (dlg.WantsRestart())
@@ -876,7 +889,7 @@ void MainFrame::UpdateLabels()
 
     for (auto const& label : m_cfg->GetLabels())
     {
-        labels.insert({ label.id, { label.name, label.color } });
+        labels.insert({label.id, {label.name, label.color}});
     }
 
     m_torrentListModel->UpdateLabels(labels, FromDIP(LABEL_ICON_SIZE));

@@ -5,7 +5,7 @@
 #include <Shlwapi.h>
 
 #pragma warning(push)
-#pragma warning(disable: 4244)
+#pragma warning(disable : 4244)
 #include <boost/log/trivial.hpp>
 #include <boost/log/expressions.hpp>
 #include <boost/log/attributes/timer.hpp>
@@ -30,16 +30,14 @@ std::shared_ptr<Environment> Environment::Create()
 {
     auto env = new Environment();
 
-    boost::log::add_file_log
-    (
+    boost::log::add_file_log(
         boost::log::keywords::file_name = Utils::toStdString(env->GetLogFilePath().generic_wstring()),
         boost::log::keywords::format = expr::stream
-            << expr::format_date_time<boost::posix_time::ptime>("TimeStamp", "%Y-%m-%d %H:%M:%S.%f") << " "
-            << "[" << expr::attr<boost::log::attributes::timer::value_type>("Uptime") << "] "
-            << "[" << expr::attr<boost::log::attributes::current_thread_id::value_type>("ThreadID") << "] "
-            << boost::log::trivial::severity << ": "
-            << expr::message
-    );
+                                       << expr::format_date_time<boost::posix_time::ptime>("TimeStamp", "%Y-%m-%d %H:%M:%S.%f") << " "
+                                       << "[" << expr::attr<boost::log::attributes::timer::value_type>("Uptime") << "] "
+                                       << "[" << expr::attr<boost::log::attributes::current_thread_id::value_type>("ThreadID") << "] "
+                                       << boost::log::trivial::severity << ": "
+                                       << expr::message);
 
     boost::log::add_common_attributes();
     boost::log::core::get()->add_global_attribute("Uptime", boost::log::attributes::timer());
@@ -91,7 +89,7 @@ fs::path Environment::GetDatabaseFilePath()
 
 fs::path Environment::GetKnownFolderPath(Environment::KnownFolder knownFolder)
 {
-    KNOWNFOLDERID fid = { 0 };
+    KNOWNFOLDERID fid = {0};
 
     switch (knownFolder)
     {
@@ -129,16 +127,16 @@ fs::path Environment::GetLogFilePath()
     tm t;
     localtime_s(&t, &tim);
 
-    char frmt[100] = { 0 };
+    char frmt[100] = {0};
     snprintf(frmt,
-        ARRAYSIZE(frmt),
-        "PicoTorrent.%d%02d%02d%02d%02d%02d.log",
-        t.tm_year + 1900,
-        t.tm_mon + 1,
-        t.tm_mday,
-        t.tm_hour,
-        t.tm_min,
-        t.tm_sec);
+             ARRAYSIZE(frmt),
+             "PicoTorrent.%d%02d%02d%02d%02d%02d.log",
+             t.tm_year + 1900,
+             t.tm_mon + 1,
+             t.tm_mday,
+             t.tm_hour,
+             t.tm_min,
+             t.tm_sec);
 
     return GetApplicationDataPath() / "logs" / frmt;
 }
@@ -167,7 +165,10 @@ bool Environment::IsInstalled()
 
     if (lStatus != ERROR_SUCCESS)
     {
-        if (hKey != NULL) { RegCloseKey(hKey); }
+        if (hKey != NULL)
+        {
+            RegCloseKey(hKey);
+        }
         return false;
     }
 
@@ -184,7 +185,10 @@ bool Environment::IsInstalled()
 
     if (lStatus != ERROR_SUCCESS)
     {
-        if (hKey != NULL) { RegCloseKey(hKey); }
+        if (hKey != NULL)
+        {
+            RegCloseKey(hKey);
+        }
         return false;
     }
 
@@ -196,11 +200,17 @@ bool Environment::IsInstalled()
 
     if (StrCmp(currentLocation, installedFile) == 0)
     {
-        if (hKey != NULL) { RegCloseKey(hKey); }
+        if (hKey != NULL)
+        {
+            RegCloseKey(hKey);
+        }
         return true;
     }
 
-    if (hKey != NULL) { RegCloseKey(hKey); }
+    if (hKey != NULL)
+    {
+        RegCloseKey(hKey);
+    }
 
     return false;
 }

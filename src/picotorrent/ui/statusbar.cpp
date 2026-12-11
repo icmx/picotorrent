@@ -12,12 +12,11 @@ StatusBar::StatusBar(wxWindow* parent)
     : wxStatusBar(parent, wxID_ANY)
 {
     int widths[] =
-    {
-        -1,
-        -1,
-        -1,
-        -1
-    };
+        {
+            -1,
+            -1,
+            -1,
+            -1};
 
     SetFieldsCount(4);
     SetStatusWidths(4, widths);

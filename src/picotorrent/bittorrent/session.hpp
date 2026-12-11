@@ -17,12 +17,14 @@
 #include "sessionstatistics.hpp"
 #include "torrentstatistics.hpp"
 
-template<typename T>
+template <typename T>
 class PicoCommandEvent : public wxCommandEvent
 {
 public:
     PicoCommandEvent(wxEventType commandType = wxEVT_NULL, int id = 0)
-        : wxCommandEvent(commandType, id) { }
+        : wxCommandEvent(commandType, id)
+    {
+    }
 
     PicoCommandEvent(const PicoCommandEvent& event)
         : wxCommandEvent(event)
@@ -31,22 +33,67 @@ public:
     }
 
     // Required for sending with wxPostEvent()
-    wxEvent* Clone() const { return new PicoCommandEvent(*this); }
+    wxEvent* Clone() const
+    {
+        return new PicoCommandEvent(*this);
+    }
 
-    T GetData() const { return m_data; }
-    void SetData(const T& s) { m_data = s; }
+    T GetData() const
+    {
+        return m_data;
+    }
+    void SetData(const T& s)
+    {
+        m_data = s;
+    }
 
 private:
     T m_data;
 };
 
-namespace pt { namespace BitTorrent { class TorrentHandle; } }
+namespace pt
+{
+namespace BitTorrent
+{
+    class TorrentHandle;
+}
+}
 
-namespace pt { namespace BitTorrent { typedef PicoCommandEvent<pt::BitTorrent::SessionStatistics> SessionStatisticsEvent; } }
-namespace pt { namespace BitTorrent { typedef PicoCommandEvent<libtorrent::info_hash_t> InfoHashEvent; } }
-namespace pt { namespace BitTorrent { typedef PicoCommandEvent<std::shared_ptr<libtorrent::torrent_info>> MetadataFoundEvent; } }
-namespace pt { namespace BitTorrent { typedef PicoCommandEvent<pt::BitTorrent::TorrentStatistics> TorrentStatisticsEvent; } }
-namespace pt { namespace BitTorrent { typedef PicoCommandEvent<std::vector<pt::BitTorrent::TorrentHandle*>> TorrentsUpdatedEvent; } }
+namespace pt
+{
+namespace BitTorrent
+{
+    typedef PicoCommandEvent<pt::BitTorrent::SessionStatistics> SessionStatisticsEvent;
+}
+}
+namespace pt
+{
+namespace BitTorrent
+{
+    typedef PicoCommandEvent<libtorrent::info_hash_t> InfoHashEvent;
+}
+}
+namespace pt
+{
+namespace BitTorrent
+{
+    typedef PicoCommandEvent<std::shared_ptr<libtorrent::torrent_info>> MetadataFoundEvent;
+}
+}
+namespace pt
+{
+namespace BitTorrent
+{
+    typedef PicoCommandEvent<pt::BitTorrent::TorrentStatistics> TorrentStatisticsEvent;
+}
+}
+namespace pt
+{
+namespace BitTorrent
+{
+    typedef PicoCommandEvent<std::vector<pt::BitTorrent::TorrentHandle*>> TorrentsUpdatedEvent;
+}
+}
 
 wxDECLARE_EVENT(ptEVT_SESSION_DEBUG_MESSAGE, wxCommandEvent);
 wxDECLARE_EVENT(ptEVT_SESSION_STATISTICS, pt::BitTorrent::SessionStatisticsEvent);
@@ -57,9 +104,9 @@ wxDECLARE_EVENT(ptEVT_TORRENT_REMOVED, pt::BitTorrent::InfoHashEvent);
 wxDECLARE_EVENT(ptEVT_TORRENT_STATISTICS, pt::BitTorrent::TorrentStatisticsEvent);
 wxDECLARE_EVENT(ptEVT_TORRENTS_UPDATED, pt::BitTorrent::TorrentsUpdatedEvent);
 
-typedef void (wxEvtHandler::* SessionStatisticsEventFunction)(pt::BitTorrent::SessionStatisticsEvent&);
-typedef void (wxEvtHandler::* InfoHashEventFunction)(pt::BitTorrent::InfoHashEvent&);
-typedef void (wxEvtHandler::* TorrentStatisticsEventFunction)(pt::BitTorrent::TorrentStatisticsEvent&);
+typedef void (wxEvtHandler::*SessionStatisticsEventFunction)(pt::BitTorrent::SessionStatisticsEvent&);
+typedef void (wxEvtHandler::*InfoHashEventFunction)(pt::BitTorrent::InfoHashEvent&);
+typedef void (wxEvtHandler::*TorrentStatisticsEventFunction)(pt::BitTorrent::TorrentStatisticsEvent&);
 
 #define SessionStatisticsEventHandler(func) wxEVENT_HANDLER_CAST(SessionStatisticsEventFunction, func)
 #define InfoHashEventHandler(func) wxEVENT_HANDLER_CAST(InfoHashEventFunction, func)
@@ -113,7 +160,7 @@ namespace BitTorrent
         wxEvtHandler* m_parent;
         wxTimer* m_timer;
         wxTimer* m_resumeDataTimer;
-        
+
         std::unique_ptr<libtorrent::session> m_session;
         std::shared_ptr<Core::Database> m_db;
         std::shared_ptr<Core::Configuration> m_cfg;

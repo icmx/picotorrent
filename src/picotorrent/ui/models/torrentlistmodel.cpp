@@ -17,7 +17,7 @@ using pt::UI::Models::TorrentListModel;
 
 TorrentListModel::TorrentListModel()
     : m_filter(nullptr),
-    m_filterLabelId(-1)
+      m_filterLabelId(-1)
 {
 }
 
@@ -27,7 +27,7 @@ TorrentListModel::~TorrentListModel()
 
 void TorrentListModel::AddTorrent(pt::BitTorrent::TorrentHandle* torrent)
 {
-    m_torrents.insert({ torrent->InfoHash(), torrent });
+    m_torrents.insert({torrent->InfoHash(), torrent});
     ApplyFilter();
 }
 
@@ -107,8 +107,7 @@ int TorrentListModel::Compare(const wxDataViewItem& item1, const wxDataViewItem&
     auto const& lfind = m_torrents.find(hash1);
     auto const& rfind = m_torrents.find(hash2);
 
-    if (lfind == m_torrents.end()
-        || rfind == m_torrents.end())
+    if (lfind == m_torrents.end() || rfind == m_torrents.end())
     {
         BOOST_LOG_TRIVIAL(warning) << "Invalid compare";
         return 0;
@@ -117,116 +116,232 @@ int TorrentListModel::Compare(const wxDataViewItem& item1, const wxDataViewItem&
     auto const& lhs = lfind->second->Status();
     auto const& rhs = rfind->second->Status();
 
-    auto hashSort = [](bool ascending, TorrentStatus const& l, TorrentStatus const& r) -> int
-    {
-        if (l.infoHash < r.infoHash) { return ascending ? -1 :  1; }
-        if (l.infoHash > r.infoHash) { return ascending ?  1 : -1; }
+    auto hashSort = [](bool ascending, TorrentStatus const& l, TorrentStatus const& r) -> int {
+        if (l.infoHash < r.infoHash)
+        {
+            return ascending ? -1 : 1;
+        }
+        if (l.infoHash > r.infoHash)
+        {
+            return ascending ? 1 : -1;
+        }
         return 0;
     };
 
-    auto nameSort = [&hashSort](bool ascending, TorrentStatus const& l, TorrentStatus const& r) -> int
-    {
-        auto compvalue = _strcmpi(l.name.c_str(),r.name.c_str());
-        if (compvalue < 0) { return ascending ? -1 : 1; }
-        else if (compvalue == 0) { return hashSort(ascending, l, l); }
-        else{ return ascending ? 1 : -1; }
+    auto nameSort = [&hashSort](bool ascending, TorrentStatus const& l, TorrentStatus const& r) -> int {
+        auto compvalue = _strcmpi(l.name.c_str(), r.name.c_str());
+        if (compvalue < 0)
+        {
+            return ascending ? -1 : 1;
+        }
+        else if (compvalue == 0)
+        {
+            return hashSort(ascending, l, l);
+        }
+        else
+        {
+            return ascending ? 1 : -1;
+        }
     };
 
     switch (column)
     {
-    case Columns::Name:
-    {
+    case Columns::Name: {
         return nameSort(ascending, lhs, rhs);
     }
-    case Columns::QueuePosition:
-    {
-        if (lhs.queuePosition < rhs.queuePosition)  { return ascending ? -1 :  1; }
-        if (lhs.queuePosition > rhs.queuePosition)  { return ascending ?  1 : -1; }
-        if (lhs.queuePosition == rhs.queuePosition) { return hashSort(ascending, lhs, rhs); }
+    case Columns::QueuePosition: {
+        if (lhs.queuePosition < rhs.queuePosition)
+        {
+            return ascending ? -1 : 1;
+        }
+        if (lhs.queuePosition > rhs.queuePosition)
+        {
+            return ascending ? 1 : -1;
+        }
+        if (lhs.queuePosition == rhs.queuePosition)
+        {
+            return hashSort(ascending, lhs, rhs);
+        }
         break;
     }
-    case Columns::Size:
-    {
-        if (lhs.totalWanted < rhs.totalWanted) { return ascending ? -1 :  1; }
-        if (lhs.totalWanted > rhs.totalWanted) { return ascending ?  1 : -1; }
-        if (lhs.totalWanted == rhs.totalWanted) { return hashSort(ascending, lhs, rhs); }
+    case Columns::Size: {
+        if (lhs.totalWanted < rhs.totalWanted)
+        {
+            return ascending ? -1 : 1;
+        }
+        if (lhs.totalWanted > rhs.totalWanted)
+        {
+            return ascending ? 1 : -1;
+        }
+        if (lhs.totalWanted == rhs.totalWanted)
+        {
+            return hashSort(ascending, lhs, rhs);
+        }
         break;
     }
-    case Columns::SizeRemaining:
-    {
-        if (lhs.totalWantedRemaining < rhs.totalWantedRemaining) { return ascending ? -1 : 1; }
-        if (lhs.totalWantedRemaining > rhs.totalWantedRemaining) { return ascending ? 1 : -1; }
-        if (lhs.totalWantedRemaining == rhs.totalWantedRemaining) { return hashSort(ascending, lhs, rhs); }
+    case Columns::SizeRemaining: {
+        if (lhs.totalWantedRemaining < rhs.totalWantedRemaining)
+        {
+            return ascending ? -1 : 1;
+        }
+        if (lhs.totalWantedRemaining > rhs.totalWantedRemaining)
+        {
+            return ascending ? 1 : -1;
+        }
+        if (lhs.totalWantedRemaining == rhs.totalWantedRemaining)
+        {
+            return hashSort(ascending, lhs, rhs);
+        }
         break;
     }
-    case Columns::Status:
-    {
-        if (lhs.state < rhs.state) { return ascending ? -1 : 1; }
-        if (lhs.state > rhs.state) { return ascending ? 1 : -1; }
-        if (lhs.state == rhs.state) { return hashSort(ascending, lhs, rhs); }
+    case Columns::Status: {
+        if (lhs.state < rhs.state)
+        {
+            return ascending ? -1 : 1;
+        }
+        if (lhs.state > rhs.state)
+        {
+            return ascending ? 1 : -1;
+        }
+        if (lhs.state == rhs.state)
+        {
+            return hashSort(ascending, lhs, rhs);
+        }
         break;
     }
-    case Columns::Progress:
-    {
-        if (lhs.progress < rhs.progress) { return ascending ? -1 : 1; }
-        if (lhs.progress > rhs.progress) { return ascending ? 1 : -1; }
-        if (lhs.progress == rhs.progress) { return hashSort(ascending, lhs, rhs); }
+    case Columns::Progress: {
+        if (lhs.progress < rhs.progress)
+        {
+            return ascending ? -1 : 1;
+        }
+        if (lhs.progress > rhs.progress)
+        {
+            return ascending ? 1 : -1;
+        }
+        if (lhs.progress == rhs.progress)
+        {
+            return hashSort(ascending, lhs, rhs);
+        }
         break;
     }
-    case Columns::ETA:
-    {
-        if (lhs.eta < rhs.eta) { return ascending ? -1 : 1; }
-        if (lhs.eta > rhs.eta) { return ascending ? 1 : -1; }
-        if (lhs.eta == rhs.eta) { return hashSort(ascending, lhs, rhs); }
+    case Columns::ETA: {
+        if (lhs.eta < rhs.eta)
+        {
+            return ascending ? -1 : 1;
+        }
+        if (lhs.eta > rhs.eta)
+        {
+            return ascending ? 1 : -1;
+        }
+        if (lhs.eta == rhs.eta)
+        {
+            return hashSort(ascending, lhs, rhs);
+        }
         break;
     }
-    case Columns::DownloadSpeed:
-    {
-        if (lhs.downloadPayloadRate < rhs.downloadPayloadRate) { return ascending ? -1 : 1; }
-        if (lhs.downloadPayloadRate > rhs.downloadPayloadRate) { return ascending ? 1 : -1; }
-        if (lhs.downloadPayloadRate == rhs.downloadPayloadRate) { return hashSort(ascending, lhs, rhs); }
+    case Columns::DownloadSpeed: {
+        if (lhs.downloadPayloadRate < rhs.downloadPayloadRate)
+        {
+            return ascending ? -1 : 1;
+        }
+        if (lhs.downloadPayloadRate > rhs.downloadPayloadRate)
+        {
+            return ascending ? 1 : -1;
+        }
+        if (lhs.downloadPayloadRate == rhs.downloadPayloadRate)
+        {
+            return hashSort(ascending, lhs, rhs);
+        }
         break;
     }
-    case Columns::UploadSpeed:
-    {
-        if (lhs.uploadPayloadRate < rhs.uploadPayloadRate) { return ascending ? -1 : 1; }
-        if (lhs.uploadPayloadRate > rhs.uploadPayloadRate) { return ascending ? 1 : -1; }
-        if (lhs.uploadPayloadRate == rhs.uploadPayloadRate) { return hashSort(ascending, lhs, rhs); }
+    case Columns::UploadSpeed: {
+        if (lhs.uploadPayloadRate < rhs.uploadPayloadRate)
+        {
+            return ascending ? -1 : 1;
+        }
+        if (lhs.uploadPayloadRate > rhs.uploadPayloadRate)
+        {
+            return ascending ? 1 : -1;
+        }
+        if (lhs.uploadPayloadRate == rhs.uploadPayloadRate)
+        {
+            return hashSort(ascending, lhs, rhs);
+        }
         break;
     }
-    case Columns::Availability:
-    {
-        if (lhs.availability < rhs.availability) { return ascending ? -1 : 1; }
-        if (lhs.availability > rhs.availability) { return ascending ? 1 : -1; }
-        if (lhs.availability == rhs.availability) { return hashSort(ascending, lhs, rhs); }
+    case Columns::Availability: {
+        if (lhs.availability < rhs.availability)
+        {
+            return ascending ? -1 : 1;
+        }
+        if (lhs.availability > rhs.availability)
+        {
+            return ascending ? 1 : -1;
+        }
+        if (lhs.availability == rhs.availability)
+        {
+            return hashSort(ascending, lhs, rhs);
+        }
         break;
     }
-    case Columns::Ratio:
-    {
-        if (lhs.ratio < rhs.ratio) { return ascending ? -1 : 1; }
-        if (lhs.ratio > rhs.ratio) { return ascending ? 1 : -1; }
-        if (lhs.ratio == rhs.ratio) { return hashSort(ascending, lhs, rhs); }
+    case Columns::Ratio: {
+        if (lhs.ratio < rhs.ratio)
+        {
+            return ascending ? -1 : 1;
+        }
+        if (lhs.ratio > rhs.ratio)
+        {
+            return ascending ? 1 : -1;
+        }
+        if (lhs.ratio == rhs.ratio)
+        {
+            return hashSort(ascending, lhs, rhs);
+        }
         break;
     }
-    case Columns::AddedOn:
-    {
-        if (lhs.addedOn < rhs.addedOn) { return ascending ? -1 : 1; }
-        if (lhs.addedOn > rhs.addedOn) { return ascending ? 1 : -1; }
-        if (lhs.addedOn == rhs.addedOn) { return hashSort(ascending, lhs, rhs); }
+    case Columns::AddedOn: {
+        if (lhs.addedOn < rhs.addedOn)
+        {
+            return ascending ? -1 : 1;
+        }
+        if (lhs.addedOn > rhs.addedOn)
+        {
+            return ascending ? 1 : -1;
+        }
+        if (lhs.addedOn == rhs.addedOn)
+        {
+            return hashSort(ascending, lhs, rhs);
+        }
         break;
     }
-    case Columns::CompletedOn:
-    {
-        if (lhs.completedOn < rhs.completedOn) { return ascending ? -1 : 1; }
-        if (lhs.completedOn > rhs.completedOn) { return ascending ? 1 : -1; }
-        if (lhs.completedOn == rhs.completedOn) { return hashSort(ascending, lhs, rhs); }
+    case Columns::CompletedOn: {
+        if (lhs.completedOn < rhs.completedOn)
+        {
+            return ascending ? -1 : 1;
+        }
+        if (lhs.completedOn > rhs.completedOn)
+        {
+            return ascending ? 1 : -1;
+        }
+        if (lhs.completedOn == rhs.completedOn)
+        {
+            return hashSort(ascending, lhs, rhs);
+        }
         break;
     }
-    case Columns::Label:
-    {
-        if (lhs.labelName < rhs.labelName) { return ascending ? -1 : 1; }
-        if (lhs.labelName > rhs.labelName) { return ascending ? 1 : -1; }
-        if (lhs.labelName == rhs.labelName) { return nameSort(ascending, lhs, rhs); }
+    case Columns::Label: {
+        if (lhs.labelName < rhs.labelName)
+        {
+            return ascending ? -1 : 1;
+        }
+        if (lhs.labelName > rhs.labelName)
+        {
+            return ascending ? 1 : -1;
+        }
+        if (lhs.labelName == rhs.labelName)
+        {
+            return nameSort(ascending, lhs, rhs);
+        }
         break;
     }
     }
@@ -240,9 +355,7 @@ bool TorrentListModel::GetAttrByRow(unsigned int row, unsigned int col, wxDataVi
     BitTorrent::TorrentHandle* torrent = m_torrents.at(hash);
 
     // torrent has a label and a color
-    if (torrent->Label() > 0
-        && m_labelsColors.find(torrent->Label()) != m_labelsColors.end()
-        && m_backgroundColorEnabled)
+    if (torrent->Label() > 0 && m_labelsColors.find(torrent->Label()) != m_labelsColors.end() && m_backgroundColorEnabled)
     {
         attr.SetBackgroundColour(
             m_labelsColors.at(
@@ -251,9 +364,8 @@ bool TorrentListModel::GetAttrByRow(unsigned int row, unsigned int col, wxDataVi
 
     switch (col)
     {
-    case Columns::Status:
-    {
-        BitTorrent::TorrentStatus  status = torrent->Status();
+    case Columns::Status: {
+        BitTorrent::TorrentStatus status = torrent->Status();
 
         if (status.state == TorrentStatus::State::Error)
         {
@@ -291,36 +403,31 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
     }
 
     BitTorrent::TorrentHandle* torrent = findTorrent->second;
-    BitTorrent::TorrentStatus  status = torrent->Status();
+    BitTorrent::TorrentStatus status = torrent->Status();
 
     switch (col)
     {
-    case Columns::Name:
-    {
+    case Columns::Name: {
         variant = Utils::toStdWString(status.name);
         break;
     }
-    case Columns::QueuePosition:
-    {
+    case Columns::QueuePosition: {
         variant = status.queuePosition < 0
-            ? "-"
-            : std::to_string(status.queuePosition + 1);
+                      ? "-"
+                      : std::to_string(status.queuePosition + 1);
         break;
     }
-    case Columns::Size:
-    {
+    case Columns::Size: {
         variant = UI::FormatFileSize(status.totalWanted);
         break;
     }
-    case Columns::SizeRemaining:
-    {
+    case Columns::SizeRemaining: {
         variant = status.totalWantedRemaining <= 0
-            ? L"-"
-            : UI::FormatFileSize(status.totalWantedRemaining);
+                      ? L"-"
+                      : UI::FormatFileSize(status.totalWantedRemaining);
         break;
     }
-    case Columns::Status:
-    {
+    case Columns::Status: {
         switch (status.state)
         {
         case TorrentStatus::State::CheckingFiles:
@@ -387,13 +494,11 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
 
         break;
     }
-    case Columns::Progress:
-    {
+    case Columns::Progress: {
         variant = static_cast<long>(status.progress * 100);
         break;
     }
-    case Columns::ETA:
-    {
+    case Columns::ETA: {
         variant = "-";
 
         if (status.paused || status.eta.count() <= 0)
@@ -425,8 +530,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
 
         break;
     }
-    case Columns::DownloadSpeed:
-    {
+    case Columns::DownloadSpeed: {
         variant = "-";
 
         if (status.paused || status.state == TorrentStatus::Uploading || status.downloadPayloadRate == 0)
@@ -440,8 +544,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
 
         break;
     }
-    case Columns::UploadSpeed:
-    {
+    case Columns::UploadSpeed: {
         variant = "-";
 
         if (status.paused || status.uploadPayloadRate == 0)
@@ -455,8 +558,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
 
         break;
     }
-    case Columns::Availability:
-    {
+    case Columns::Availability: {
         variant = "-";
 
         if (status.paused || status.availability < 0)
@@ -468,13 +570,11 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
 
         break;
     }
-    case Columns::Ratio:
-    {
+    case Columns::Ratio: {
         variant = fmt::format("{:.3f}", status.ratio);
         break;
     }
-    case Columns::Seeds:
-    {
+    case Columns::Seeds: {
         variant = "-";
 
         if (status.paused)
@@ -489,8 +589,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
 
         break;
     }
-    case Columns::Peers:
-    {
+    case Columns::Peers: {
         variant = "-";
 
         if (status.paused)
@@ -505,21 +604,18 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
 
         break;
     }
-    case Columns::AddedOn:
-    {
+    case Columns::AddedOn: {
         variant = wxDateTime(status.addedOn).FormatISOCombined(' ');
         break;
     }
-    case Columns::CompletedOn:
-    {
+    case Columns::CompletedOn: {
         variant = status.completedOn.IsValid()
-            ? wxDateTime(status.completedOn).FormatISOCombined(' ')
-            : "-";
+                      ? wxDateTime(status.completedOn).FormatISOCombined(' ')
+                      : "-";
 
         break;
     }
-    case Columns::Label:
-    {
+    case Columns::Label: {
         auto lbl = m_labels.find(torrent->Label());
 
         if (torrent->Label() < 0 || lbl == m_labels.end())
@@ -555,31 +651,30 @@ void TorrentListModel::UpdateLabels(std::map<int, std::tuple<std::string, std::s
         auto torrent = m_torrents.at(infoHash);
 
         // skip torrent if no label
-        if (torrent->Label() < 0) { continue; }
+        if (torrent->Label() < 0)
+        {
+            continue;
+        }
 
         auto oldLabel = m_labels.find(torrent->Label());
         auto label = labels.find(torrent->Label());
 
         // color has changed
-        if (oldLabel != m_labels.end()
-            && label != labels.end()
-            && oldLabel->second != label->second)
+        if (oldLabel != m_labels.end() && label != labels.end() && oldLabel->second != label->second)
         {
             torrents.push_back(torrent);
             continue;
         }
 
         // color was removed
-        if (oldLabel != m_labels.end()
-            && label == labels.end())
+        if (oldLabel != m_labels.end() && label == labels.end())
         {
             torrents.push_back(torrent);
             continue;
         }
 
         // color was added
-        if (oldLabel == m_labels.end()
-            && label != labels.end())
+        if (oldLabel == m_labels.end() && label != labels.end())
         {
             torrents.push_back(torrent);
             continue;
@@ -594,9 +689,12 @@ void TorrentListModel::UpdateLabels(std::map<int, std::tuple<std::string, std::s
     {
         auto [name, color] = nv;
 
-        if (color.empty()) { continue; }
+        if (color.empty())
+        {
+            continue;
+        }
 
-        m_labelsColors.insert({ id, wxColor(color) });
+        m_labelsColors.insert({id, wxColor(color)});
 
         wxBitmap bmp(size, size);
 
@@ -610,7 +708,7 @@ void TorrentListModel::UpdateLabels(std::map<int, std::tuple<std::string, std::s
         wxIcon ic;
         ic.CopyFromBitmap(bmp);
 
-        m_labelsIcons.insert({ id, ic });
+        m_labelsIcons.insert({id, ic});
     }
 
     for (auto const& torrent : torrents)
@@ -640,8 +738,7 @@ void TorrentListModel::ApplyFilter()
 
 void TorrentListModel::ApplyFilter(std::vector<pt::BitTorrent::TorrentHandle*> torrents)
 {
-    const std::function<bool(TorrentHandle*)> show = [this](TorrentHandle* torrent)
-    {
+    const std::function<bool(TorrentHandle*)> show = [this](TorrentHandle* torrent) {
         // if both label id and filter function is set - this function must check that
         // the torrent both has the label and is included in the filter function
         // otherwise, check each

@@ -12,37 +12,46 @@ using pt::UI::Translator;
 
 namespace
 {
-    // rc stores resource names uppercased (SR-LATN-RS), so restore the usual
-    // locale casing: language lowercase, script title case, region uppercase
-    std::string RestoreLocaleCase(std::string const& name)
+// rc stores resource names uppercased (SR-LATN-RS), so restore the usual
+// locale casing: language lowercase, script title case, region uppercase
+std::string RestoreLocaleCase(std::string const& name)
+{
+    std::istringstream parts(name);
+    std::string part;
+    std::string result;
+
+    while (std::getline(parts, part, '-'))
     {
-        std::istringstream parts(name);
-        std::string part;
-        std::string result;
-
-        while (std::getline(parts, part, '-'))
+        for (char& c : part)
         {
-            for (char& c : part) { c = static_cast<char>(tolower(c)); }
-
-            bool isLanguage = result.empty();
-
-            if (!isLanguage && part.size() == 4)
-            {
-                // script, e.g. Latn
-                part[0] = static_cast<char>(toupper(part[0]));
-            }
-            else if (!isLanguage)
-            {
-                // region, e.g. RS
-                for (char& c : part) { c = static_cast<char>(toupper(c)); }
-            }
-
-            if (!isLanguage) { result += '-'; }
-            result += part;
+            c = static_cast<char>(tolower(c));
         }
 
-        return result;
+        bool isLanguage = result.empty();
+
+        if (!isLanguage && part.size() == 4)
+        {
+            // script, e.g. Latn
+            part[0] = static_cast<char>(toupper(part[0]));
+        }
+        else if (!isLanguage)
+        {
+            // region, e.g. RS
+            for (char& c : part)
+            {
+                c = static_cast<char>(toupper(c));
+            }
+        }
+
+        if (!isLanguage)
+        {
+            result += '-';
+        }
+        result += part;
     }
+
+    return result;
+}
 }
 
 Translator::Translator()
@@ -74,7 +83,10 @@ void Translator::LoadEmbedded(HINSTANCE hInstance)
 
 BOOL CALLBACK Translator::EnumLanguageFiles(HMODULE hModule, LPCTSTR lpszType, LPTSTR lpszName, LONG_PTR lParam)
 {
-    if (IS_INTRESOURCE(lpszName)) { return TRUE; }
+    if (IS_INTRESOURCE(lpszName))
+    {
+        return TRUE;
+    }
 
     Translator* tr = reinterpret_cast<Translator*>(lParam);
 
@@ -115,11 +127,14 @@ BOOL CALLBACK Translator::EnumLanguageFiles(HMODULE hModule, LPCTSTR lpszType, L
 
     for (auto const& item : j.items())
     {
-        if (!item.value().is_string()) { continue; }
-        l.translations.insert({ item.key(), Utils::toStdWString(item.value().get<std::string>()) });
+        if (!item.value().is_string())
+        {
+            continue;
+        }
+        l.translations.insert({item.key(), Utils::toStdWString(item.value().get<std::string>())});
     }
 
-    tr->m_languages.insert({ loc, l });
+    tr->m_languages.insert({loc, l});
 
     return TRUE;
 }
@@ -136,8 +151,7 @@ std::vector<Translator::Language> Translator::Languages()
     std::sort(
         result.begin(),
         result.end(),
-        [](Language const& lhs, Language const& rhs)
-        {
+        [](Language const& lhs, Language const& rhs) {
             return lhs.name < rhs.name;
         });
 
@@ -150,7 +164,10 @@ std::wstring Translator::Translate(std::string const& key)
     auto lang = m_languages.find(m_selectedLocale);
 
     // Didn't find our selected language, try with 'en' instead
-    if (lang == m_languages.end()) { lang = m_languages.find("en-US"); }
+    if (lang == m_languages.end())
+    {
+        lang = m_languages.find("en-US");
+    }
 
     // Didn't find 'en', return the key
     if (lang == m_languages.end())
@@ -206,8 +223,7 @@ void Translator::SetLocale(std::string const& locale)
             // loop through and see if we have other locales which might match. take first
             for (auto const& lang : m_languages)
             {
-                if (lang.first.size() >= tmpLocale.size()
-                    && lang.first.substr(0, tmpLocale.size()) == tmpLocale)
+                if (lang.first.size() >= tmpLocale.size() && lang.first.substr(0, tmpLocale.size()) == tmpLocale)
                 {
                     // we found a match on language with a different culture... use it
                     BOOST_LOG_TRIVIAL(info) << "Adjusting locale from " << locale << " to " << lang.first << " after substring matching";

@@ -18,21 +18,24 @@ namespace Core
 }
 namespace UI
 {
-namespace Dialogs
-{
-    class PreferencesAdvancedPage : public wxPanel
+    namespace Dialogs
     {
-    public:
-        PreferencesAdvancedPage(wxWindow* parent, std::shared_ptr<pt::Core::Configuration> cfg);
+        class PreferencesAdvancedPage : public wxPanel
+        {
+        public:
+            PreferencesAdvancedPage(wxWindow* parent, std::shared_ptr<pt::Core::Configuration> cfg);
 
-        bool IsValid() { return true; };
-        void Save();
+            bool IsValid()
+            {
+                return true;
+            };
+            void Save();
 
-    private:
-        std::shared_ptr<pt::Core::Configuration> m_cfg;
-        wxPropertyGridManager* m_grid;
-        wxPropertyGridPage* m_page;
-    };
-}
+        private:
+            std::shared_ptr<pt::Core::Configuration> m_cfg;
+            wxPropertyGridManager* m_grid;
+            wxPropertyGridPage* m_page;
+        };
+    }
 }
 }

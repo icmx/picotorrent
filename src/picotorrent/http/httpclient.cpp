@@ -24,8 +24,7 @@ struct State
 static void Complete(State* state)
 {
     wxTheApp->CallAfter(
-        [state]()
-        {
+        [state]() {
             state->callback(state->statusCode, state->response);
             delete state;
         });
@@ -68,7 +67,7 @@ void HttpClient::Get(wxString const& url, std::function<void(int, std::string co
     state->client = shared_from_this();
 
     // Crack URI
-    URL_COMPONENTS uc = { sizeof(URL_COMPONENTS) };
+    URL_COMPONENTS uc = {sizeof(URL_COMPONENTS)};
     uc.dwSchemeLength = DWORD(-1);
     uc.dwHostNameLength = DWORD(-1);
     uc.dwUrlPathLength = DWORD(-1);
@@ -105,13 +104,13 @@ void HttpClient::Get(wxString const& url, std::function<void(int, std::string co
     }
 
     if (!WinHttpSendRequest(
-        state->hRequest,
-        WINHTTP_NO_ADDITIONAL_HEADERS,
-        NULL,
-        WINHTTP_NO_REQUEST_DATA,
-        0,
-        0,
-        reinterpret_cast<DWORD_PTR>(state)))
+            state->hRequest,
+            WINHTTP_NO_ADDITIONAL_HEADERS,
+            NULL,
+            WINHTTP_NO_REQUEST_DATA,
+            0,
+            0,
+            reinterpret_cast<DWORD_PTR>(state)))
     {
         Fail(state, "WinHttpSendRequest", GetLastError());
     }
@@ -123,8 +122,7 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
 
     switch (dwInternetStatus)
     {
-    case WINHTTP_CALLBACK_STATUS_DATA_AVAILABLE:
-    {
+    case WINHTTP_CALLBACK_STATUS_DATA_AVAILABLE: {
         DWORD available = *static_cast<LPDWORD>(lpStatusInformation);
 
         if (available == 0)
@@ -143,18 +141,17 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
         break;
     }
 
-    case WINHTTP_CALLBACK_STATUS_HEADERS_AVAILABLE:
-    {
+    case WINHTTP_CALLBACK_STATUS_HEADERS_AVAILABLE: {
         DWORD statusCode = 0;
         DWORD size = sizeof(statusCode);
 
         if (!WinHttpQueryHeaders(
-            state->hRequest,
-            WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
-            WINHTTP_HEADER_NAME_BY_INDEX,
-            &statusCode,
-            &size,
-            WINHTTP_NO_HEADER_INDEX))
+                state->hRequest,
+                WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
+                WINHTTP_HEADER_NAME_BY_INDEX,
+                &statusCode,
+                &size,
+                WINHTTP_NO_HEADER_INDEX))
         {
             Fail(state, "WinHttpQueryHeaders", GetLastError());
             break;
@@ -170,8 +167,7 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
         break;
     }
 
-    case WINHTTP_CALLBACK_STATUS_READ_COMPLETE:
-    {
+    case WINHTTP_CALLBACK_STATUS_READ_COMPLETE: {
         // Zero bytes read means the response has ended.
         if (dwStatusInformationLength == 0)
         {
@@ -189,8 +185,7 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
         break;
     }
 
-    case WINHTTP_CALLBACK_STATUS_SENDREQUEST_COMPLETE:
-    {
+    case WINHTTP_CALLBACK_STATUS_SENDREQUEST_COMPLETE: {
         if (!WinHttpReceiveResponse(state->hRequest, NULL))
         {
             Fail(state, "WinHttpReceiveResponse", GetLastError());
@@ -199,8 +194,7 @@ void HttpClient::StatusCallbackProxy(HINTERNET, DWORD_PTR dwContext, DWORD dwInt
         break;
     }
 
-    case WINHTTP_CALLBACK_STATUS_REQUEST_ERROR:
-    {
+    case WINHTTP_CALLBACK_STATUS_REQUEST_ERROR: {
         auto result = static_cast<WINHTTP_ASYNC_RESULT*>(lpStatusInformation);
         Fail(state, "an async operation", result->dwError);
         break;

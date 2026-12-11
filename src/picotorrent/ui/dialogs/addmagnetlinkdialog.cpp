@@ -14,7 +14,7 @@ using pt::UI::Dialogs::AddMagnetLinkDialog;
 
 AddMagnetLinkDialog::AddMagnetLinkDialog(wxWindow* parent, wxWindowID id)
     : wxDialog(parent, id, i18n("add_magnet_link_dialog.title"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
-    m_links(new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxHSCROLL | wxTE_MULTILINE))
+      m_links(new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxHSCROLL | wxTE_MULTILINE))
 {
     auto buttonsSizer = new wxBoxSizer(wxHORIZONTAL);
     wxButton* ok = new wxButton(this, wxID_OK);
@@ -78,7 +78,10 @@ std::vector<libtorrent::add_torrent_params> AddMagnetLinkDialog::GetParams()
     while (tokenizer.HasMoreTokens())
     {
         std::string token = tokenizer.GetNextToken();
-        if (!IsMagnetLinkOrInfoHash(token)) { continue; }
+        if (!IsMagnetLinkOrInfoHash(token))
+        {
+            continue;
+        }
 
         switch (token.size())
         {
@@ -118,14 +121,12 @@ bool AddMagnetLinkDialog::IsMagnetLinkOrInfoHash(wxString const& str)
     std::regex infoHashV1("[a-fA-F\\d]{40}", std::regex_constants::icase);
     std::regex infoHashV2("[a-fA-F\\d]{68}", std::regex_constants::icase);
 
-    if (std::regex_match(str.ToStdString(), infoHashV1)
-        || std::regex_match(str.ToStdString(), infoHashV2))
+    if (std::regex_match(str.ToStdString(), infoHashV1) || std::regex_match(str.ToStdString(), infoHashV2))
     {
         return true;
     }
 
-    if (str.StartsWith("magnet:?xt=urn:btih:")
-        || str.StartsWith("magnet:?xt=urn:btmh:"))
+    if (str.StartsWith("magnet:?xt=urn:btih:") || str.StartsWith("magnet:?xt=urn:btmh:"))
     {
         return true;
     }

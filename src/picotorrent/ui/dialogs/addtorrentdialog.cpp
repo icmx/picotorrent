@@ -26,12 +26,12 @@ using pt::UI::Dialogs::AddTorrentDialog;
 
 AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torrent_params& params, std::shared_ptr<pt::Core::Database> db, std::shared_ptr<pt::Core::Configuration> cfg, std::shared_ptr<pt::BitTorrent::Session> session)
     : wxDialog(parent, id, GetTorrentDisplayName(params), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
-    m_params(params),
-    m_db(db),
-    m_cfg(cfg),
-    m_session(session),
-    m_filesModel(new Models::FileStorageModel(std::bind(&AddTorrentDialog::SetFilePriorities, this, std::placeholders::_1, std::placeholders::_2))),
-    m_splitter(new wxSplitterWindow(this, wxID_ANY))
+      m_params(params),
+      m_db(db),
+      m_cfg(cfg),
+      m_session(session),
+      m_filesModel(new Models::FileStorageModel(std::bind(&AddTorrentDialog::SetFilePriorities, this, std::placeholders::_1, std::placeholders::_2))),
+      m_splitter(new wxSplitterWindow(this, wxID_ANY))
 {
     m_splitter->SetWindowStyleFlag(
         m_splitter->GetWindowStyleFlag() | wxSP_LIVE_UPDATE | wxSP_BORDER);
@@ -222,15 +222,12 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
 
     this->Bind(
         wxEVT_COMBOBOX,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             auto label = reinterpret_cast<ClientData<Core::Configuration::Label>*>(
                 m_torrentLabel->GetClientObject(
                     m_torrentLabel->GetSelection()));
 
-            if (m_manualSavePath.find(m_params.info_hashes) == m_manualSavePath.end()
-                && label->GetValue().savePathEnabled
-                && !label->GetValue().savePath.empty())
+            if (m_manualSavePath.find(m_params.info_hashes) == m_manualSavePath.end() && label->GetValue().savePathEnabled && !label->GetValue().savePath.empty())
             {
                 m_params.save_path = label->GetValue().savePath;
                 m_torrentSavePath->ChangeValue(Utils::toStdWString(m_params.save_path));
@@ -242,8 +239,7 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
 
     this->Bind(
         wxEVT_BUTTON,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             wxDirDialog dlg(
                 m_parent,
                 wxDirSelectorPromptStr,
@@ -261,8 +257,7 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
 
     this->Bind(
         wxEVT_TEXT,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             m_params.save_path = Utils::toStdString(m_torrentSavePath->GetValue().wc_str());
             m_manualSavePath.insert(m_params.info_hashes);
         },
@@ -270,17 +265,21 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
 
     this->Bind(
         wxEVT_CHECKBOX,
-        [this](wxCommandEvent&)
-        {
-            if (m_sequentialDownload->IsChecked()) { m_params.flags |= lt::torrent_flags::sequential_download; }
-            else { m_params.flags &= ~lt::torrent_flags::sequential_download; }
+        [this](wxCommandEvent&) {
+            if (m_sequentialDownload->IsChecked())
+            {
+                m_params.flags |= lt::torrent_flags::sequential_download;
+            }
+            else
+            {
+                m_params.flags &= ~lt::torrent_flags::sequential_download;
+            }
         },
         ptID_SEQUENTIAL_DOWNLOAD);
 
     this->Bind(
         wxEVT_CHECKBOX,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             if (m_startTorrent->IsChecked())
             {
                 m_params.flags |= lt::torrent_flags::auto_managed;
@@ -296,10 +295,15 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
 
     this->Bind(
         wxEVT_CHECKBOX,
-        [this](wxCommandEvent&)
-        {
-            if (m_seedMode->IsChecked()) { m_params.flags |= lt::torrent_flags::seed_mode; }
-            else { m_params.flags &= ~lt::torrent_flags::seed_mode; }
+        [this](wxCommandEvent&) {
+            if (m_seedMode->IsChecked())
+            {
+                m_params.flags |= lt::torrent_flags::seed_mode;
+            }
+            else
+            {
+                m_params.flags &= ~lt::torrent_flags::seed_mode;
+            }
         },
         ptID_SEED_MODE);
 
@@ -317,7 +321,7 @@ AddTorrentDialog::~AddTorrentDialog()
 {
     {
         auto stmt = m_db->CreateStatement("INSERT INTO path_history (path, type, timestamp) VALUES(?, 'add_torrent_dialog', strftime('%s'))\n"
-            "ON CONFLICT (path, type) DO UPDATE SET timestamp = excluded.timestamp;");
+                                          "ON CONFLICT (path, type) DO UPDATE SET timestamp = excluded.timestamp;");
         stmt->Bind(1, m_params.save_path);
         stmt->Execute();
     }
@@ -328,9 +332,7 @@ AddTorrentDialog::~AddTorrentDialog()
 
 void AddTorrentDialog::MetadataFound(std::shared_ptr<lt::torrent_info> const& ti)
 {
-    if (m_params.info_hashes == ti->info_hashes()
-        || (ti->info_hashes().has_v1() && ti->info_hashes().v1 == m_params.info_hashes.v1)
-        || (ti->info_hashes().has_v2() && ti->info_hashes().v2 == m_params.info_hashes.v2))
+    if (m_params.info_hashes == ti->info_hashes() || (ti->info_hashes().has_v1() && ti->info_hashes().v1 == m_params.info_hashes.v1) || (ti->info_hashes().has_v2() && ti->info_hashes().v2 == m_params.info_hashes.v2))
     {
         m_params.ti = ti;
         Load();
@@ -351,8 +353,10 @@ wxString AddTorrentDialog::GetTorrentDisplayName(libtorrent::add_torrent_params 
 
     std::stringstream hash;
 
-    if (params.info_hashes.has_v2()) hash << params.info_hashes.v2;
-    if (params.info_hashes.has_v1()) hash << params.info_hashes.v1;
+    if (params.info_hashes.has_v2())
+        hash << params.info_hashes.v2;
+    if (params.info_hashes.has_v1())
+        hash << params.info_hashes.v1;
 
     return hash.str();
 }
@@ -427,8 +431,7 @@ void AddTorrentDialog::Load()
     m_sequentialDownload->SetValue(
         (m_params.flags & lt::torrent_flags::sequential_download) == lt::torrent_flags::sequential_download);
 
-    bool isPaused = (m_params.flags & lt::torrent_flags::paused) == lt::torrent_flags::paused
-        && (m_params.flags & lt::torrent_flags::auto_managed) != lt::torrent_flags::auto_managed;
+    bool isPaused = (m_params.flags & lt::torrent_flags::paused) == lt::torrent_flags::paused && (m_params.flags & lt::torrent_flags::auto_managed) != lt::torrent_flags::auto_managed;
 
     m_startTorrent->SetValue(!isPaused);
 
@@ -443,7 +446,10 @@ void AddTorrentDialog::Load()
 
         wxDataViewItemArray children;
         m_filesModel->GetChildren(m_filesModel->GetRootItem(), children);
-        for (auto const& child : children) { m_filesView->Expand(child); }
+        for (auto const& child : children)
+        {
+            m_filesView->Expand(child);
+        }
     }
     else
     {
@@ -620,18 +626,17 @@ void AddTorrentDialog::ShowFileContextMenu(wxDataViewEvent&)
 
     auto fileIndices = m_filesModel->GetFileIndices(items);
     auto firstPrio = m_params.file_priorities.size() > 0
-        ? m_params.file_priorities[static_cast<int>(fileIndices[0])]
-        : lt::default_priority;
+                         ? m_params.file_priorities[static_cast<int>(fileIndices[0])]
+                         : lt::default_priority;
 
     auto allSamePrio = std::all_of(
         fileIndices.begin(),
         fileIndices.end(),
-        [&](lt::file_index_t i)
-        {
+        [&](lt::file_index_t i) {
             size_t fileIdx = static_cast<size_t>(int32_t(i));
             auto p = m_params.file_priorities.size() >= fileIdx + 1
-                ? m_params.file_priorities[fileIdx]
-                : lt::default_priority;
+                         ? m_params.file_priorities[fileIdx]
+                         : lt::default_priority;
             return firstPrio == p;
         });
 
@@ -650,8 +655,7 @@ void AddTorrentDialog::ShowFileContextMenu(wxDataViewEvent&)
     menu.AppendSubMenu(prioMenu, i18n("file_list.menu.priority"));
     menu.Bind(
         wxEVT_MENU,
-        [this, &items](wxCommandEvent& evt)
-        {
+        [this, &items](wxCommandEvent& evt) {
             switch (evt.GetId())
             {
             case ptID_CONTEXT_MENU_DO_NOT_DOWNLOAD:

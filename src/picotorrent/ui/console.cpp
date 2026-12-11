@@ -12,8 +12,8 @@ wxDEFINE_EVENT(ptEVT_FILTER_CHANGED, wxCommandEvent);
 
 Console::Console(wxWindow* parent, wxWindowID id, pt::UI::Models::TorrentListModel* model, bool isDarkMode)
     : wxPanel(parent, id),
-    m_input(new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_LEFT | wxTE_PROCESS_ENTER)),
-    m_model(model)
+      m_input(new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_LEFT | wxTE_PROCESS_ENTER)),
+      m_model(model)
 {
     m_input->SetFont(
         wxFont(9, wxFONTFAMILY_TELETYPE, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, wxT("Consolas")));
@@ -27,13 +27,12 @@ Console::Console(wxWindow* parent, wxWindowID id, pt::UI::Models::TorrentListMod
     sizer->Add(new wxStaticBitmap(this, wxID_ANY, funnel), 0, wxALIGN_CENTER | wxLEFT, FromDIP(4));
     sizer->Add(m_input, 1, wxEXPAND | wxALL, FromDIP(4));
 
-    this->SetBackgroundColour(isDarkMode ? wxColour(32,32,32) : wxColour(255,255,255));
+    this->SetBackgroundColour(isDarkMode ? wxColour(32, 32, 32) : wxColour(255, 255, 255));
     this->SetSizerAndFit(sizer);
 
     this->Bind(
         wxEVT_TEXT_ENTER,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             CreateFilter(m_input->GetValue().ToStdString());
         });
 }

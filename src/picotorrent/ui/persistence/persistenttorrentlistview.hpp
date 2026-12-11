@@ -13,24 +13,23 @@ namespace pt
 {
 namespace UI
 {
-namespace Persistence
-{
-    class PersistentTorrentListView : public wxPersistentWindow<TorrentListView>
+    namespace Persistence
     {
-    public:
-        PersistentTorrentListView(TorrentListView* lv);
-        virtual wxString GetKind() const wxOVERRIDE;
+        class PersistentTorrentListView : public wxPersistentWindow<TorrentListView>
+        {
+        public:
+            PersistentTorrentListView(TorrentListView* lv);
+            virtual wxString GetKind() const wxOVERRIDE;
 
-    protected:
-        bool Restore() wxOVERRIDE;
-        void Save() const wxOVERRIDE;
+        protected:
+            bool Restore() wxOVERRIDE;
+            void Save() const wxOVERRIDE;
 
-    private:
-        TorrentListView* m_tlv;
-    };
-}
+        private:
+            TorrentListView* m_tlv;
+        };
+    }
 }
 }
 
 pt::UI::Persistence::PersistentTorrentListView* wxCreatePersistentObject(pt::UI::TorrentListView* pdvc);
-

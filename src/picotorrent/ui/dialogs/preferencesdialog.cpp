@@ -23,14 +23,14 @@ using pt::UI::Dialogs::PreferencesDialog;
 
 PreferencesDialog::PreferencesDialog(wxWindow* parent, std::shared_ptr<pt::Core::Configuration> cfg)
     : wxDialog(parent, wxID_ANY, i18n("preferences_dialog.title"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
-    m_book(new wxSimplebook(this, wxID_ANY)),
-    m_general(new PreferencesGeneralPage(m_book, cfg)),
-    m_downloads(new PreferencesDownloadsPage(m_book, cfg)),
-    m_labels(new PreferencesLabelsPage(m_book, cfg)),
-    m_connection(new PreferencesConnectionPage(m_book, cfg)),
-    m_proxy(new PreferencesProxyPage(m_book, cfg)),
-    m_advanced(new PreferencesAdvancedPage(m_book, cfg)),
-    m_wantsRestart(false)
+      m_book(new wxSimplebook(this, wxID_ANY)),
+      m_general(new PreferencesGeneralPage(m_book, cfg)),
+      m_downloads(new PreferencesDownloadsPage(m_book, cfg)),
+      m_labels(new PreferencesLabelsPage(m_book, cfg)),
+      m_connection(new PreferencesConnectionPage(m_book, cfg)),
+      m_proxy(new PreferencesProxyPage(m_book, cfg)),
+      m_advanced(new PreferencesAdvancedPage(m_book, cfg)),
+      m_wantsRestart(false)
 {
     m_list = new wxListBox(this, wxID_ANY);
     m_list->Append(i18n("preferences_dialog.page.general"));
@@ -74,16 +74,14 @@ PreferencesDialog::PreferencesDialog(wxWindow* parent, std::shared_ptr<pt::Core:
     this->Bind(wxEVT_BUTTON, &PreferencesDialog::OnOk, this, wxID_OK);
     this->Bind(
         wxEVT_LISTBOX,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             m_book->ChangeSelection(
                 m_list->GetSelection());
         });
 
     this->Bind(
         wxEVT_BUTTON,
-        [this, cfg](wxCommandEvent&)
-        {
+        [this, cfg](wxCommandEvent&) {
             if (wxMessageBox(
                     i18n("preferences_dialog.restore_defaults.message"),
                     "PicoTorrent",
@@ -156,11 +154,11 @@ void PreferencesDialog::ShowRestartRequiredDialog()
     std::wstring title = i18n("preferences_dialog.restart.title");
 
     const TASKDIALOG_BUTTON pButtons[] =
-    {
-        { 1000, btn.c_str() },
+        {
+            {1000, btn.c_str()},
     };
 
-    TASKDIALOGCONFIG tdf = { sizeof(TASKDIALOGCONFIG) };
+    TASKDIALOGCONFIG tdf = {sizeof(TASKDIALOGCONFIG)};
     tdf.cButtons = ARRAYSIZE(pButtons);
     tdf.dwCommonButtons = TDCBF_CANCEL_BUTTON;
     tdf.dwFlags = TDF_POSITION_RELATIVE_TO_WINDOW;

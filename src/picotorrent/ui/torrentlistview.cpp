@@ -12,7 +12,7 @@ using pt::UI::Models::TorrentListModel;
 
 TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models::TorrentListModel* model)
     : wxDataViewCtrl(parent, id, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE, wxDefaultValidator, "TorrentListView"),
-    m_model(model)
+      m_model(model)
 {
     this->AssociateModel(m_model);
     m_model->DecRef();
@@ -205,10 +205,10 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
 
     // Keyboard accelerators
     std::vector<wxAcceleratorEntry> entries =
-    {
-        wxAcceleratorEntry(wxACCEL_CTRL,   int('A'),   ptID_KEY_SELECT_ALL),
-        wxAcceleratorEntry(wxACCEL_NORMAL, WXK_DELETE, ptID_KEY_DELETE),
-        wxAcceleratorEntry(wxACCEL_SHIFT,  WXK_DELETE, ptID_KEY_DELETE_FILES),
+        {
+            wxAcceleratorEntry(wxACCEL_CTRL, int('A'), ptID_KEY_SELECT_ALL),
+            wxAcceleratorEntry(wxACCEL_NORMAL, WXK_DELETE, ptID_KEY_DELETE),
+            wxAcceleratorEntry(wxACCEL_SHIFT, WXK_DELETE, ptID_KEY_DELETE_FILES),
     };
 
     this->SetAcceleratorTable(wxAcceleratorTable(static_cast<int>(entries.size()), entries.data()));
@@ -217,12 +217,14 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
 
     this->Bind(
         wxEVT_MENU,
-        [&](wxCommandEvent&)
-        {
+        [&](wxCommandEvent&) {
             wxDataViewItemArray items;
             this->GetSelections(items);
 
-            if (items.IsEmpty()) { return; }
+            if (items.IsEmpty())
+            {
+                return;
+            }
 
             for (wxDataViewItem& item : items)
             {
@@ -233,18 +235,21 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
 
     this->Bind(
         wxEVT_MENU,
-        [&](wxCommandEvent&)
-        {
+        [&](wxCommandEvent&) {
             wxDataViewItemArray items;
             this->GetSelections(items);
 
-            if (items.IsEmpty()) { return; }
+            if (items.IsEmpty())
+            {
+                return;
+            }
 
             if (wxMessageBox(
-                i18n("torrent_list.remove_files_dialog.message"),
-                i18n("torrent_list.remove_files_dialog.title"),
-                wxOK | wxCANCEL | wxICON_INFORMATION,
-                m_parent) != wxOK) {
+                    i18n("torrent_list.remove_files_dialog.message"),
+                    i18n("torrent_list.remove_files_dialog.title"),
+                    wxOK | wxCANCEL | wxICON_INFORMATION,
+                    m_parent) != wxOK)
+            {
                 return;
             }
 
@@ -257,8 +262,7 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
 
     this->Bind(
         wxEVT_MENU,
-        [&](wxCommandEvent&)
-        {
+        [&](wxCommandEvent&) {
             this->SelectAll();
             wxPostEvent(
                 GetParent(),
@@ -288,8 +292,7 @@ void TorrentListView::ShowHeaderContextMenu(wxCommandEvent&)
 
     menu.Bind(
         wxEVT_MENU,
-        [this](wxCommandEvent& evt)
-        {
+        [this](wxCommandEvent& evt) {
             auto col = GetColumnAt(evt.GetId() - wxID_HIGHEST);
             col->SetHidden(!col->IsHidden());
         });

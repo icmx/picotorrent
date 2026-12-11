@@ -34,7 +34,7 @@ static BOOL CALLBACK EnumMigrations(HMODULE hModule, LPCTSTR lpszType, LPTSTR lp
 
     Migration m;
     m.name = pt::Utils::toStdString(lpszName);
-    m.sql  = std::string(buffer, size);
+    m.sql = std::string(buffer, size);
 
     migrations->push_back(m);
 
@@ -193,9 +193,9 @@ bool Database::Migrate()
 {
     // create migration_history table
     const char* migrationHistory = "create table if not exists migration_history ("
-            "id integer primary key,"
-            "name text not null unique"
-        ");";
+                                   "id integer primary key,"
+                                   "name text not null unique"
+                                   ");";
 
     Execute(migrationHistory);
 
@@ -240,13 +240,14 @@ bool Database::Migrate()
         sqlite3_stmt* statement = nullptr;
 
         // Use raw sqlite code here to support multiple statements in one migration.
-        do {
+        do
+        {
             if (sqlite3_prepare_v2(
-                m_db,
-                sql,
-                -1,
-                &statement,
-                &sql) != SQLITE_OK)
+                    m_db,
+                    sql,
+                    -1,
+                    &statement,
+                    &sql) != SQLITE_OK)
             {
                 BOOST_LOG_TRIVIAL(error) << "Failed to prepare migration " << m.name << " (" << sqlite3_errmsg(m_db) << ")";
                 return false;
@@ -299,7 +300,7 @@ void Database::GetKnownFolderPath(sqlite3_context* ctx, int argc, sqlite3_value*
     if (argc > 0)
     {
         std::string folderId((const char*)sqlite3_value_text(argv[0]));
-        KNOWNFOLDERID fid = { 0 };
+        KNOWNFOLDERID fid = {0};
 
         if (folderId == "FOLDERID_Downloads")
         {

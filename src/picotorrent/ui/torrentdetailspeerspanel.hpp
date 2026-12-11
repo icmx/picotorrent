@@ -15,10 +15,10 @@ namespace BitTorrent
 }
 namespace UI
 {
-namespace Models
-{
-    class PeerListModel;
-}
+    namespace Models
+    {
+        class PeerListModel;
+    }
     class TorrentDetailsPeersPanel : public wxPanel
     {
     public:

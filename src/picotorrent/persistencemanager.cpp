@@ -21,7 +21,7 @@ bool PersistenceManager::RestoreValue(const wxPersistentObject& who, const wxStr
 {
     auto stmt = m_db->CreateStatement("SELECT value FROM persistent_object WHERE key = ?");
     stmt->Bind(1, GetKey(who, name).ToStdString());
-    
+
     if (stmt->Read())
     {
         try
@@ -148,8 +148,8 @@ bool PersistenceManager::SaveValue(const wxPersistentObject& who, const wxString
 wxString PersistenceManager::GetKey(const wxPersistentObject& who, const wxString& name)
 {
     return who.GetKind()
-        << wxCONFIG_PATH_SEPARATOR << who.GetName()
-        << wxCONFIG_PATH_SEPARATOR << name;
+           << wxCONFIG_PATH_SEPARATOR << who.GetName()
+           << wxCONFIG_PATH_SEPARATOR << name;
 }
 
 void PersistenceManager::SaveValue(const wxString& key, std::string const& value)

@@ -19,7 +19,7 @@ namespace IPC
     {
     public:
         ApplicationOptionsConnection(UI::MainFrame* frame);
-        virtual bool OnExecute(const wxString& topic, const void *data, size_t size, wxIPCFormat format) wxOVERRIDE;
+        virtual bool OnExecute(const wxString& topic, const void* data, size_t size, wxIPCFormat format) wxOVERRIDE;
 
     private:
         UI::MainFrame* m_frame;

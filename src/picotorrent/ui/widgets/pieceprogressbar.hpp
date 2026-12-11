@@ -13,20 +13,20 @@
 
 namespace pt::UI::Widgets
 {
-    class PieceProgressBar : public wxPanel
-    {
-    public:
-        PieceProgressBar(wxWindow* parent, wxWindowID id, bool isDarkMode, libtorrent::typed_bitfield<libtorrent::piece_index_t> field = {});
-        void UpdateBitfield(libtorrent::typed_bitfield<libtorrent::piece_index_t> const& field);
+class PieceProgressBar : public wxPanel
+{
+public:
+    PieceProgressBar(wxWindow* parent, wxWindowID id, bool isDarkMode, libtorrent::typed_bitfield<libtorrent::piece_index_t> field = {});
+    void UpdateBitfield(libtorrent::typed_bitfield<libtorrent::piece_index_t> const& field);
 
-    protected:
-        void OnEraseBackground(wxEraseEvent&);
-        void OnSize(wxSizeEvent&);
-        void OnPaint(wxPaintEvent&);
+protected:
+    void OnEraseBackground(wxEraseEvent&);
+    void OnSize(wxSizeEvent&);
+    void OnPaint(wxPaintEvent&);
 
-    private:
-        void RenderProgress(wxDC& dc);
-        wxColour m_bgColor;
-        libtorrent::typed_bitfield<libtorrent::piece_index_t> m_bitfield;
-    };
+private:
+    void RenderProgress(wxDC& dc);
+    wxColour m_bgColor;
+    libtorrent::typed_bitfield<libtorrent::piece_index_t> m_bitfield;
+};
 }
