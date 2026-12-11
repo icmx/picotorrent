@@ -281,7 +281,7 @@ async function translateLocale(
   }
 
   for (const [key, value] of accepted) {
-    const line = `    ${JSON.stringify(key)}: ${JSON.stringify(value)}`;
+    const line = `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`;
 
     file.lines.set(key, line);
   }
