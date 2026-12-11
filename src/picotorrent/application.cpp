@@ -64,7 +64,10 @@ bool Application::OnCmdLineParsed(wxCmdLineParser& parser)
 
 bool Application::OnInit()
 {
-    if (!wxApp::OnInit()) { return false; }
+    if (!wxApp::OnInit())
+    {
+        return false;
+    }
 
     if (m_options.pid > 0)
     {
@@ -83,7 +86,6 @@ bool Application::OnInit()
 
     auto db = std::make_shared<pt::Core::Database>(env);
 
-
     if (!db->Migrate())
     {
         wxMessageBox(
@@ -101,7 +103,7 @@ bool Application::OnInit()
     translator.SetLocale(
         cfg->Get<std::string>("locale_name")
             .value_or(env->GetCurrentLocale()));
-    
+
     // Load theme
     if (cfg->IsDarkMode())
     {
@@ -154,13 +156,12 @@ bool Application::OnInit()
 void Application::OnInitCmdLine(wxCmdLineParser& parser)
 {
     static const wxCmdLineEntryDesc cmdLineDesc[] =
-    {
-        { wxCMD_LINE_OPTION, NULL, "wait-for-pid",  NULL,   wxCMD_LINE_VAL_NUMBER, wxCMD_LINE_PARAM_OPTIONAL },
-        { wxCMD_LINE_SWITCH, NULL, "silent",        NULL,   wxCMD_LINE_VAL_NONE ,  wxCMD_LINE_PARAM_OPTIONAL },
-        { wxCMD_LINE_OPTION, NULL, "save-path",     NULL,   wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL },
-        { wxCMD_LINE_PARAM,  NULL, NULL,           "params",wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL | wxCMD_LINE_PARAM_MULTIPLE },
-        { wxCMD_LINE_NONE }
-    };
+        {
+            {wxCMD_LINE_OPTION, nullptr, "wait-for-pid", nullptr, wxCMD_LINE_VAL_NUMBER, wxCMD_LINE_PARAM_OPTIONAL},
+            {wxCMD_LINE_SWITCH, nullptr, "silent", nullptr, wxCMD_LINE_VAL_NONE, wxCMD_LINE_PARAM_OPTIONAL},
+            {wxCMD_LINE_OPTION, nullptr, "save-path", nullptr, wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL},
+            {wxCMD_LINE_PARAM, nullptr, nullptr, "params", wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL | wxCMD_LINE_PARAM_MULTIPLE},
+            {wxCMD_LINE_NONE}};
 
     parser.SetDesc(cmdLineDesc);
     parser.SetSwitchChars("-");
@@ -196,7 +197,10 @@ void Application::ActivateOtherInstance()
 void Application::WaitForPreviousInstance(long pid)
 {
     HANDLE hProc = OpenProcess(SYNCHRONIZE, FALSE, pid);
-    if (hProc == NULL) { return; }
+    if (hProc == nullptr)
+    {
+        return;
+    }
     // The previous instance started us and is shutting down. Saving resume
     // data can take a while, so wait without a time limit.
     WaitForSingleObject(hProc, INFINITE);

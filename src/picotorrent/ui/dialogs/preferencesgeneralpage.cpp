@@ -17,19 +17,19 @@ struct AutoRunKey
             HKEY_CURRENT_USER,
             TEXT("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run"),
             0,
-            NULL,
+            nullptr,
             0,
             KEY_READ | KEY_WRITE,
-            NULL,
+            nullptr,
             &m_key,
-            NULL);
+            nullptr);
     }
 
     void Create()
     {
         TCHAR path[MAX_PATH];
         TCHAR quoted[MAX_PATH];
-        GetModuleFileName(NULL, path, ARRAYSIZE(path));
+        GetModuleFileName(nullptr, path, ARRAYSIZE(path));
         StringCchPrintf(quoted, ARRAYSIZE(quoted), L"\"%s\"", path);
 
         std::wstring p(quoted);
@@ -39,8 +39,8 @@ struct AutoRunKey
             L"PicoTorrent",
             0,
             REG_SZ,
-            (const BYTE*)p.c_str(),
-            (DWORD)((p.size() + 1) * sizeof(wchar_t)));
+            reinterpret_cast<const BYTE*>(p.c_str()),
+            static_cast<DWORD>((p.size() + 1) * sizeof(wchar_t)));
 
         if (res != ERROR_SUCCESS)
         {
@@ -58,17 +58,18 @@ struct AutoRunKey
     bool Exists()
     {
         return RegQueryValueEx(
-            m_key,
-            TEXT("PicoTorrent"),
-            NULL,
-            NULL,
-            NULL,
-            NULL) == ERROR_SUCCESS;;
+                   m_key,
+                   TEXT("PicoTorrent"),
+                   nullptr,
+                   nullptr,
+                   nullptr,
+                   nullptr) == ERROR_SUCCESS;
+        ;
     }
 
     ~AutoRunKey()
     {
-        if (m_key != NULL)
+        if (m_key != nullptr)
         {
             RegCloseKey(m_key);
         }
@@ -83,7 +84,7 @@ using pt::UI::Dialogs::PreferencesGeneralPage;
 
 PreferencesGeneralPage::PreferencesGeneralPage(wxWindow* parent, std::shared_ptr<pt::Core::Configuration> cfg)
     : wxPanel(parent),
-    m_cfg(cfg)
+      m_cfg(cfg)
 {
     wxStaticBoxSizer* uiSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("preferences_dialog.general.ui.title"));
     wxFlexGridSizer* uiGrid = new wxFlexGridSizer(2, FromDIP(10), FromDIP(10));
@@ -147,7 +148,7 @@ PreferencesGeneralPage::PreferencesGeneralPage(wxWindow* parent, std::shared_ptr
             m_language->SetSelection(pos);
         }
     }
-    
+
     m_theme->Append(i18n("preferences_dialog.general.ui.theme.system"), new ClientData<std::string>("system"));
     m_theme->Append(i18n("preferences_dialog.general.ui.theme.light"), new ClientData<std::string>("light"));
     if (m_cfg->Get<std::string>("theme_id").value_or("system") == "light")
@@ -179,11 +180,10 @@ PreferencesGeneralPage::PreferencesGeneralPage(wxWindow* parent, std::shared_ptr
     m_minimizeNotification->SetValue(m_cfg->Get<bool>("minimize_to_notification_area").value());
     m_closeNotification->SetValue(m_cfg->Get<bool>("close_to_notification_area").value());
 
-    m_showNotificationIcon->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&)
-        {
-            m_minimizeNotification->Enable(m_showNotificationIcon->IsChecked());
-            m_closeNotification->Enable(m_showNotificationIcon->IsChecked());
-        });
+    m_showNotificationIcon->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) {
+        m_minimizeNotification->Enable(m_showNotificationIcon->IsChecked());
+        m_closeNotification->Enable(m_showNotificationIcon->IsChecked());
+    });
 
     m_minimizeNotification->Enable(m_showNotificationIcon->IsChecked());
     m_closeNotification->Enable(m_showNotificationIcon->IsChecked());
@@ -202,13 +202,13 @@ void PreferencesGeneralPage::Save(bool* restartRequired)
 {
     int langIndex = m_language->GetSelection();
     ClientData<std::string>* langData = langIndex >= 0
-        ? reinterpret_cast<ClientData<std::string>*>(m_language->GetClientObject(langIndex))
-        : nullptr;
+                                            ? reinterpret_cast<ClientData<std::string>*>(m_language->GetClientObject(langIndex))
+                                            : nullptr;
 
     int themeIndex = m_theme->GetSelection();
-    ClientData<std::string> *themeData = themeIndex >= 0
-        ? reinterpret_cast<ClientData<std::string> *>(m_theme->GetClientObject(themeIndex))
-        : nullptr;
+    ClientData<std::string>* themeData = themeIndex >= 0
+                                             ? reinterpret_cast<ClientData<std::string>*>(m_theme->GetClientObject(themeIndex))
+                                             : nullptr;
 
     int startPosIndex = m_startPosition->GetSelection();
     ClientData<Configuration::WindowState>* startPosData = reinterpret_cast<ClientData<Configuration::WindowState>*>(m_startPosition->GetClientObject(startPosIndex));

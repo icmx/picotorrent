@@ -20,7 +20,7 @@ namespace UI
         void Show();
 
     private:
-        wxMenu* CreatePopupMenu() wxOVERRIDE;
+        wxMenu* CreatePopupMenu() override;
 
         wxWindow* m_parent;
         wxIcon m_icon;

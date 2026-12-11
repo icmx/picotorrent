@@ -5,11 +5,11 @@
 
 namespace pt
 {
-    class Utils
-    {
-    public:
-        static void openAndSelect(std::filesystem::path path);
-        static std::string toStdString(std::wstring const& input);
-        static std::wstring toStdWString(std::string const& input);
-    };
+class Utils
+{
+public:
+    static void openAndSelect(std::filesystem::path path);
+    static std::string toStdString(std::wstring const& input);
+    static std::wstring toStdWString(std::string const& input);
+};
 }

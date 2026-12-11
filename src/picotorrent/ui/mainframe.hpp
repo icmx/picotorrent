@@ -17,11 +17,14 @@
 class wxSplitterWindow;
 class wxTaskBarIconEvent;
 
-namespace pt::UI::Dialogs { class AddTorrentDialog; }
+namespace pt::UI::Dialogs
+{
+class AddTorrentDialog;
+}
 
 namespace pt
 {
-    class UpdateChecker;
+class UpdateChecker;
 
 namespace BitTorrent
 {
@@ -40,10 +43,10 @@ namespace IPC
 }
 namespace UI
 {
-namespace Models
-{
-    class TorrentListModel;
-}
+    namespace Models
+    {
+        class TorrentListModel;
+    }
     class Console;
     class StatusBar;
     class TaskBarIcon;

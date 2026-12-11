@@ -9,7 +9,10 @@
 
 class wxFlexGridSizer;
 
-namespace pt::UI::Widgets { class PieceProgressBar; }
+namespace pt::UI::Widgets
+{
+class PieceProgressBar;
+}
 
 namespace pt
 {

@@ -31,6 +31,7 @@ namespace Http
 
         // The callback gets status code 0 if the request failed.
         void Get(wxString const& url, std::function<void(int, std::string const&)> const& callback);
+
     private:
         static void CALLBACK StatusCallbackProxy(HINTERNET hInternet, DWORD_PTR dwContext, DWORD dwInternetStatus, LPVOID lpStatusInformation, DWORD dwStatusInformationLength);
 

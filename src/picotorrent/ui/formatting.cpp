@@ -29,8 +29,14 @@ std::wstring pt::UI::FormatFileSize(int64_t bytes)
 
     int decimals = 0;
 
-    if (value < 10) { decimals = 2; }
-    else if (value < 100) { decimals = 1; }
+    if (value < 10)
+    {
+        decimals = 2;
+    }
+    else if (value < 100)
+    {
+        decimals = 1;
+    }
 
     std::wstring number = fmt::format(L"{:.{}f}", value, decimals);
 
@@ -45,9 +51,13 @@ std::wstring pt::UI::FormatFileSize(int64_t bytes)
 
     switch (unit)
     {
-    case 0: return fmt::format(i18n("common.format.size_kb"), number);
-    case 1: return fmt::format(i18n("common.format.size_mb"), number);
-    case 2: return fmt::format(i18n("common.format.size_gb"), number);
-    default: return fmt::format(i18n("common.format.size_tb"), number);
+    case 0:
+        return fmt::format(i18n("common.format.size_kb"), number);
+    case 1:
+        return fmt::format(i18n("common.format.size_mb"), number);
+    case 2:
+        return fmt::format(i18n("common.format.size_gb"), number);
+    default:
+        return fmt::format(i18n("common.format.size_tb"), number);
     }
 }

@@ -14,7 +14,7 @@ using pt::UI::Dialogs::PreferencesLabelsPage;
 
 PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<Configuration> cfg)
     : wxPanel(parent, wxID_ANY),
-    m_cfg(cfg)
+      m_cfg(cfg)
 {
     auto labelsListSizer = new wxStaticBoxSizer(wxHORIZONTAL, this, i18n("preferences_dialog.labels.list.title"));
 
@@ -85,8 +85,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
 
     addLabel->Bind(
         wxEVT_BUTTON,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             int row = m_labelsList->GetItemCount();
             std::string name = "Label #" + std::to_string(row + 1);
 
@@ -101,10 +100,12 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
 
     removeLabel->Bind(
         wxEVT_BUTTON,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             long sel = m_labelsList->GetFirstSelected();
-            if (sel < 0) { return; }
+            if (sel < 0)
+            {
+                return;
+            }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
             m_removedLabels.push_back(label->id);
 
@@ -115,8 +116,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
 
     m_labelsList->Bind(
         wxEVT_LIST_ITEM_SELECTED,
-        [this, removeLabel](wxCommandEvent&)
-        {
+        [this, removeLabel](wxCommandEvent&) {
             removeLabel->Enable(true);
             this->EnableDisableAll(true);
 
@@ -144,18 +144,19 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
 
     m_labelsList->Bind(
         wxEVT_LIST_ITEM_DESELECTED,
-        [this, removeLabel](wxCommandEvent&)
-        {
+        [this, removeLabel](wxCommandEvent&) {
             removeLabel->Enable(false);
             this->EnableDisableAll(false);
         });
 
     m_name->Bind(
         wxEVT_TEXT,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             long sel = m_labelsList->GetFirstSelected();
-            if (sel < 0) { return; }
+            if (sel < 0)
+            {
+                return;
+            }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
             label->name = Utils::toStdString(m_name->GetValue().wc_str());
             m_labelsList->SetItemText(sel, Utils::toStdWString(label->name));
@@ -163,10 +164,12 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
 
     m_colorEnabled->Bind(
         wxEVT_CHECKBOX,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             long sel = m_labelsList->GetFirstSelected();
-            if (sel < 0) { return; }
+            if (sel < 0)
+            {
+                return;
+            }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
             label->colorEnabled = m_colorEnabled->GetValue();
             m_colorPicker->Enable(m_colorEnabled->GetValue());
@@ -174,20 +177,24 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
 
     m_colorPicker->Bind(
         wxEVT_COLOURPICKER_CHANGED,
-        [this](wxColourPickerEvent&)
-        {
+        [this](wxColourPickerEvent&) {
             long sel = m_labelsList->GetFirstSelected();
-            if (sel < 0) { return; }
+            if (sel < 0)
+            {
+                return;
+            }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
             label->color = m_colorPicker->GetColour().GetAsString(wxC2S_HTML_SYNTAX);
         });
 
     m_savePathEnabled->Bind(
         wxEVT_CHECKBOX,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             long sel = m_labelsList->GetFirstSelected();
-            if (sel < 0) { return; }
+            if (sel < 0)
+            {
+                return;
+            }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
             label->savePathEnabled = m_savePathEnabled->GetValue();
             m_savePath->Enable(m_savePathEnabled->GetValue());
@@ -195,30 +202,36 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
 
     m_savePath->Bind(
         wxEVT_DIRPICKER_CHANGED,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             long sel = m_labelsList->GetFirstSelected();
-            if (sel < 0) { return; }
+            if (sel < 0)
+            {
+                return;
+            }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
             label->savePath = Utils::toStdString(m_savePath->GetPath().wc_str());
         });
 
     m_applyFilter->Bind(
         wxEVT_TEXT,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             long sel = m_labelsList->GetFirstSelected();
-            if (sel < 0) { return; }
+            if (sel < 0)
+            {
+                return;
+            }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
             label->applyFilter = m_applyFilter->GetValue();
         });
 
     m_applyFilterEnabled->Bind(
         wxEVT_CHECKBOX,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             long sel = m_labelsList->GetFirstSelected();
-            if (sel < 0) { return; }
+            if (sel < 0)
+            {
+                return;
+            }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
             label->applyFilterEnabled = m_applyFilterEnabled->GetValue();
             m_applyFilter->Enable(m_applyFilterEnabled->GetValue());

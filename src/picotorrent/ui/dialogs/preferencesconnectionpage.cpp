@@ -32,11 +32,11 @@ using pt::UI::Dialogs::PreferencesConnectionPage;
 
 PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shared_ptr<pt::Core::Configuration> cfg)
     : wxPanel(parent, wxID_ANY),
-    m_parent(parent),
-    m_cfg(cfg)
+      m_parent(parent),
+      m_cfg(cfg)
 {
     wxStaticBoxSizer* listenSizer = new wxStaticBoxSizer(wxHORIZONTAL, this, i18n("preferences_dialog.connection.listen_interface.title"));
- 
+
     m_listenInterfaces = new wxListView(listenSizer->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_SINGLE_SEL);
     m_listenInterfaces->AppendColumn(i18n("preferences_dialog.connection.listen_interface.column.address"), wxLIST_FORMAT_LEFT, FromDIP(180));
     m_listenInterfaces->AppendColumn(i18n("preferences_dialog.connection.listen_interface.column.port"), wxLIST_FORMAT_RIGHT);
@@ -104,16 +104,14 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
 
     m_enableFilter->Bind(
         wxEVT_CHECKBOX,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             m_filterPath->Enable(m_enableFilter->GetValue());
             m_filterBrowse->Enable(m_enableFilter->GetValue());
         });
 
     m_filterBrowse->Bind(
         wxEVT_BUTTON,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             wxFileDialog ofd(this, i18n("preferences_dialog.connection.ip_filter.select_file"), "", "", i18n("preferences_dialog.connection.ip_filter.file_types"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
             if (ofd.ShowModal() != wxID_OK)
             {
@@ -140,13 +138,12 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
         int row = m_listenInterfaces->GetItemCount();
         m_listenInterfaces->InsertItem(row, li.address);
         m_listenInterfaces->SetItem(row, 1, std::to_string(li.port));
-        m_listenInterfaces->SetItemPtrData(row, reinterpret_cast<wxUIntPtr>(new Item { li.id }));
+        m_listenInterfaces->SetItemPtrData(row, reinterpret_cast<wxUIntPtr>(new Item{li.id}));
     }
 
     addInterface->Bind(
         wxEVT_BUTTON,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             ListenInterfaceDialog dlg(this, wxID_ANY);
 
             if (dlg.ShowModal() == wxID_OK)
@@ -160,10 +157,12 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
 
     editInterface->Bind(
         wxEVT_BUTTON,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             long sel = m_listenInterfaces->GetFirstSelected();
-            if (sel < 0) { return; }
+            if (sel < 0)
+            {
+                return;
+            }
 
             std::string address = m_listenInterfaces->GetItemText(sel);
             int port = std::atoi(m_listenInterfaces->GetItemText(sel, 1).c_str());
@@ -179,10 +178,12 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
 
     removeInterface->Bind(
         wxEVT_BUTTON,
-        [this](wxCommandEvent&)
-        {
+        [this](wxCommandEvent&) {
             long sel = m_listenInterfaces->GetFirstSelected();
-            if (sel < 0) { return; }
+            if (sel < 0)
+            {
+                return;
+            }
 
             int id = reinterpret_cast<Item*>(m_listenInterfaces->GetItemData(sel))->id;
             m_listenInterfaces->DeleteItem(sel);

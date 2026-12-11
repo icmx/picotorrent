@@ -2,8 +2,8 @@
 
 #define STRICT_TYPED_ITEMIDS
 #include <shlobj.h>
-#include <objbase.h>      // For COM headers
-#include <shobjidl.h>     // for IFileDialogEvents and IFileDialogControlEvents
+#include <objbase.h>  // For COM headers
+#include <shobjidl.h> // for IFileDialogEvents and IFileDialogControlEvents
 #include <shlwapi.h>
 #include <knownfolders.h> // for KnownFolder APIs/datatypes/function headers
 #include <propvarutil.h>  // for PROPVAR-related functions
@@ -22,9 +22,9 @@ OpenFileDialog::OpenFileDialog()
     : m_wrappedDialog(nullptr)
 {
     if (!SUCCEEDED(CoCreateInstance(CLSID_FileOpenDialog,
-        NULL,
-        CLSCTX_INPROC_SERVER,
-        IID_PPV_ARGS(&m_wrappedDialog))))
+                                    nullptr,
+                                    CLSCTX_INPROC_SERVER,
+                                    IID_PPV_ARGS(&m_wrappedDialog))))
     {
         throw std::exception();
     }
@@ -39,8 +39,7 @@ void OpenFileDialog::GetFiles(std::vector<std::wstring>& files)
 {
     IShellItemArray* results = nullptr;
 
-    if (!SUCCEEDED(m_wrappedDialog->GetResults(&results))
-        || results == nullptr)
+    if (!SUCCEEDED(m_wrappedDialog->GetResults(&results)) || results == nullptr)
     {
         return;
     }
@@ -56,9 +55,8 @@ void OpenFileDialog::GetFiles(std::vector<std::wstring>& files)
 
         IShellItem* item;
         results->GetItemAt(i, &item);
-        
-        if (SUCCEEDED(item->GetDisplayName(SIGDN_FILESYSPATH, &path))
-            && path != nullptr)
+
+        if (SUCCEEDED(item->GetDisplayName(SIGDN_FILESYSPATH, &path)) && path != nullptr)
         {
             files.push_back(path);
             CoTaskMemFree(path);
@@ -76,9 +74,8 @@ void OpenFileDialog::SetFileTypes(std::vector<std::tuple<std::wstring, std::wstr
 
     for (auto const& t : types)
     {
-        spec.push_back({
-                std::get<0>(t).c_str(),
-                std::get<1>(t).c_str() });
+        spec.push_back({std::get<0>(t).c_str(),
+                        std::get<1>(t).c_str()});
     }
 
     m_wrappedDialog->SetFileTypes(spec.size(), spec.data());
@@ -88,7 +85,10 @@ void OpenFileDialog::SetOption(OpenFileDialog::Option option)
 {
     DWORD dwOptions;
     m_wrappedDialog->GetOptions(&dwOptions);
-    if (option == Option::Multi) { dwOptions |= FOS_ALLOWMULTISELECT; }
+    if (option == Option::Multi)
+    {
+        dwOptions |= FOS_ALLOWMULTISELECT;
+    }
     m_wrappedDialog->SetOptions(dwOptions);
 }
 

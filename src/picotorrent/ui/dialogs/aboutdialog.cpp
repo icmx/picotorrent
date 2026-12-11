@@ -33,18 +33,18 @@ AboutDialog::AboutDialog(wxWindow* parent, wxWindowID id)
 
     std::stringstream boostVersion;
     boostVersion << BOOST_VERSION / 100000 << "."
-        << BOOST_VERSION / 100 % 1000 << "."
-        << BOOST_VERSION % 100;
+                 << BOOST_VERSION / 100 % 1000 << "."
+                 << BOOST_VERSION % 100;
 
     std::stringstream fmtVersion;
     fmtVersion << FMT_VERSION / 10000 << "."
-        << FMT_VERSION % 10000 / 100 << "."
-        << FMT_VERSION % 100;
+               << FMT_VERSION % 10000 / 100 << "."
+               << FMT_VERSION % 100;
 
     std::stringstream nljson;
     nljson << NLOHMANN_JSON_VERSION_MAJOR << "."
-        << NLOHMANN_JSON_VERSION_MINOR << "."
-        << NLOHMANN_JSON_VERSION_PATCH;
+           << NLOHMANN_JSON_VERSION_MINOR << "."
+           << NLOHMANN_JSON_VERSION_PATCH;
 
     lv->InsertItem(lv->GetItemCount(), "Boost");
     lv->SetItem(lv->GetItemCount() - 1, 1, boostVersion.str());

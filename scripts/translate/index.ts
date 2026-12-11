@@ -77,7 +77,8 @@ function writeLangFile(locale: string, file: LangFile, order: string[]): void {
 }
 
 // Collects up to three source lines that use each key, as
-// "picotorrent/ui/mainframe.cpp: mainMenu->Append(..., i18n("amp_file"));".
+// "picotorrent/ui/mainframe.cpp: mainMenu->Append(...,
+// i18n("main_menu.file.title"));".
 function findUsages(): Map<string, string[]> {
   const usages = new Map<string, string[]>();
   const names = fs.readdirSync(SRC_DIR, { recursive: true }) as string[];
@@ -281,7 +282,7 @@ async function translateLocale(
   }
 
   for (const [key, value] of accepted) {
-    const line = `    ${JSON.stringify(key)}: ${JSON.stringify(value)}`;
+    const line = `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`;
 
     file.lines.set(key, line);
   }

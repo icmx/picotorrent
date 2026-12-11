@@ -62,46 +62,44 @@ public:
         : wxStaticText(parent, wxID_ANY, "-", wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END | wxST_NO_AUTORESIZE)
     {
         this->Bind(wxEVT_RIGHT_DOWN,
-            [this](wxMouseEvent const&)
-            {
-                if (this->GetLabel() == "-")
-                {
-                    return;
-                }
+                   [this](wxMouseEvent const&) {
+                       if (this->GetLabel() == "-")
+                       {
+                           return;
+                       }
 
-                wxMenu menu;
-                menu.Append(9999, i18n("torrent_details.overview.menu.copy"));
-                menu.Bind(wxEVT_MENU,
-                    [this](wxCommandEvent const&)
-                    {
-                        if (wxTheClipboard->Open())
-                        {
-                            wxTheClipboard->SetData(new wxTextDataObject(this->GetLabel()));
-                            wxTheClipboard->Close();
-                        }
-                    });
+                       wxMenu menu;
+                       menu.Append(9999, i18n("torrent_details.overview.menu.copy"));
+                       menu.Bind(wxEVT_MENU,
+                                 [this](wxCommandEvent const&) {
+                                     if (wxTheClipboard->Open())
+                                     {
+                                         wxTheClipboard->SetData(new wxTextDataObject(this->GetLabel()));
+                                         wxTheClipboard->Close();
+                                     }
+                                 });
 
-                PopupMenu(&menu);
-            });
+                       PopupMenu(&menu);
+                   });
     }
 };
 
 TorrentDetailsOverviewPanel::TorrentDetailsOverviewPanel(wxWindow* parent, wxWindowID id, bool isDarkMode, int cols, bool showPieceProgress)
     : wxScrolledWindow(parent, id),
-    m_pieceProgress(nullptr),
-    m_name(new CopyableStaticText(this)),
-    m_isDarkMode(isDarkMode),
-    m_infoHash(new CopyableStaticText(this)),
-    m_savePath(new CopyableStaticText(this)),
-    m_pieces(new CopyableStaticText(this)),
-    m_comment(new CopyableStaticText(this)),
-    m_size(new CopyableStaticText(this)),
-    m_priv(new CopyableStaticText(this)),
-    m_ratio(new CopyableStaticText(this)),
-    m_lastDownload(new CopyableStaticText(this)),
-    m_lastUpload(new CopyableStaticText(this)),
-    m_totalDownload(new CopyableStaticText(this)),
-    m_totalUpload(new CopyableStaticText(this))
+      m_pieceProgress(nullptr),
+      m_name(new CopyableStaticText(this)),
+      m_isDarkMode(isDarkMode),
+      m_infoHash(new CopyableStaticText(this)),
+      m_savePath(new CopyableStaticText(this)),
+      m_pieces(new CopyableStaticText(this)),
+      m_comment(new CopyableStaticText(this)),
+      m_size(new CopyableStaticText(this)),
+      m_priv(new CopyableStaticText(this)),
+      m_ratio(new CopyableStaticText(this)),
+      m_lastDownload(new CopyableStaticText(this)),
+      m_lastUpload(new CopyableStaticText(this)),
+      m_totalDownload(new CopyableStaticText(this)),
+      m_totalUpload(new CopyableStaticText(this))
 {
     m_sizer = new wxFlexGridSizer(cols * 2, FromDIP(10), FromDIP(10));
 
@@ -147,7 +145,7 @@ TorrentDetailsOverviewPanel::TorrentDetailsOverviewPanel(wxWindow* parent, wxWin
         m_pieceProgress = new Widgets::PieceProgressBar(this, wxID_ANY, m_isDarkMode);
         m_mainSizer->Add(m_pieceProgress, 0, wxEXPAND | wxTOP | wxRIGHT | wxLEFT, FromDIP(5));
     }
-    
+
     m_mainSizer->Add(m_sizer, 1, wxALL | wxEXPAND, FromDIP(5));
 
     this->SetSizer(m_mainSizer);
@@ -181,15 +179,15 @@ void TorrentDetailsOverviewPanel::Refresh(pt::BitTorrent::TorrentHandle* torrent
     if (status.lastDownload.count() >= 0)
     {
         activityDown = status.lastDownload.count() < 2
-            ? i18n("torrent_details.overview.last_activity.just_now")
-            : SecondsToFriendly(status.lastDownload);
+                           ? i18n("torrent_details.overview.last_activity.just_now")
+                           : SecondsToFriendly(status.lastDownload);
     }
 
     if (status.lastUpload.count() >= 0)
     {
         activityUp = status.lastUpload.count() < 2
-            ? i18n("torrent_details.overview.last_activity.just_now")
-            : SecondsToFriendly(status.lastUpload);
+                         ? i18n("torrent_details.overview.last_activity.just_now")
+                         : SecondsToFriendly(status.lastUpload);
     }
 
     m_lastDownload->SetLabel(activityDown);
@@ -204,8 +202,8 @@ void TorrentDetailsOverviewPanel::Refresh(pt::BitTorrent::TorrentHandle* torrent
         m_comment->SetLabel(tf->comment());
         m_priv->SetLabel(
             tf->priv()
-            ? i18n("torrent_details.overview.private.yes")
-            : i18n("torrent_details.overview.private.no"));
+                ? i18n("torrent_details.overview.private.yes")
+                : i18n("torrent_details.overview.private.no"));
 
         if (tf->total_size() != status.totalWanted)
         {

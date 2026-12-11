@@ -26,14 +26,14 @@ struct Value
 };
 
 static std::map<std::string, std::function<bool(Value const&)>> FieldValidators =
-{
-    { "dl",       [](Value const& v) { return v.value_int.has_value() || v.value_float.has_value(); } },
-    { "ul",       [](Value const& v) { return v.value_int.has_value() || v.value_float.has_value(); } },
-    { "progress", [](Value const& v) { return v.value_int.has_value() || v.value_float.has_value(); } },
-    { "size",     [](Value const& v) { return v.value_int.has_value() || v.value_float.has_value(); } },
-    { "name",     [](Value const& v) { return v.value_string.has_value(); } },
-    { "status",   [](Value const& v) { return v.value_string.has_value(); } },
-    { "label",    [](Value const& v) { return v.value_string.has_value(); } },
+    {
+        {"dl", [](Value const& v) { return v.value_int.has_value() || v.value_float.has_value(); }},
+        {"ul", [](Value const& v) { return v.value_int.has_value() || v.value_float.has_value(); }},
+        {"progress", [](Value const& v) { return v.value_int.has_value() || v.value_float.has_value(); }},
+        {"size", [](Value const& v) { return v.value_int.has_value() || v.value_float.has_value(); }},
+        {"name", [](Value const& v) { return v.value_string.has_value(); }},
+        {"status", [](Value const& v) { return v.value_string.has_value(); }},
+        {"label", [](Value const& v) { return v.value_string.has_value(); }},
 };
 
 typedef std::function<bool(TorrentStatus const&)> FilterFunc;
@@ -47,7 +47,8 @@ public:
         size_t line,
         size_t charPositionInLine,
         const std::string& msg,
-        std::exception_ptr e) override {
+        std::exception_ptr e) override
+    {
 
         e = nullptr;
         std::ostringstream oss;
@@ -89,16 +90,21 @@ enum class Operator
     GTE,
 };
 
-template<typename TLeft, typename TRight>
+template <typename TLeft, typename TRight>
 bool Compare(TLeft const& lhs, TRight const& rhs, Operator oper)
 {
     switch (oper)
     {
-    case Operator::LT: return lhs < rhs;
-    case Operator::LTE: return lhs <= rhs;
-    case Operator::EQ: return lhs == rhs;
-    case Operator::GT: return lhs > rhs;
-    case Operator::GTE: return lhs >= rhs;
+    case Operator::LT:
+        return lhs < rhs;
+    case Operator::LTE:
+        return lhs <= rhs;
+    case Operator::EQ:
+        return lhs == rhs;
+    case Operator::GT:
+        return lhs > rhs;
+    case Operator::GTE:
+        return lhs >= rhs;
     }
 
     throw std::exception("Unknown operator");
@@ -116,16 +122,14 @@ public:
             funcs.push_back(this->visit(expr));
         }
 
-        return FilterFunc([funcs](TorrentStatus const& ts)
-            {
-                return std::all_of(
-                    funcs.begin(),
-                    funcs.end(),
-                    [&ts](auto const& f)
-                    {
-                        return f(ts);
-                    });
-            });
+        return FilterFunc([funcs](TorrentStatus const& ts) {
+            return std::all_of(
+                funcs.begin(),
+                funcs.end(),
+                [&ts](auto const& f) {
+                    return f(ts);
+                });
+        });
     }
 
     virtual antlrcpp::Any visitFilter(pt::PQL::QueryParser::FilterContext* ctx) override
@@ -142,26 +146,30 @@ public:
             funcs.push_back(this->visit(expr));
         }
 
-        return FilterFunc([funcs](TorrentStatus const& ts)
-            {
-                return std::any_of(
-                    funcs.begin(),
-                    funcs.end(),
-                    [&ts](auto const& f)
-                    {
-                        return f(ts);
-                    });
-            });
+        return FilterFunc([funcs](TorrentStatus const& ts) {
+            return std::any_of(
+                funcs.begin(),
+                funcs.end(),
+                [&ts](auto const& f) {
+                    return f(ts);
+                });
+        });
     }
 
     virtual antlrcpp::Any visitOper(pt::PQL::QueryParser::OperContext* ctx) override
     {
-        if (ctx->CONTAINS()) return Operator::CONTAINS;
-        if (ctx->EQ()) return Operator::EQ;
-        if (ctx->GT()) return Operator::GT;
-        if (ctx->GTE()) return Operator::GTE;
-        if (ctx->LT()) return Operator::LT;
-        if (ctx->LTE()) return Operator::LTE;
+        if (ctx->CONTAINS())
+            return Operator::CONTAINS;
+        if (ctx->EQ())
+            return Operator::EQ;
+        if (ctx->GT())
+            return Operator::GT;
+        if (ctx->GTE())
+            return Operator::GTE;
+        if (ctx->LT())
+            return Operator::LT;
+        if (ctx->LTE())
+            return Operator::LTE;
 
         throw QueryException(
             "Unknown operator",
@@ -196,19 +204,30 @@ public:
         if (ref == "dl" || ref == "ul")
         {
             float term = value.value_float.has_value()
-                ? value.value_float.value()
-                : static_cast<float>(value.value_int.value());
+                             ? value.value_float.value()
+                             : static_cast<float>(value.value_int.value());
 
             if (value.suffix_speed.has_value())
             {
                 std::string suffix = value.suffix_speed.value();
-                if (suffix == "kbps") { term *= 1024; }
-                if (suffix == "mbps") { term *= 1048576; }
-                if (suffix == "gbps") { term *= 1073741824; }
+                if (suffix == "kbps")
+                {
+                    term *= 1024;
+                }
+                if (suffix == "mbps")
+                {
+                    term *= 1048576;
+                }
+                if (suffix == "gbps")
+                {
+                    term *= 1073741824;
+                }
             }
 
-            if (ref == "dl") return FilterFunc([oper, term](TorrentStatus const& ts) { return Compare(ts.downloadPayloadRate, term, oper); });
-            if (ref == "ul") return FilterFunc([oper, term](TorrentStatus const& ts) { return Compare(ts.uploadPayloadRate, term, oper); });
+            if (ref == "dl")
+                return FilterFunc([oper, term](TorrentStatus const& ts) { return Compare(ts.downloadPayloadRate, term, oper); });
+            if (ref == "ul")
+                return FilterFunc([oper, term](TorrentStatus const& ts) { return Compare(ts.uploadPayloadRate, term, oper); });
         }
 
         if (ref == "name")
@@ -218,8 +237,7 @@ public:
             if (oper == Operator::CONTAINS)
             {
                 return FilterFunc(
-                    [term](TorrentStatus const& ts)
-                    {
+                    [term](TorrentStatus const& ts) {
                         return ts.name.find(term) != std::string::npos;
                     });
             }
@@ -230,8 +248,8 @@ public:
         if (ref == "progress")
         {
             float term = value.value_float.has_value()
-                ? value.value_float.value()
-                : static_cast<float>(value.value_int.value());
+                             ? value.value_float.value()
+                             : static_cast<float>(value.value_int.value());
 
             return FilterFunc([oper, term](TorrentStatus const& ts) { return Compare(ts.progress * 100, term, oper); });
         }
@@ -239,15 +257,24 @@ public:
         if (ref == "size")
         {
             float term = value.value_float.has_value()
-                ? value.value_float.value()
-                : static_cast<float>(value.value_int.value());
+                             ? value.value_float.value()
+                             : static_cast<float>(value.value_int.value());
 
             if (value.suffix_size.has_value())
             {
                 std::string suffix = value.suffix_size.value();
-                if (suffix == "kb") { term *= 1024; }
-                if (suffix == "mb") { term *= 1048576; }
-                if (suffix == "gb") { term *= 1073741824; }
+                if (suffix == "kb")
+                {
+                    term *= 1024;
+                }
+                if (suffix == "mb")
+                {
+                    term *= 1048576;
+                }
+                if (suffix == "gb")
+                {
+                    term *= 1073741824;
+                }
             }
 
             return FilterFunc([oper, term](TorrentStatus const& ts) { return Compare(ts.totalWanted, term, oper); });
@@ -258,26 +285,20 @@ public:
             std::string term = value.value_string.value();
 
             return FilterFunc(
-                [oper, term](TorrentStatus const& ts)
-                {
-                    if (term == "error" && ts.state == TorrentStatus::State::Error) return true;
+                [oper, term](TorrentStatus const& ts) {
+                    if (term == "error" && ts.state == TorrentStatus::State::Error)
+                        return true;
                     if (term == "downloading")
                     {
-                        return ts.state == TorrentStatus::State::Downloading
-                            || ts.state == TorrentStatus::State::DownloadingChecking
-                            || ts.state == TorrentStatus::State::DownloadingMetadata
-                            || ts.state == TorrentStatus::State::DownloadingPaused
-                            || ts.state == TorrentStatus::State::DownloadingQueued;
+                        return ts.state == TorrentStatus::State::Downloading || ts.state == TorrentStatus::State::DownloadingChecking || ts.state == TorrentStatus::State::DownloadingMetadata || ts.state == TorrentStatus::State::DownloadingPaused || ts.state == TorrentStatus::State::DownloadingQueued;
                     }
                     if (term == "paused")
                     {
-                        return ts.state == TorrentStatus::State::DownloadingPaused
-                            || ts.state == TorrentStatus::State::UploadingPaused;
+                        return ts.state == TorrentStatus::State::DownloadingPaused || ts.state == TorrentStatus::State::UploadingPaused;
                     }
                     if (term == "queued")
                     {
-                        return ts.state == TorrentStatus::State::DownloadingQueued
-                            || ts.state == TorrentStatus::State::UploadingQueued;
+                        return ts.state == TorrentStatus::State::DownloadingQueued || ts.state == TorrentStatus::State::UploadingQueued;
                     }
                     if (term == "seeding")
                     {
@@ -285,9 +306,7 @@ public:
                     }
                     if (term == "uploading")
                     {
-                        return ts.state == TorrentStatus::State::Uploading
-                            || ts.state == TorrentStatus::State::UploadingPaused
-                            || ts.state == TorrentStatus::State::UploadingQueued;
+                        return ts.state == TorrentStatus::State::Uploading || ts.state == TorrentStatus::State::UploadingPaused || ts.state == TorrentStatus::State::UploadingQueued;
                     }
                     return false;
                 });
@@ -300,8 +319,7 @@ public:
             if (oper == Operator::CONTAINS)
             {
                 return FilterFunc(
-                    [term](TorrentStatus const& ts)
-                    {
+                    [term](TorrentStatus const& ts) {
                         return ts.labelName.find(term) != std::string::npos;
                     });
             }
@@ -353,14 +371,18 @@ public:
         if (auto value = ctx->STRING())
         {
             std::string text = value->getText();
-            if (text.size() > 0 && text[0] == '\"') { text = text.substr(1); }
-            if (text.size() > 0 && text[text.size() - 1] == '\"') { text = text.substr(0, text.size() - 1); }
+            if (text.size() > 0 && text[0] == '\"')
+            {
+                text = text.substr(1);
+            }
+            if (text.size() > 0 && text[text.size() - 1] == '\"')
+            {
+                text = text.substr(0, text.size() - 1);
+            }
             val.value_string = text;
         }
 
-        if (!val.value_float.has_value()
-            && !val.value_int.has_value()
-            && !val.value_string.has_value())
+        if (!val.value_float.has_value() && !val.value_int.has_value() && !val.value_string.has_value())
         {
             throw QueryException(
                 "Unknown value: '" + ctx->getText() + "'",

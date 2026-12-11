@@ -34,7 +34,9 @@ namespace Core
 
         struct Label
         {
-            Label() : id(-1), colorEnabled(false), savePathEnabled(false), applyFilterEnabled(false) {}
+            Label() : id(-1), colorEnabled(false), savePathEnabled(false), applyFilterEnabled(false)
+            {
+            }
             int32_t id;
             std::string name;
             std::string color;
@@ -73,12 +75,11 @@ namespace Core
         Configuration(std::shared_ptr<Database> db);
         ~Configuration();
 
-        template<typename T>
+        template <typename T>
         std::optional<T> Get(std::string const& key)
         {
             std::string val;
-            if (!GetValue(key, val)
-                || val.empty())
+            if (!GetValue(key, val) || val.empty())
             {
                 return std::nullopt;
             }
@@ -95,7 +96,7 @@ namespace Core
             return std::nullopt;
         }
 
-        template<typename T>
+        template <typename T>
         void Set(std::string const& key, T const& value)
         {
             SetValue(key, nlohmann::json(value).dump());
@@ -106,7 +107,7 @@ namespace Core
         // Dark mode
         bool IsDarkMode();
         bool IsSystemDarkMode();
-        
+
         std::vector<Filter> GetFilters();
         std::optional<Filter> GetFilterById(int id);
 

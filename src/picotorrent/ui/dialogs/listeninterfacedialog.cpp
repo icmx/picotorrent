@@ -50,7 +50,7 @@ ListenInterfaceDialog::ListenInterfaceDialog(wxWindow* parent, wxWindowID id, st
     this->SetSizerAndFit(sizer);
     this->SetTitle(i18n("listen_interface_dialog.title"));
 
-    wxSize size{ FromDIP(380), this->GetSize().GetHeight() };
+    wxSize size{FromDIP(380), this->GetSize().GetHeight()};
     this->SetSize(size);
 
     this->LoadAdapters();
@@ -83,15 +83,13 @@ ListenInterfaceDialog::ListenInterfaceDialog(wxWindow* parent, wxWindowID id, st
 
     m_adapters->Bind(
         wxEVT_CHOICE,
-        [this, ok](wxCommandEvent&)
-        {
+        [this, ok](wxCommandEvent&) {
             ok->Enable(true);
         });
 
     m_port->Bind(
         wxEVT_TEXT,
-        [this, ok](wxCommandEvent&)
-        {
+        [this, ok](wxCommandEvent&) {
             ok->Enable(!m_port->GetValue().IsEmpty());
         });
 }
@@ -151,7 +149,7 @@ void ListenInterfaceDialog::LoadAdapters()
 
     if (result == NO_ERROR)
     {
-        for (const IP_ADAPTER_ADDRESSES* adapter = adapters; adapter != NULL; adapter = adapter->Next)
+        for (const IP_ADAPTER_ADDRESSES* adapter = adapters; adapter != nullptr; adapter = adapter->Next)
         {
             // Ignore the loopback device.
             if (adapter->IfType == IF_TYPE_SOFTWARE_LOOPBACK)
@@ -170,8 +168,7 @@ void ListenInterfaceDialog::LoadAdapters()
 
                 switch (family)
                 {
-                case AF_INET:
-                {
+                case AF_INET: {
                     char addrbuf[INET_ADDRSTRLEN] = {};
                     sockaddr_in* si = reinterpret_cast<sockaddr_in*>(address->Address.lpSockaddr);
                     inet_ntop(AF_INET, &(si->sin_addr), addrbuf, sizeof(addrbuf));
@@ -190,8 +187,7 @@ void ListenInterfaceDialog::LoadAdapters()
 
                     break;
                 }
-                case AF_INET6:
-                {
+                case AF_INET6: {
                     char addrbuf[INET6_ADDRSTRLEN] = {};
                     sockaddr_in6* si = reinterpret_cast<sockaddr_in6*>(address->Address.lpSockaddr);
                     inet_ntop(AF_INET6, &(si->sin6_addr), addrbuf, sizeof(addrbuf));
