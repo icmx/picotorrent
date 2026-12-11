@@ -294,8 +294,8 @@ bool ParseIPv4Address(std::string const& input, lt::address& output)
 
 Session::Session(wxEvtHandler* parent, std::shared_ptr<pt::Core::Database> db, std::shared_ptr<pt::Core::Configuration> cfg, std::shared_ptr<pt::Core::Environment> env)
     : m_parent(parent),
-      m_timer(new wxTimer(this, ptID_TIMER_SESSION)),
-      m_resumeDataTimer(new wxTimer(this, ptID_TIMER_RESUME_DATA)),
+      m_timer(std::make_unique<wxTimer>(this, ptID_TIMER_SESSION)),
+      m_resumeDataTimer(std::make_unique<wxTimer>(this, ptID_TIMER_RESUME_DATA)),
       m_cfg(cfg),
       m_db(db),
       m_env(env)
