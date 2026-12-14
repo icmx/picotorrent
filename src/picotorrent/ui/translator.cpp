@@ -52,6 +52,31 @@ std::string RestoreLocaleCase(std::string const& name)
 
     return result;
 }
+
+// e.g. zh-SG -> zh-Hans, pt-BR -> pt, empty if Windows does not know it
+std::string GetParentLocale(std::string const& locale)
+{
+    wchar_t parent[LOCALE_NAME_MAX_LENGTH];
+
+    if (GetLocaleInfoEx(pt::Utils::toStdWString(locale).c_str(), LOCALE_SPARENT, parent, ARRAYSIZE(parent)) > 0)
+    {
+        return pt::Utils::toStdString(parent);
+    }
+
+    return "";
+}
+
+std::string GetLanguage(std::string const& locale)
+{
+    return locale.substr(0, locale.find('-'));
+}
+
+// fallbacks Windows locale data cannot give: Portuguese outside Brazil
+// follows pt-PT, Nynorsk readers read Bokmal
+std::map<std::string, std::string> const PREFERRED_LOCALES = {
+    {"nn", "nb-NO"},
+    {"pt", "pt-PT"},
+};
 }
 
 Translator::Translator()
@@ -200,40 +225,49 @@ std::wstring Translator::Translate(std::string const& key)
 
 void Translator::SetLocale(std::string const& locale)
 {
-    // a locale can be en-SV (english language but swedish format on dates etc)
-    // in this case, we want to use the 'en' translations. check if we have an
-    // exact match, otherwise remove the -SV part and check again
+    // a locale can be en-SE (english language but swedish format on dates etc)
+    // or zh-SG (simplified chinese in singapore). take an exact match, then
+    // the preferred locale of the language, then the first language with the
+    // same parent (zh-SG and zh-CN are both zh-Hans), then the first one with
+    // the same language, then en-US
 
-    if (m_languages.find(locale) == m_languages.end())
-    {
-        std::string tmpLocale = locale;
-
-        if (locale.find_first_of('-') != std::string::npos)
-        {
-            tmpLocale = locale.substr(0, locale.find_first_of('-'));
-        }
-
-        if (m_languages.find(tmpLocale) != m_languages.end())
-        {
-            BOOST_LOG_TRIVIAL(info) << "Adjusting locale from " << locale << " to " << tmpLocale << " in order to match available language";
-            m_selectedLocale = tmpLocale;
-        }
-        else
-        {
-            // loop through and see if we have other locales which might match. take first
-            for (auto const& lang : m_languages)
-            {
-                if (lang.first.size() >= tmpLocale.size() && lang.first.substr(0, tmpLocale.size()) == tmpLocale)
-                {
-                    // we found a match on language with a different culture... use it
-                    BOOST_LOG_TRIVIAL(info) << "Adjusting locale from " << locale << " to " << lang.first << " after substring matching";
-                    m_selectedLocale = lang.first;
-                }
-            }
-        }
-    }
-    else
+    if (m_languages.find(locale) != m_languages.end())
     {
         m_selectedLocale = locale;
+        return;
     }
+
+    auto preferred = PREFERRED_LOCALES.find(GetLanguage(locale));
+
+    if (preferred != PREFERRED_LOCALES.end() && m_languages.find(preferred->second) != m_languages.end())
+    {
+        BOOST_LOG_TRIVIAL(info) << "Adjusting locale from " << locale << " to " << preferred->second << " as preferred for the language";
+        m_selectedLocale = preferred->second;
+        return;
+    }
+
+    std::string parent = GetParentLocale(locale);
+
+    for (auto const& lang : m_languages)
+    {
+        if (!parent.empty() && GetParentLocale(lang.first) == parent)
+        {
+            BOOST_LOG_TRIVIAL(info) << "Adjusting locale from " << locale << " to " << lang.first << " with the same parent " << parent;
+            m_selectedLocale = lang.first;
+            return;
+        }
+    }
+
+    for (auto const& lang : m_languages)
+    {
+        if (GetLanguage(lang.first) == GetLanguage(locale))
+        {
+            BOOST_LOG_TRIVIAL(info) << "Adjusting locale from " << locale << " to " << lang.first << " with the same language";
+            m_selectedLocale = lang.first;
+            return;
+        }
+    }
+
+    BOOST_LOG_TRIVIAL(info) << "No translation for locale " << locale << ", using en-US";
+    m_selectedLocale = "en-US";
 }
