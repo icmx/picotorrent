@@ -951,7 +951,7 @@ void Session::LoadTorrents()
     auto stmt = m_db->CreateStatement("SELECT t.info_hash, tmu.magnet_uri, trd.resume_data, tmu.save_path, IFNULL(t.label_id, -1), lbl.name AS label_name FROM torrent t\n"
                                       "LEFT JOIN torrent_magnet_uri  tmu ON t.info_hash = tmu.info_hash\n"
                                       "LEFT JOIN torrent_resume_data trd ON t.info_hash = trd.info_hash\n"
-                                      "LEFT JOIN label lbl ON t.label_id = t.label_id\n"
+                                      "LEFT JOIN label lbl ON t.label_id = lbl.id\n"
                                       "ORDER BY t.queue_position ASC");
 
     while (stmt->Read())
