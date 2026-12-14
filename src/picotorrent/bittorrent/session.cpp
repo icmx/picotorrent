@@ -259,37 +259,43 @@ static lt::settings_pack getSettingsPack(std::shared_ptr<pt::Core::Configuration
 bool ParseIPv4Address(std::string const& input, lt::address& output)
 {
     // make 001.002.123.020 -> 1.2.123.20
+    // exactly four parts, each 0-255, otherwise the line is skipped
 
-    try
+    boost::asio::ip::address_v4::bytes_type bytes{};
+    size_t off = 0;
+
+    for (size_t i = 0; i < bytes.size(); i++)
     {
-        boost::asio::ip::address_v4::bytes_type bytes;
+        size_t pos = input.find('.', off);
+        bool last = i == bytes.size() - 1;
 
-        size_t off = 0;
-        size_t pos = input.find_first_of('.');
-
-        for (size_t i = 0; i < bytes.size(); i++)
+        // the last part runs to the end, the others end at a dot
+        if (last != (pos == std::string::npos))
         {
-            bytes[i] = static_cast<unsigned char>(std::stoi(input.substr(off, pos - off)));
-
-            if (pos == std::string::npos)
-            {
-                break;
-            }
-
-            off = pos + 1;
-            pos = input.find_first_of('.', off);
+            return false;
         }
 
-        output = lt::address_v4(bytes);
+        std::string part = input.substr(off, last ? std::string::npos : pos - off);
 
-        return true;
-    }
-    catch (std::exception const& ex)
-    {
-        BOOST_LOG_TRIVIAL(error) << "Failed to parse IPv4 address from string " << input << ": " << ex.what();
+        if (part.empty() || part.size() > 3 || part.find_first_not_of("0123456789") != std::string::npos)
+        {
+            return false;
+        }
+
+        int value = std::stoi(part);
+
+        if (value > 255)
+        {
+            return false;
+        }
+
+        bytes[i] = static_cast<unsigned char>(value);
+        off = pos + 1;
     }
 
-    return false;
+    output = lt::address_v4(bytes);
+
+    return true;
 }
 
 Session::Session(wxEvtHandler* parent, std::shared_ptr<pt::Core::Database> db, std::shared_ptr<pt::Core::Configuration> cfg, std::shared_ptr<pt::Core::Environment> env)
@@ -900,6 +906,7 @@ void Session::LoadIPFilter(std::string const& path)
 
     auto begin = std::chrono::high_resolution_clock::now();
     int rules = 0;
+    int skipped = 0;
 
     while (entry = zipStream.GetNextEntry(), entry != nullptr)
     {
@@ -916,8 +923,16 @@ void Session::LoadIPFilter(std::string const& path)
 
         while (std::getline(ss, line))
         {
-            if (line[line.size() - 1] == '\r')
-                line = line.substr(0, line.size() - 1);
+            if (!line.empty() && line.back() == '\r')
+            {
+                line.pop_back();
+            }
+
+            // empty lines and comments are not rules
+            if (line.empty() || line[0] == '#' || line.rfind("//", 0) == 0)
+            {
+                continue;
+            }
 
             std::smatch m;
 
@@ -933,6 +948,10 @@ void Session::LoadIPFilter(std::string const& path)
 
                 rules++;
             }
+            else
+            {
+                skipped++;
+            }
         }
     }
 
@@ -940,6 +959,11 @@ void Session::LoadIPFilter(std::string const& path)
     auto duration = std::chrono::duration_cast<std::chrono::duration<double>>(end - begin).count();
 
     BOOST_LOG_TRIVIAL(info) << "Loaded " << rules << " IP filter rule(s) in " << duration << " seconds";
+
+    if (skipped > 0)
+    {
+        BOOST_LOG_TRIVIAL(warning) << "Skipped " << skipped << " malformed IP filter line(s)";
+    }
 
     auto evt = new wxThreadEvent(ptEVT_IPFILTER_UPDATED);
     evt->SetPayload(ipf);
@@ -951,7 +975,7 @@ void Session::LoadTorrents()
     auto stmt = m_db->CreateStatement("SELECT t.info_hash, tmu.magnet_uri, trd.resume_data, tmu.save_path, IFNULL(t.label_id, -1), lbl.name AS label_name FROM torrent t\n"
                                       "LEFT JOIN torrent_magnet_uri  tmu ON t.info_hash = tmu.info_hash\n"
                                       "LEFT JOIN torrent_resume_data trd ON t.info_hash = trd.info_hash\n"
-                                      "LEFT JOIN label lbl ON t.label_id = t.label_id\n"
+                                      "LEFT JOIN label lbl ON t.label_id = lbl.id\n"
                                       "ORDER BY t.queue_position ASC");
 
     while (stmt->Read())
