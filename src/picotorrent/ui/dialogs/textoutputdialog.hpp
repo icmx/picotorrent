@@ -11,19 +11,19 @@ namespace pt
 {
 namespace UI
 {
-namespace Dialogs
-{
-    class TextOutputDialog : public wxDialog
+    namespace Dialogs
     {
-    public:
-        TextOutputDialog(wxWindow* parent, wxWindowID id, std::wstring const& title, std::wstring const& desc);
-        virtual ~TextOutputDialog();
+        class TextOutputDialog : public wxDialog
+        {
+        public:
+            TextOutputDialog(wxWindow* parent, wxWindowID id, std::wstring const& title, std::wstring const& desc);
+            virtual ~TextOutputDialog();
 
-        void SetOutputText(std::string const& text);
+            void SetOutputText(std::string const& text);
 
-    private:
-        wxTextCtrl* m_outputText;
-    };
-}
+        private:
+            wxTextCtrl* m_outputText;
+        };
+    }
 }
 }

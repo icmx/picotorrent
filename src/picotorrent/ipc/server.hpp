@@ -21,7 +21,7 @@ namespace IPC
         Server(UI::MainFrame* mainFrame);
         virtual ~Server();
 
-        virtual wxConnectionBase* OnAcceptConnection(const wxString& topic) wxOVERRIDE;
+        virtual wxConnectionBase* OnAcceptConnection(const wxString& topic) override;
 
     private:
         UI::MainFrame* m_frame;

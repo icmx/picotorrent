@@ -13,10 +13,10 @@ namespace BitTorrent
 }
 namespace UI
 {
-namespace Models
-{
-    class FileStorageModel;
-}
+    namespace Models
+    {
+        class FileStorageModel;
+    }
 
     class TorrentFileListView;
 

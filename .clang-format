@@ -1,0 +1,8 @@
+BasedOnStyle: Microsoft
+AccessModifierOffset: -4
+ColumnLimit: 0
+FixNamespaceComments: false
+InsertNewlineAtEOF: true
+NamespaceIndentation: Inner
+PointerAlignment: Left
+SortIncludes: Never

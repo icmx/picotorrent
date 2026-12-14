@@ -105,18 +105,24 @@ void TrackerListModel::Update(pt::BitTorrent::TorrentHandle* torrent)
 
         if (static_cast<bool>(peer.source & lt::peer_info::dht))
         {
-            if (seed) m_dht->numSeeds += 1;
-            else      m_dht->numLeeches += 1;
+            if (seed)
+                m_dht->numSeeds += 1;
+            else
+                m_dht->numLeeches += 1;
         }
         else if (static_cast<bool>(peer.source & lt::peer_info::lsd))
         {
-            if (seed) m_lsd->numSeeds += 1;
-            else      m_lsd->numLeeches += 1;
+            if (seed)
+                m_lsd->numSeeds += 1;
+            else
+                m_lsd->numLeeches += 1;
         }
         else if (static_cast<bool>(peer.source & lt::peer_info::pex))
         {
-            if (seed) m_pex->numSeeds += 1;
-            else      m_pex->numLeeches += 1;
+            if (seed)
+                m_pex->numSeeds += 1;
+            else
+                m_pex->numLeeches += 1;
         }
     }
 
@@ -143,10 +149,8 @@ void TrackerListModel::Update(pt::BitTorrent::TorrentHandle* torrent)
             auto foundIterator = std::find_if(
                 trackers.begin(),
                 trackers.end(),
-                [tierIterator, trackerIterator](lt::announce_entry const& ae)
-                {
-                    return ae.url == (*trackerIterator)->key
-                        && ae.tier == (*tierIterator)->tier;
+                [tierIterator, trackerIterator](lt::announce_entry const& ae) {
+                    return ae.url == (*trackerIterator)->key && ae.tier == (*tierIterator)->tier;
                 });
 
             if (foundIterator == trackers.end())
@@ -207,18 +211,15 @@ void TrackerListModel::Update(pt::BitTorrent::TorrentHandle* torrent)
         auto endpoint = std::min_element(
             iter->endpoints.begin(),
             iter->endpoints.end(),
-            [](lt::announce_endpoint const& l, lt::announce_endpoint const& r)
-            {
+            [](lt::announce_endpoint const& l, lt::announce_endpoint const& r) {
                 return l.info_hashes[lt::protocol_version::V1].fails < r.info_hashes[lt::protocol_version::V1].fails;
             });
 
         auto trackerIter = std::find_if(
             (*tierIter)->children.begin(),
             (*tierIter)->children.end(),
-            [iter](auto const& itm)
-            {
-                return itm->tier == iter->tier
-                    && itm->key == iter->url;
+            [iter](auto const& itm) {
+                return itm->tier == iter->tier && itm->key == iter->url;
             });
 
         if (trackerIter == (*tierIter)->children.end())
@@ -265,9 +266,9 @@ void TrackerListModel::Update(pt::BitTorrent::TorrentHandle* torrent)
                     ah.message.empty()
                         ? Utils::toStdWString(ah.last_error.message())
                         : fmt::format(
-                            L"{0} \"{1}\"",
-                            Utils::toStdWString(ah.last_error.message()),
-                            Utils::toStdWString(ah.message)));
+                              L"{0} \"{1}\"",
+                              Utils::toStdWString(ah.last_error.message()),
+                              Utils::toStdWString(ah.message)));
 
                 (*trackerIter)->errorMessage = error;
                 (*trackerIter)->status = ListItemStatus::error;
@@ -290,76 +291,66 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 
     switch (col)
     {
-    case Column::Url:
-    {
+    case Column::Url: {
         variant = Utils::toStdWString(li->key);
         break;
     }
-    case Column::Status:
-    {
+    case Column::Status: {
         switch (li->status)
         {
-        case ListItemStatus::error:
-        {
+        case ListItemStatus::error: {
             variant = li->errorMessage;
             break;
         }
-        case ListItemStatus::unknown:
-        {
+        case ListItemStatus::unknown: {
             variant = "-";
             break;
         }
-        case ListItemStatus::updating:
-        {
+        case ListItemStatus::updating: {
             variant = i18n("torrent_details.trackers.status.updating");
             break;
         }
-        case ListItemStatus::working:
-        {
+        case ListItemStatus::working: {
             variant = i18n("torrent_details.trackers.status.working");
             break;
         }
         }
         break;
     }
-    case Column::NumDownloaded:
-    {
+    case Column::NumDownloaded: {
         if (li->tier < 0 || !li->children.empty())
         {
             break;
         }
 
         variant = li->numDownloaded >= 0
-            ? std::to_wstring(li->numDownloaded)
-            : L"-";
+                      ? std::to_wstring(li->numDownloaded)
+                      : L"-";
         break;
     }
-    case Column::NumLeeches:
-    {
+    case Column::NumLeeches: {
         if (!li->children.empty())
         {
             break;
         }
 
         variant = li->numLeeches >= 0
-            ? std::to_wstring(li->numLeeches)
-            : L"-";
+                      ? std::to_wstring(li->numLeeches)
+                      : L"-";
         break;
     }
-    case Column::NumSeeds:
-    {
+    case Column::NumSeeds: {
         if (!li->children.empty())
         {
             break;
         }
 
         variant = li->numSeeds >= 0
-            ? std::to_wstring(li->numSeeds)
-            : L"-";
+                      ? std::to_wstring(li->numSeeds)
+                      : L"-";
         break;
     }
-    case Column::Fails:
-    {
+    case Column::Fails: {
         if (li->children.size() > 0 || li->tier < 0)
         {
             variant = "";
@@ -385,16 +376,14 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 
         break;
     }
-    case Column::NextAnnounce:
-    {
+    case Column::NextAnnounce: {
         if (li->children.size() > 0 || li->tier < 0)
         {
             variant = "";
             break;
         }
 
-        if (li->status == ListItemStatus::updating
-            || li->nextAnnounce.count() <= 0)
+        if (li->status == ListItemStatus::updating || li->nextAnnounce.count() <= 0)
         {
             variant = "-";
             break;

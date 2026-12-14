@@ -14,8 +14,8 @@ using pt::UI::Models::PeerListModel;
 
 TorrentDetailsPeersPanel::TorrentDetailsPeersPanel(wxWindow* parent, wxWindowID id)
     : wxPanel(parent, id),
-    m_peersView(new wxDataViewCtrl(this, wxID_ANY)),
-    m_peersModel(new PeerListModel())
+      m_peersView(new wxDataViewCtrl(this, wxID_ANY)),
+      m_peersModel(new PeerListModel())
 {
     m_peersView->AppendTextColumn(i18n("torrent_details.peers.column.ip"), PeerListModel::Column::IP, wxDATAVIEW_CELL_INERT, FromDIP(110));
     m_peersView->AppendTextColumn(i18n("torrent_details.peers.column.client"), PeerListModel::Column::Client, wxDATAVIEW_CELL_INERT, FromDIP(140));

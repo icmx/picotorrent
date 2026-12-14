@@ -32,8 +32,7 @@ void PeerListModel::Update(std::vector<lt::peer_info> const& peers)
         auto f = std::find_if(
             peers.begin(),
             peers.end(),
-            [it](lt::peer_info const& p)
-            {
+            [it](lt::peer_info const& p) {
                 return p.ip == it->ip;
             });
 
@@ -68,7 +67,7 @@ void PeerListModel::Update(std::vector<lt::peer_info> const& peers)
     }
 }
 
-void PeerListModel::GetValueByRow(wxVariant &variant, unsigned int row, unsigned int col) const
+void PeerListModel::GetValueByRow(wxVariant& variant, unsigned int row, unsigned int col) const
 {
     lt::peer_info const& peer = m_data.at(row);
 
@@ -80,8 +79,7 @@ void PeerListModel::GetValueByRow(wxVariant &variant, unsigned int row, unsigned
     case Column::Client:
         variant = wxString::FromUTF8(peer.client);
         break;
-    case Column::Flags:
-    {
+    case Column::Flags: {
         std::stringstream flags;
 
         if (peer.flags & lt::peer_info::interesting)
@@ -167,8 +165,7 @@ void PeerListModel::GetValueByRow(wxVariant &variant, unsigned int row, unsigned
 
         break;
     }
-    case Column::DownloadRate:
-    {
+    case Column::DownloadRate: {
         if (peer.payload_down_speed <= 0)
         {
             variant = "-";
@@ -182,8 +179,7 @@ void PeerListModel::GetValueByRow(wxVariant &variant, unsigned int row, unsigned
 
         break;
     }
-    case Column::UploadRate:
-    {
+    case Column::UploadRate: {
         if (peer.payload_up_speed <= 0)
         {
             variant = "-";
@@ -197,8 +193,7 @@ void PeerListModel::GetValueByRow(wxVariant &variant, unsigned int row, unsigned
 
         break;
     }
-    case Column::Progress:
-    {
+    case Column::Progress: {
         variant = static_cast<long>(peer.progress * 100);
         break;
     }

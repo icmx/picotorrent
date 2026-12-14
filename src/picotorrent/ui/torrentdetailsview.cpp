@@ -14,15 +14,15 @@ using pt::UI::TorrentDetailsView;
 
 TorrentDetailsView::TorrentDetailsView(wxWindow* parent, wxWindowID id, std::shared_ptr<pt::Core::Configuration> cfg)
     : wxNotebook(parent, id),
-    m_cfg(cfg),
-    m_overview(new TorrentDetailsOverviewPanel(this, wxID_ANY, cfg->IsDarkMode())),
-    m_files(new TorrentDetailsFilesPanel(this, wxID_ANY)),
-    m_peers(new TorrentDetailsPeersPanel(this, wxID_ANY)),
-    m_trackers(new TorrentDetailsTrackersPanel(this, wxID_ANY))
+      m_cfg(cfg),
+      m_overview(new TorrentDetailsOverviewPanel(this, wxID_ANY, cfg->IsDarkMode())),
+      m_files(new TorrentDetailsFilesPanel(this, wxID_ANY)),
+      m_peers(new TorrentDetailsPeersPanel(this, wxID_ANY)),
+      m_trackers(new TorrentDetailsTrackersPanel(this, wxID_ANY))
 {
     this->AddPage(m_overview, i18n("torrent_details.tab.overview"));
-    this->AddPage(m_files,    i18n("torrent_details.tab.files"));
-    this->AddPage(m_peers,    i18n("torrent_details.tab.peers"));
+    this->AddPage(m_files, i18n("torrent_details.tab.files"));
+    this->AddPage(m_peers, i18n("torrent_details.tab.peers"));
     this->AddPage(m_trackers, i18n("torrent_details.tab.trackers"));
     this->ReloadConfiguration();
 }

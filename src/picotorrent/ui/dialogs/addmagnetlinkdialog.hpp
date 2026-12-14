@@ -13,21 +13,21 @@ namespace pt
 {
 namespace UI
 {
-namespace Dialogs
-{
-    class AddMagnetLinkDialog : public wxDialog
+    namespace Dialogs
     {
-    public:
-        AddMagnetLinkDialog(wxWindow* parent, wxWindowID id);
-        virtual ~AddMagnetLinkDialog();
+        class AddMagnetLinkDialog : public wxDialog
+        {
+        public:
+            AddMagnetLinkDialog(wxWindow* parent, wxWindowID id);
+            virtual ~AddMagnetLinkDialog();
 
-        std::vector<libtorrent::add_torrent_params> GetParams();
+            std::vector<libtorrent::add_torrent_params> GetParams();
 
-    private:
-        bool IsMagnetLinkOrInfoHash(wxString const&);
+        private:
+            bool IsMagnetLinkOrInfoHash(wxString const&);
 
-        wxTextCtrl* m_links;
-    };
-}
+            wxTextCtrl* m_links;
+        };
+    }
 }
 }

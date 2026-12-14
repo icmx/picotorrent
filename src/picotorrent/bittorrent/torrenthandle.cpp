@@ -14,17 +14,13 @@ using pt::BitTorrent::TorrentStatus;
 
 TorrentStatus::State getTorrentStatusState(lt::torrent_status const& ts)
 {
-    bool paused = ((ts.flags & lt::torrent_flags::paused)
-        && !(ts.flags & lt::torrent_flags::auto_managed));
+    bool paused = ((ts.flags & lt::torrent_flags::paused) && !(ts.flags & lt::torrent_flags::auto_managed));
 
-    bool seeding = (ts.state == lt::torrent_status::state_t::seeding
-        || ts.state == lt::torrent_status::state_t::finished);
+    bool seeding = (ts.state == lt::torrent_status::state_t::seeding || ts.state == lt::torrent_status::state_t::finished);
 
-    bool queued = ((ts.flags & lt::torrent_flags::paused)
-        && (ts.flags & lt::torrent_flags::auto_managed));
+    bool queued = ((ts.flags & lt::torrent_flags::paused) && (ts.flags & lt::torrent_flags::auto_managed));
 
-    bool checking = (ts.state == lt::torrent_status::state_t::checking_files
-        || ts.state == lt::torrent_status::state_t::checking_resume_data);
+    bool checking = (ts.state == lt::torrent_status::state_t::checking_files || ts.state == lt::torrent_status::state_t::checking_resume_data);
 
     if (ts.errc)
     {
@@ -45,8 +41,8 @@ TorrentStatus::State getTorrentStatusState(lt::torrent_status const& ts)
         if (queued && !checking)
         {
             return seeding
-                ? TorrentStatus::State::UploadingQueued
-                : TorrentStatus::State::DownloadingQueued;
+                       ? TorrentStatus::State::UploadingQueued
+                       : TorrentStatus::State::DownloadingQueued;
         }
         else
         {
@@ -55,8 +51,8 @@ TorrentStatus::State getTorrentStatusState(lt::torrent_status const& ts)
             case lt::torrent_status::state_t::finished:
             case lt::torrent_status::state_t::seeding:
                 return paused
-                    ? TorrentStatus::State::UploadingPaused
-                    : TorrentStatus::State::Uploading;
+                           ? TorrentStatus::State::UploadingPaused
+                           : TorrentStatus::State::Uploading;
 
             case lt::torrent_status::state_t::checking_resume_data:
                 return TorrentStatus::State::CheckingResumeData;
@@ -315,7 +311,7 @@ std::unique_ptr<TorrentStatus> TorrentHandle::Update(lt::torrent_status const& t
 
         // If we have an error in a file, get file info
 
-        if (ts.error_file >= lt::file_index_t{ 0 } && ti)
+        if (ts.error_file >= lt::file_index_t{0} && ti)
         {
             error_details = ti->files().file_path(ts.error_file);
         }

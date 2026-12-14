@@ -10,12 +10,12 @@ using pt::UI::Widgets::PieceProgressBar;
 
 PieceProgressBar::PieceProgressBar(wxWindow* parent, wxWindowID id, bool isDarkMode, lt::typed_bitfield<lt::piece_index_t> field)
     : wxPanel(parent, id, wxDefaultPosition, wxSize(-1, parent->FromDIP(15)), wxTAB_TRAVERSAL | wxNO_BORDER | wxBG_STYLE_PAINT),
-    m_bitfield(field)
+      m_bitfield(field)
 {
     Connect(wxEVT_ERASE_BACKGROUND, wxEraseEventHandler(PieceProgressBar::OnEraseBackground));
     Connect(wxEVT_PAINT, wxPaintEventHandler(PieceProgressBar::OnPaint));
     Connect(wxEVT_SIZE, wxSizeEventHandler(PieceProgressBar::OnSize));
-    m_bgColor = isDarkMode ? wxColour(32,32,32) : wxColour(255,255,255);
+    m_bgColor = isDarkMode ? wxColour(32, 32, 32) : wxColour(255, 255, 255);
 }
 
 void PieceProgressBar::UpdateBitfield(lt::typed_bitfield<lt::piece_index_t> const& field)
@@ -52,13 +52,13 @@ void PieceProgressBar::RenderProgress(wxDC& dc)
         memDC.SelectObject(prg);
         memDC.SetBrush(m_bgColor);
         memDC.SetPen(darkBorder);
-        memDC.DrawRectangle({ 0, 0 }, prg.GetSize());
+        memDC.DrawRectangle({0, 0}, prg.GetSize());
 
         memDC.SetPen(bar);
 
         for (int idx = 0; idx < m_bitfield.size(); idx++)
         {
-            lt::piece_index_t pcs{ idx };
+            lt::piece_index_t pcs{idx};
 
             if (m_bitfield[pcs])
             {
@@ -67,10 +67,10 @@ void PieceProgressBar::RenderProgress(wxDC& dc)
         }
 
         dc.StretchBlit(
-            { 0, 0 },
+            {0, 0},
             this->GetClientSize(),
             &memDC,
-            { 0, 0 },
+            {0, 0},
             prg.GetSize());
     }
     else

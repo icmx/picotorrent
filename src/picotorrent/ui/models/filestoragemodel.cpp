@@ -21,11 +21,11 @@ static wxIcon UnknownIcon;
 
 FileStorageModel::FileStorageModel(std::function<void(wxDataViewItemArray&, lt::download_priority_t)> const& priorityChanged)
     : m_priorityChangedCallback(priorityChanged),
-    m_root(std::make_shared<Node>())
+      m_root(std::make_shared<Node>())
 {
     if (!FolderIcon.IsOk())
     {
-        SHFILEINFO shfi = { 0 };
+        SHFILEINFO shfi = {0};
         SHGetFileInfo(
             TEXT("empty"),
             FILE_ATTRIBUTE_DIRECTORY,
@@ -121,8 +121,8 @@ void FileStorageModel::RebuildTree(std::shared_ptr<const lt::torrent_info> ti)
         for (auto const& part : parts)
         {
             auto np = currentNode->children.find(part) != currentNode->children.end()
-                ? currentNode->children.at(part)
-                : nullptr;
+                          ? currentNode->children.at(part)
+                          : nullptr;
 
             if (!np)
             {
@@ -131,7 +131,7 @@ void FileStorageModel::RebuildTree(std::shared_ptr<const lt::torrent_info> ti)
                 np->parent = currentNode;
                 np->priority = lt::default_priority;
 
-                currentNode->children.insert({ np->name, np });
+                currentNode->children.insert({np->name, np});
             }
 
             currentNode = np;
@@ -144,8 +144,8 @@ void FileStorageModel::RebuildTree(std::shared_ptr<const lt::torrent_info> ti)
         n->priority = lt::default_priority;
         n->size = files.file_size(idx);
 
-        currentNode->children.insert({ n->name, n });
-        m_map.insert({ idx, n });
+        currentNode->children.insert({n->name, n});
+        m_map.insert({idx, n});
 
         std::size_t pos = n->name.find_last_of(".");
 
@@ -155,7 +155,7 @@ void FileStorageModel::RebuildTree(std::shared_ptr<const lt::torrent_info> ti)
 
             if (m_icons.find(extension) == m_icons.end())
             {
-                SHFILEINFO shfi = { 0 };
+                SHFILEINFO shfi = {0};
                 SHGetFileInfo(
                     Utils::toStdWString(extension).c_str(),
                     FILE_ATTRIBUTE_NORMAL,
@@ -166,7 +166,7 @@ void FileStorageModel::RebuildTree(std::shared_ptr<const lt::torrent_info> ti)
                 wxIcon icon;
                 icon.CreateFromHICON(shfi.hIcon);
 
-                m_icons.insert({ extension, icon });
+                m_icons.insert({extension, icon});
             }
         }
     }
@@ -204,7 +204,7 @@ void FileStorageModel::UpdateProgress(std::vector<int64_t> const& progress)
 {
     for (size_t i = 0; i < progress.size(); i++)
     {
-        std::shared_ptr<Node> const& node = m_map.at(lt::file_index_t{ static_cast<int>(i) });
+        std::shared_ptr<Node> const& node = m_map.at(lt::file_index_t{static_cast<int>(i)});
         float calculatedProgress = .0f;
 
         if (progress.at(i) > 0)
@@ -223,7 +223,10 @@ void FileStorageModel::UpdateProgress(std::vector<int64_t> const& progress)
 wxIcon FileStorageModel::GetIconForFile(std::string const& fileName) const
 {
     std::size_t pos = fileName.find_last_of(".");
-    if (pos == std::string::npos) { return UnknownIcon; }
+    if (pos == std::string::npos)
+    {
+        return UnknownIcon;
+    }
 
     std::string extension = fileName.substr(pos);
 
@@ -235,7 +238,7 @@ wxIcon FileStorageModel::GetIconForFile(std::string const& fileName) const
     return UnknownIcon;
 }
 
-void FileStorageModel::GetValue(wxVariant &variant, const wxDataViewItem &item, unsigned int col) const
+void FileStorageModel::GetValue(wxVariant& variant, const wxDataViewItem& item, unsigned int col) const
 {
     wxASSERT(item.IsOk());
 
@@ -243,15 +246,14 @@ void FileStorageModel::GetValue(wxVariant &variant, const wxDataViewItem &item, 
 
     switch (col)
     {
-    case Columns::Name:
-    {
+    case Columns::Name: {
         if (m_priorityChangedCallback)
         {
             variant << wxDataViewCheckIconText(
                 Utils::toStdWString(node->name),
                 node->children.empty()
-                ? GetIconForFile(node->name)
-                : FolderIcon,
+                    ? GetIconForFile(node->name)
+                    : FolderIcon,
                 node->priority == lt::dont_download ? wxCHK_UNCHECKED : wxCHK_CHECKED);
         }
         else
@@ -259,8 +261,8 @@ void FileStorageModel::GetValue(wxVariant &variant, const wxDataViewItem &item, 
             variant << wxDataViewIconText(
                 Utils::toStdWString(node->name),
                 node->children.empty()
-                ? GetIconForFile(node->name)
-                : FolderIcon);
+                    ? GetIconForFile(node->name)
+                    : FolderIcon);
         }
 
         break;
@@ -297,7 +299,7 @@ void FileStorageModel::GetValue(wxVariant &variant, const wxDataViewItem &item, 
     }
 }
 
-bool FileStorageModel::SetValue(const wxVariant &variant, const wxDataViewItem &item, unsigned int col)
+bool FileStorageModel::SetValue(const wxVariant& variant, const wxDataViewItem& item, unsigned int col)
 {
     wxASSERT(item.IsOk());
 
@@ -305,25 +307,26 @@ bool FileStorageModel::SetValue(const wxVariant &variant, const wxDataViewItem &
 
     switch (col)
     {
-    case Columns::Name:
-    {
-        std::function<void(wxDataViewItemArray&, Node*, lt::download_priority_t)> recursiveSkip = [&](auto& arr, Node* node, auto prio)
-        {
+    case Columns::Name: {
+        std::function<void(wxDataViewItemArray&, Node*, lt::download_priority_t)> recursiveSkip = [&](auto& arr, Node* node, auto prio) {
             if (node->priority != prio)
             {
                 node->priority = prio;
                 arr.push_back(wxDataViewItem(static_cast<void*>(node)));
             }
 
-            for (auto const [key,n] : node->children) { recursiveSkip(arr, n.get(), prio); }
+            for (auto const [key, n] : node->children)
+            {
+                recursiveSkip(arr, n.get(), prio);
+            }
         };
 
         wxDataViewCheckIconText checkIconText;
         checkIconText << variant;
 
         lt::download_priority_t prio = checkIconText.GetCheckedState() == wxCHK_CHECKED
-            ? lt::default_priority
-            : lt::dont_download;
+                                           ? lt::default_priority
+                                           : lt::dont_download;
 
         wxDataViewItemArray changed;
         recursiveSkip(changed, node, prio);
@@ -339,32 +342,35 @@ bool FileStorageModel::SetValue(const wxVariant &variant, const wxDataViewItem &
     return false;
 }
 
-wxDataViewItem FileStorageModel::GetParent(const wxDataViewItem &item) const
+wxDataViewItem FileStorageModel::GetParent(const wxDataViewItem& item) const
 {
     wxASSERT(item.IsOk());
 
     Node* node = static_cast<Node*>(item.GetID());
 
     return node->parent.get() == m_root.get()
-        ? wxDataViewItem(0)
-        : wxDataViewItem(static_cast<void*>(node->parent.get()));
+               ? wxDataViewItem(0)
+               : wxDataViewItem(static_cast<void*>(node->parent.get()));
 }
 
-bool FileStorageModel::IsContainer(const wxDataViewItem &item) const
+bool FileStorageModel::IsContainer(const wxDataViewItem& item) const
 {
     // Override this to indicate of item is a container, i.e. if it can have child items.
-    if (!item.IsOk()) { return true; }
+    if (!item.IsOk())
+    {
+        return true;
+    }
     Node* node = static_cast<Node*>(item.GetID());
     return !(node->children.empty());
 }
 
-unsigned int FileStorageModel::GetChildren(const wxDataViewItem &item, wxDataViewItemArray &array) const
+unsigned int FileStorageModel::GetChildren(const wxDataViewItem& item, wxDataViewItemArray& array) const
 {
     Node* node = item.IsOk()
-        ? static_cast<Node*>(item.GetID()) != nullptr
-        ? static_cast<Node*>(item.GetID())
-        : m_root.get()
-        : m_root.get();
+                     ? static_cast<Node*>(item.GetID()) != nullptr
+                           ? static_cast<Node*>(item.GetID())
+                           : m_root.get()
+                     : m_root.get();
 
     for (auto p : node->children)
     {

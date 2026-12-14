@@ -9,14 +9,14 @@ namespace pt
 {
 namespace UI
 {
-namespace Dialogs
-{
-    class AboutDialog : public wxDialog
+    namespace Dialogs
     {
-    public:
-        AboutDialog(wxWindow* parent, wxWindowID id);
-        virtual ~AboutDialog();
-    };
-}
+        class AboutDialog : public wxDialog
+        {
+        public:
+            AboutDialog(wxWindow* parent, wxWindowID id);
+            virtual ~AboutDialog();
+        };
+    }
 }
 }

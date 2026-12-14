@@ -13,28 +13,28 @@ using pt::UI::Models::TorrentListModel;
 using pt::UI::Persistence::PersistentTorrentListView;
 
 static std::map<TorrentListModel::Columns, std::string> ColumnNames =
-{
-    { TorrentListModel::Columns::Name,          "Col_Name" },
-    { TorrentListModel::Columns::QueuePosition, "Col_QueuePosition" },
-    { TorrentListModel::Columns::Size,          "Col_Size" },
-    { TorrentListModel::Columns::SizeRemaining, "Col_SizeRemaining" },
-    { TorrentListModel::Columns::Status,        "Col_Status" },
-    { TorrentListModel::Columns::Progress,      "Col_Progress" },
-    { TorrentListModel::Columns::ETA,           "Col_ETA" },
-    { TorrentListModel::Columns::DownloadSpeed, "Col_DownloadSpeed" },
-    { TorrentListModel::Columns::UploadSpeed,   "Col_UploadSpeed" },
-    { TorrentListModel::Columns::Availability,  "Col_Availability" },
-    { TorrentListModel::Columns::Ratio,         "Col_Ratio" },
-    { TorrentListModel::Columns::Seeds,         "Col_Seeds" },
-    { TorrentListModel::Columns::Peers,         "Col_Peers" },
-    { TorrentListModel::Columns::AddedOn,       "Col_AddedOn" },
-    { TorrentListModel::Columns::CompletedOn,   "Col_CompletedOn" },
-    { TorrentListModel::Columns::Label,         "Col_Label" },
+    {
+        {TorrentListModel::Columns::Name, "Col_Name"},
+        {TorrentListModel::Columns::QueuePosition, "Col_QueuePosition"},
+        {TorrentListModel::Columns::Size, "Col_Size"},
+        {TorrentListModel::Columns::SizeRemaining, "Col_SizeRemaining"},
+        {TorrentListModel::Columns::Status, "Col_Status"},
+        {TorrentListModel::Columns::Progress, "Col_Progress"},
+        {TorrentListModel::Columns::ETA, "Col_ETA"},
+        {TorrentListModel::Columns::DownloadSpeed, "Col_DownloadSpeed"},
+        {TorrentListModel::Columns::UploadSpeed, "Col_UploadSpeed"},
+        {TorrentListModel::Columns::Availability, "Col_Availability"},
+        {TorrentListModel::Columns::Ratio, "Col_Ratio"},
+        {TorrentListModel::Columns::Seeds, "Col_Seeds"},
+        {TorrentListModel::Columns::Peers, "Col_Peers"},
+        {TorrentListModel::Columns::AddedOn, "Col_AddedOn"},
+        {TorrentListModel::Columns::CompletedOn, "Col_CompletedOn"},
+        {TorrentListModel::Columns::Label, "Col_Label"},
 };
 
 PersistentTorrentListView::PersistentTorrentListView(TorrentListView* tlv)
     : wxPersistentWindow<TorrentListView>(tlv),
-    m_tlv(tlv)
+      m_tlv(tlv)
 {
 }
 
@@ -49,9 +49,7 @@ bool PersistentTorrentListView::Restore()
     wxString modelsJson;
     wxString widthsJson;
 
-    if (!RestoreValue("Hidden", &hiddenJson)
-        || !RestoreValue("Models", &modelsJson)
-        || !RestoreValue("Widths", &widthsJson))
+    if (!RestoreValue("Hidden", &hiddenJson) || !RestoreValue("Models", &modelsJson) || !RestoreValue("Widths", &widthsJson))
     {
         return false;
     }
@@ -71,9 +69,7 @@ bool PersistentTorrentListView::Restore()
         return false;
     }
 
-    if (hidden.size() != m_tlv->GetColumnCount()
-        || models.size() != m_tlv->GetColumnCount()
-        || widths.size() != m_tlv->GetColumnCount())
+    if (hidden.size() != m_tlv->GetColumnCount() || models.size() != m_tlv->GetColumnCount() || widths.size() != m_tlv->GetColumnCount())
     {
         return false;
     }
@@ -81,7 +77,7 @@ bool PersistentTorrentListView::Restore()
     std::vector<wxDataViewColumn*> cols;
     cols.resize(m_tlv->GetColumnCount());
 
-    for (uint32_t i = m_tlv->GetColumnCount(); i > 0 ; i--)
+    for (uint32_t i = m_tlv->GetColumnCount(); i > 0; i--)
     {
         auto col = m_tlv->GetColumnAt(i - 1);
 
@@ -90,7 +86,10 @@ bool PersistentTorrentListView::Restore()
         int64_t modelIndex = static_cast<int64_t>(col->GetModelColumn());
 
         auto iter = std::find(models.begin(), models.end(), modelIndex);
-        if (iter == models.end()) { return false; }
+        if (iter == models.end())
+        {
+            return false;
+        }
         auto dist = std::distance(models.begin(), iter);
 
         cols[dist] = col;
@@ -111,8 +110,7 @@ bool PersistentTorrentListView::Restore()
     int sortIndex = -1;
     bool sortAscending = false;
 
-    if (RestoreValue("SortIndex", &sortIndex)
-        && RestoreValue("SortAscending", &sortAscending))
+    if (RestoreValue("SortIndex", &sortIndex) && RestoreValue("SortAscending", &sortAscending))
     {
         m_tlv->GetColumn(sortIndex)->SetSortOrder(sortAscending);
     }

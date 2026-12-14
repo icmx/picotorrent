@@ -9,7 +9,7 @@ using pt::UI::Dialogs::PreferencesProxyPage;
 
 PreferencesProxyPage::PreferencesProxyPage(wxWindow* parent, std::shared_ptr<Configuration> cfg)
     : wxPanel(parent, wxID_ANY),
-    m_cfg(cfg)
+      m_cfg(cfg)
 {
     wxStaticBoxSizer* proxySizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("preferences_dialog.proxy.title"));
     wxFlexGridSizer* proxyGrid = new wxFlexGridSizer(2, 10, 10);
@@ -68,10 +68,14 @@ PreferencesProxyPage::PreferencesProxyPage(wxWindow* parent, std::shared_ptr<Con
         }
     }
 
-    if (auto proxyHost = m_cfg->Get<std::string>("libtorrent.proxy_host")) m_host->SetValue(proxyHost.value());
-    if (auto proxyPort = m_cfg->Get<int>("libtorrent.proxy_port")) m_port->SetValue(std::to_string(proxyPort.value()));
-    if (auto proxyUsername = m_cfg->Get<std::string>("libtorrent.proxy_username")) m_username->SetValue(proxyUsername.value());
-    if (auto proxyPassword = m_cfg->Get<std::string>("libtorrent.proxy_password")) m_password->SetValue(proxyPassword.value());
+    if (auto proxyHost = m_cfg->Get<std::string>("libtorrent.proxy_host"))
+        m_host->SetValue(proxyHost.value());
+    if (auto proxyPort = m_cfg->Get<int>("libtorrent.proxy_port"))
+        m_port->SetValue(std::to_string(proxyPort.value()));
+    if (auto proxyUsername = m_cfg->Get<std::string>("libtorrent.proxy_username"))
+        m_username->SetValue(proxyUsername.value());
+    if (auto proxyPassword = m_cfg->Get<std::string>("libtorrent.proxy_password"))
+        m_password->SetValue(proxyPassword.value());
 
     m_proxyHostnames->SetValue(m_cfg->Get<bool>("libtorrent.proxy_hostnames").value());
     m_proxyPeers->SetValue(m_cfg->Get<bool>("libtorrent.proxy_peers").value());
@@ -123,8 +127,7 @@ void PreferencesProxyPage::UpdateUI()
     case Configuration::ConnectionProxyType::SOCKS5:
     case Configuration::ConnectionProxyType::SOCKS5_Password:
     case Configuration::ConnectionProxyType::HTTP:
-    case Configuration::ConnectionProxyType::HTTP_Password:
-    {
+    case Configuration::ConnectionProxyType::HTTP_Password: {
         m_host->Enable(true);
         m_port->Enable(true);
         m_proxyHostnames->Enable(true);
@@ -137,8 +140,7 @@ void PreferencesProxyPage::UpdateUI()
     switch (data->GetValue())
     {
     case Configuration::ConnectionProxyType::SOCKS5_Password:
-    case Configuration::ConnectionProxyType::HTTP_Password:
-    {
+    case Configuration::ConnectionProxyType::HTTP_Password: {
         m_username->Enable(true);
         m_password->Enable(true);
         break;

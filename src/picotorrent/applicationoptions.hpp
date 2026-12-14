@@ -5,13 +5,15 @@
 
 namespace pt
 {
-    struct CommandLineOptions
+struct CommandLineOptions
+{
+    CommandLineOptions() : pid(-1), silent(false)
     {
-        CommandLineOptions() : pid(-1), silent(false) {}
-        long pid;
-        bool silent;
-        std::vector<std::string> files;
-        std::vector<std::string> magnets;
-        std::string save_path;
-    };
+    }
+    long pid;
+    bool silent;
+    std::vector<std::string> files;
+    std::vector<std::string> magnets;
+    std::string save_path;
+};
 }

@@ -11,7 +11,7 @@ using pt::UI::Dialogs::PreferencesDownloadsPage;
 
 PreferencesDownloadsPage::PreferencesDownloadsPage(wxWindow* parent, std::shared_ptr<pt::Core::Configuration> cfg)
     : wxPanel(parent, wxID_ANY),
-    m_cfg(cfg)
+      m_cfg(cfg)
 {
     wxStaticBoxSizer* transfersSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("preferences_dialog.downloads.transfers.title"));
     wxFlexGridSizer* transfersGrid = new wxFlexGridSizer(2, 10, 10);
@@ -118,8 +118,7 @@ PreferencesDownloadsPage::PreferencesDownloadsPage(wxWindow* parent, std::shared
 
     this->SetSizerAndFit(sizer);
 
-    m_moveCompletedEnabled->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&)
-    {
+    m_moveCompletedEnabled->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) {
         m_moveCompletedPathCtrl->Enable(m_moveCompletedEnabled->IsChecked());
         m_moveCompletedOnlyFromDefault->Enable(m_moveCompletedEnabled->IsChecked());
     });

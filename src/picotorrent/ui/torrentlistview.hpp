@@ -13,10 +13,10 @@ namespace pt
 {
 namespace UI
 {
-namespace Models
-{
-    class TorrentListModel;
-}
+    namespace Models
+    {
+        class TorrentListModel;
+    }
     class TorrentListView : public wxDataViewCtrl
     {
     public:

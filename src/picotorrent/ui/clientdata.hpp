@@ -9,7 +9,7 @@ namespace pt
 {
 namespace UI
 {
-    template<typename T>
+    template <typename T>
     class ClientData : public wxClientData
     {
     public:

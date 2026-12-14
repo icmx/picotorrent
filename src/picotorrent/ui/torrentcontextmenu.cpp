@@ -15,12 +15,12 @@
 #include "translator.hpp"
 
 namespace fs = std::filesystem;
-using pt::UI::Dialogs::TextOutputDialog;
 using pt::UI::TorrentContextMenu;
+using pt::UI::Dialogs::TextOutputDialog;
 
 TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Core::Configuration> cfg, std::vector<pt::BitTorrent::TorrentHandle*> const& selectedTorrents)
     : wxMenu(),
-    m_parent(parent)
+      m_parent(parent)
 {
     wxMenu* queueMenu = new wxMenu();
     queueMenu->Append(ptID_QUEUE_UP, i18n("torrent_list.menu.queue.up"));
@@ -40,16 +40,14 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
     bool allPaused = std::all_of(
         selectedTorrents.begin(),
         selectedTorrents.end(),
-        [](BitTorrent::TorrentHandle* torrent)
-        {
+        [](BitTorrent::TorrentHandle* torrent) {
             return torrent->Status().paused;
         });
 
     bool allNotPaused = std::all_of(
         selectedTorrents.begin(),
         selectedTorrents.end(),
-        [](BitTorrent::TorrentHandle* torrent)
-        {
+        [](BitTorrent::TorrentHandle* torrent) {
             return !torrent->Status().paused;
         });
 
@@ -117,7 +115,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
                 labelsMenu->Append(ptID_LABELS_USER + label.id, Utils::toStdWString(label.name));
             }
 
-            m_labels.insert({ label.id, label.name });
+            m_labels.insert({label.id, label.name});
         }
 
         AppendSubMenu(labelsMenu, i18n("torrent_list.menu.label.title"));
@@ -151,8 +149,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
 
     Bind(
         wxEVT_MENU,
-        [&](wxCommandEvent&)
-        {
+        [&](wxCommandEvent&) {
             std::stringstream ss;
 
             for (auto torrent : selectedTorrents)
@@ -168,8 +165,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
 
     Bind(
         wxEVT_MENU,
-        [&](wxCommandEvent&)
-        {
+        [&](wxCommandEvent&) {
             wxDirDialog dlg(
                 m_parent,
                 i18n("torrent_list.export_torrent_files_dialog.title"),
@@ -200,8 +196,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
 
     Bind(
         wxEVT_MENU,
-        [&](wxCommandEvent&)
-        {
+        [&](wxCommandEvent&) {
             wxDirDialog dlg(
                 m_parent,
                 i18n("torrent_list.move_dialog.title"),
@@ -229,15 +224,20 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
 
     Bind(
         wxEVT_MENU,
-        [&](wxCommandEvent&)
-        {
+        [&](wxCommandEvent&) {
             if (wxMessageBox(
-                i18n("torrent_list.remove_files_dialog.message"),
-                i18n("torrent_list.remove_files_dialog.title"),
-                wxOK | wxCANCEL | wxICON_INFORMATION,
-                m_parent) != wxOK) { return; }
+                    i18n("torrent_list.remove_files_dialog.message"),
+                    i18n("torrent_list.remove_files_dialog.title"),
+                    wxOK | wxCANCEL | wxICON_INFORMATION,
+                    m_parent) != wxOK)
+            {
+                return;
+            }
 
-            for (auto torrent : selectedTorrents) { torrent->RemoveFiles(); }
+            for (auto torrent : selectedTorrents)
+            {
+                torrent->RemoveFiles();
+            }
         },
         TorrentContextMenu::ptID_REMOVE_FILES);
 
@@ -263,14 +263,19 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
 
     Bind(
         wxEVT_MENU,
-        [&](wxCommandEvent&)
-        {
+        [&](wxCommandEvent&) {
             std::stringstream ss;
             for (auto torrent : selectedTorrents)
             {
                 ss << ",";
-                if (torrent->InfoHash().has_v2()) { ss << torrent->InfoHash().v2; }
-                if (torrent->InfoHash().has_v1()) { ss << torrent->InfoHash().v1; }
+                if (torrent->InfoHash().has_v2())
+                {
+                    ss << torrent->InfoHash().v2;
+                }
+                if (torrent->InfoHash().has_v1())
+                {
+                    ss << torrent->InfoHash().v1;
+                }
             }
 
             if (wxTheClipboard->Open())
@@ -283,8 +288,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
 
     Bind(
         wxEVT_MENU,
-        [&](wxCommandEvent&)
-        {
+        [&](wxCommandEvent&) {
             auto torrent = selectedTorrents.front();
             auto status = torrent->Status();
 
@@ -312,10 +316,8 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
 
     Bind(
         wxEVT_MENU,
-        [&](wxCommandEvent& evt)
-        {
-            if (evt.GetId() != ptID_LABELS_NONE
-                && evt.GetId() < ptID_LABELS_USER)
+        [&](wxCommandEvent& evt) {
+            if (evt.GetId() != ptID_LABELS_NONE && evt.GetId() < ptID_LABELS_USER)
             {
                 evt.Skip();
                 return;
@@ -324,9 +326,11 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
             // handle others - i.e labels
             switch (evt.GetId())
             {
-            case ptID_LABELS_NONE:
-            {
-                for (auto torrent : selectedTorrents) { torrent->ClearLabel(); }
+            case ptID_LABELS_NONE: {
+                for (auto torrent : selectedTorrents)
+                {
+                    torrent->ClearLabel();
+                }
                 break;
             }
             }
@@ -334,7 +338,10 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
             if (evt.GetId() > ptID_LABELS_USER)
             {
                 int id = evt.GetId() - ptID_LABELS_USER;
-                for (auto torrent : selectedTorrents) { torrent->SetLabel(id, m_labels.at(id)); }
+                for (auto torrent : selectedTorrents)
+                {
+                    torrent->SetLabel(id, m_labels.at(id));
+                }
             }
         });
 }
