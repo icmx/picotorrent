@@ -420,7 +420,7 @@ void Session::AddMetadataSearch(std::vector<libtorrent::info_hash_t> const& hash
 
     for (lt::info_hash_t const& hash : hashes)
     {
-        if (m_torrents.find(hash) != m_torrents.end())
+        if (IsListed(hash))
         {
             BOOST_LOG_TRIVIAL(warning) << "Cannot search for torrent - already in session";
             continue;
@@ -475,7 +475,7 @@ void Session::AddTorrent(lt::add_torrent_params const& params)
 
 bool Session::HasTorrent(lt::info_hash_t const& hash)
 {
-    if (m_torrents.find(hash) != m_torrents.end())
+    if (IsListed(hash))
     {
         return true;
     }
@@ -579,9 +579,17 @@ void Session::OnAlert()
                 auto search = m_metadataSearches.find(ata->params.info_hashes);
                 bool active = search != m_metadataSearches.end() && !search->second.pendingAdd;
 
+                // For a hash it already has, libtorrent answers with that
+                // torrent, which may be a listed one, not our search
+                bool own = isSearchTorrent(ata->handle.userdata());
+
                 if (ata->error)
                 {
                     BOOST_LOG_TRIVIAL(error) << "Failed to start metadata search: " << ata->error;
+                }
+                else if (!own)
+                {
+                    BOOST_LOG_TRIVIAL(warning) << "Metadata search found a listed torrent";
                 }
                 else if (active)
                 {
@@ -951,6 +959,18 @@ Session::MetadataSearchMap::iterator Session::FindSearch(lt::info_hash_t const& 
     }
 
     return it;
+}
+
+bool Session::IsListed(lt::info_hash_t const& hash)
+{
+    // Like libtorrent, match by either hash: a hybrid torrent
+    // is listed with both, but a magnet may carry only one
+    return std::any_of(
+        m_torrents.begin(),
+        m_torrents.end(),
+        [&hash](auto const& t) {
+            return t.first == hash || (hash.has_v1() && t.first.v1 == hash.v1) || (hash.has_v2() && t.first.v2 == hash.v2);
+        });
 }
 
 bool Session::IsSearching(lt::info_hash_t const& hash)

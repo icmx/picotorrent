@@ -158,6 +158,7 @@ namespace BitTorrent
         typedef std::map<libtorrent::info_hash_t, MetadataSearch> MetadataSearchMap;
 
         MetadataSearchMap::iterator FindSearch(libtorrent::info_hash_t const& hash);
+        bool IsListed(libtorrent::info_hash_t const& hash);
         bool IsSearching(libtorrent::info_hash_t const& hash);
         void LoadIPFilter(std::string const& filePath);
         void LoadTorrents();
