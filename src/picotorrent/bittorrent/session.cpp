@@ -1,5 +1,6 @@
 #include "session.hpp"
 
+#include <algorithm>
 #include <filesystem>
 #include <queue>
 
@@ -50,6 +51,21 @@ wxDEFINE_EVENT(ptEVT_TORRENT_REMOVED, pt::BitTorrent::InfoHashEvent);
 wxDEFINE_EVENT(ptEVT_TORRENT_STATISTICS, pt::BitTorrent::TorrentStatisticsEvent);
 wxDEFINE_EVENT(ptEVT_TORRENTS_UPDATED, pt::BitTorrent::TorrentsUpdatedEvent);
 wxDEFINE_EVENT(ptEVT_IPFILTER_UPDATED, wxThreadEvent);
+
+// Userdata of search torrents, returned by libtorrent in alerts and handles
+struct MetadataSearchTag
+{
+};
+
+static MetadataSearchTag searchTag;
+
+static bool isSearchTorrent(lt::client_data_t const& userdata)
+{
+    return userdata.get<MetadataSearchTag>() != nullptr;
+}
+
+// Metadata searches download into subfolders of this temp folder
+static const char* searchFolder = "PicoTorrent";
 
 static std::string str(lt::info_hash_t ih)
 {
@@ -347,6 +363,15 @@ Session::Session(wxEvtHandler* parent, std::shared_ptr<pt::Core::Database> db, s
             this->CallAfter(std::bind(&Session::OnAlert, this));
         });
 
+    // Clean up after searches that a crash or an empty file left behind
+    std::error_code ec;
+    fs::path tmp = fs::temp_directory_path(ec);
+
+    if (!ec)
+    {
+        fs::remove_all(tmp / searchFolder, ec);
+    }
+
     this->LoadTorrents();
 
     m_timer->Start(1000, wxTIMER_CONTINUOUS);
@@ -391,11 +416,11 @@ void Session::AddMetadataSearch(std::vector<libtorrent::info_hash_t> const& hash
     // we add the torrent with just the info_hash and save_path set, and then
     // track it in our alert loop.
 
-    fs::path tmp = fs::temp_directory_path();
+    fs::path tmp = fs::temp_directory_path() / searchFolder;
 
     for (lt::info_hash_t const& hash : hashes)
     {
-        if (m_torrents.find(hash) != m_torrents.end())
+        if (IsListed(hash))
         {
             BOOST_LOG_TRIVIAL(warning) << "Cannot search for torrent - already in session";
             continue;
@@ -415,11 +440,11 @@ void Session::AddMetadataSearch(std::vector<libtorrent::info_hash_t> const& hash
         params.flags |= lt::torrent_flags::upload_mode;
 
         params.info_hashes = hash;
-        params.save_path = tmp.string();
+        // A folder per search, so it never meets other files
+        params.save_path = (tmp / str(hash)).string();
+        params.userdata = lt::client_data_t(&searchTag);
 
-        // Track this info hash internally to make sure
-        // we do not emit any events for it.
-        m_metadataSearches.insert({hash, lt::torrent_handle()});
+        m_metadataSearches.insert({hash, MetadataSearch()});
 
         m_session->async_add_torrent(params);
     }
@@ -430,13 +455,19 @@ void Session::AddTorrent(lt::add_torrent_params const& params)
     // If we are searching for metadata for this torrent, stop
     // that search and add this one instead.
 
-    lt::info_hash_t res;
-    if (IsSearching(params.info_hashes, res) && m_metadataRemoving.count(res) == 0)
+    auto search = FindSearch(params.info_hashes);
+
+    if (search != m_metadataSearches.end())
     {
-        m_session->remove_torrent(
-            m_metadataSearches.at(res),
-            lt::session::delete_files);
-        m_metadataRemoving.insert(res);
+        if (!search->second.handle.is_valid())
+        {
+            // No search handle yet: add once libtorrent answers
+            search->second.pendingAdd = params;
+            return;
+        }
+
+        m_session->remove_torrent(search->second.handle, lt::session::delete_files);
+        m_metadataSearches.erase(search);
     }
 
     m_session->async_add_torrent(params);
@@ -444,7 +475,7 @@ void Session::AddTorrent(lt::add_torrent_params const& params)
 
 bool Session::HasTorrent(lt::info_hash_t const& hash)
 {
-    if (m_torrents.find(hash) != m_torrents.end())
+    if (IsListed(hash))
     {
         return true;
     }
@@ -461,14 +492,21 @@ void Session::RemoveMetadataSearch(std::vector<lt::info_hash_t> const& hashes)
 {
     for (auto const& hash : hashes)
     {
-        lt::info_hash_t res;
-        if (IsSearching(hash, res) && m_metadataRemoving.count(res) == 0)
+        auto search = FindSearch(hash);
+
+        // A torrent added meanwhile waits for the search answer
+        if (search == m_metadataSearches.end() || search->second.pendingAdd)
         {
-            m_session->remove_torrent(
-                m_metadataSearches.at(res),
-                lt::session::delete_files);
-            m_metadataRemoving.insert(res);
+            continue;
         }
+
+        // Without a handle, the add answer removes the torrent
+        if (search->second.handle.is_valid())
+        {
+            m_session->remove_torrent(search->second.handle, lt::session::delete_files);
+        }
+
+        m_metadataSearches.erase(search);
     }
 }
 
@@ -536,20 +574,53 @@ void Session::OnAlert()
         case lt::add_torrent_alert::alert_type: {
             lt::add_torrent_alert* ata = lt::alert_cast<lt::add_torrent_alert>(alert);
 
+            if (isSearchTorrent(ata->params.userdata))
+            {
+                auto search = m_metadataSearches.find(ata->params.info_hashes);
+                bool active = search != m_metadataSearches.end() && !search->second.pendingAdd;
+
+                // For a hash it already has, libtorrent answers with that
+                // torrent, which may be a listed one, not our search
+                bool own = isSearchTorrent(ata->handle.userdata());
+
+                if (ata->error)
+                {
+                    BOOST_LOG_TRIVIAL(error) << "Failed to start metadata search: " << ata->error;
+                }
+                else if (!own)
+                {
+                    BOOST_LOG_TRIVIAL(warning) << "Metadata search found a listed torrent";
+                }
+                else if (active)
+                {
+                    search->second.handle = ata->handle;
+                    continue;
+                }
+                else
+                {
+                    // Cancelled or added before this answer came
+                    m_session->remove_torrent(ata->handle, lt::session::delete_files);
+                }
+
+                if (search != m_metadataSearches.end())
+                {
+                    if (search->second.pendingAdd)
+                    {
+                        m_session->async_add_torrent(*search->second.pendingAdd);
+                    }
+
+                    m_metadataSearches.erase(search);
+                }
+
+                continue;
+            }
+
             // client_data_t does not own the pointer, so take ownership here
             std::unique_ptr<AddParams> add(ata->params.userdata.get<AddParams>());
 
             if (ata->error)
             {
                 BOOST_LOG_TRIVIAL(error) << "Failed to add torrent to session: " << ata->error;
-                continue;
-            }
-
-            if (IsSearching(ata->handle.info_hashes()))
-            {
-                // Part of a metadata search - update the metadata search map
-                // with the new handle, then ignore it.
-                UpdateMetadataHandle(ata->handle.info_hashes(), ata->handle);
                 continue;
             }
 
@@ -594,11 +665,23 @@ void Session::OnAlert()
 
         case lt::file_error_alert::alert_type: {
             lt::file_error_alert* fea = lt::alert_cast<lt::file_error_alert>(alert);
+            BOOST_LOG_TRIVIAL(warning) << fea->message();
 
-            auto torrent = m_torrents.at(fea->handle.info_hashes());
+            // Search torrents and torrents removed meanwhile are not listed
+            if (!fea->handle.is_valid() || isSearchTorrent(fea->handle.userdata()))
+            {
+                break;
+            }
+
+            auto torrent = m_torrents.find(fea->handle.info_hashes());
+
+            if (torrent == m_torrents.end())
+            {
+                break;
+            }
 
             TorrentsUpdatedEvent evtUpdated(ptEVT_TORRENTS_UPDATED);
-            evtUpdated.SetData({torrent});
+            evtUpdated.SetData({torrent->second});
             wxPostEvent(m_parent, evtUpdated);
 
             break;
@@ -616,11 +699,19 @@ void Session::OnAlert()
 
         case lt::metadata_received_alert::alert_type: {
             lt::metadata_received_alert* mra = lt::alert_cast<lt::metadata_received_alert>(alert);
-            lt::info_hash_t infoHash = mra->handle.info_hashes();
 
-            lt::info_hash_t res;
-            if (IsSearching(infoHash, res) && m_metadataRemoving.count(res) == 0)
+            if (isSearchTorrent(mra->handle.userdata()))
             {
+                auto search = std::find_if(
+                    m_metadataSearches.begin(),
+                    m_metadataSearches.end(),
+                    [mra](auto const& s) { return s.second.handle == mra->handle; });
+
+                if (search == m_metadataSearches.end())
+                {
+                    break;
+                }
+
                 // Create a non-const copy of the torrent_info
 
                 auto tiConst = mra->handle.torrent_file();
@@ -632,9 +723,9 @@ void Session::OnAlert()
                 wxPostEvent(m_parent, evt);
 
                 m_session->remove_torrent(mra->handle, lt::session::delete_files);
-                m_metadataRemoving.insert(res);
+                m_metadataSearches.erase(search);
             }
-            else
+            else if (mra->handle.is_valid())
             {
                 if (mra->handle.need_save_resume_data())
                 {
@@ -695,7 +786,7 @@ void Session::OnAlert()
 
             for (lt::torrent_status const& status : sua->status)
             {
-                if (IsSearching(status.info_hashes))
+                if (isSearchTorrent(status.handle.userdata()))
                 {
                     continue;
                 }
@@ -793,12 +884,9 @@ void Session::OnAlert()
 
         case lt::torrent_removed_alert::alert_type: {
             lt::torrent_removed_alert* tra = lt::alert_cast<lt::torrent_removed_alert>(alert);
-            lt::info_hash_t res;
 
-            if (IsSearching(tra->info_hashes, res) && m_metadataRemoving.count(res) > 0)
+            if (isSearchTorrent(tra->userdata))
             {
-                RemoveMetadataHandle(tra->info_hashes);
-                m_metadataRemoving.erase(res);
                 break;
             }
 
@@ -853,41 +941,41 @@ void Session::OnSaveResumeDataTimer(wxTimerEvent&)
     BOOST_LOG_TRIVIAL(info) << saved << " torrent(s) needed to save resume data";
 }
 
-bool Session::IsSearching(lt::info_hash_t hash)
+Session::MetadataSearchMap::iterator Session::FindSearch(lt::info_hash_t const& hash)
 {
-    lt::info_hash_t t;
-    return IsSearching(hash, t);
+    // Compare either v1 or v2 hash too, since a hybrid torrent can be
+    // searched by one hash and added with both, and vice versa
+
+    auto it = m_metadataSearches.find(hash);
+
+    if (it == m_metadataSearches.end() && hash.has_v1())
+    {
+        it = m_metadataSearches.find(lt::info_hash_t(hash.v1));
+    }
+
+    if (it == m_metadataSearches.end() && hash.has_v2())
+    {
+        it = m_metadataSearches.find(lt::info_hash_t(hash.v2));
+    }
+
+    return it;
 }
 
-bool Session::IsSearching(lt::info_hash_t hash, lt::info_hash_t& result)
+bool Session::IsListed(lt::info_hash_t const& hash)
 {
-    // Check if this torrent is part of a metadata search.
-    // Compare either v1 or v2 hash since hybrid torrents
-    // can be added with a v1 info hash and then get a v1+v2 hash
-    // and vice versa
+    // Like libtorrent, match by either hash: a hybrid torrent
+    // is listed with both, but a magnet may carry only one
+    return std::any_of(
+        m_torrents.begin(),
+        m_torrents.end(),
+        [&hash](auto const& t) {
+            return t.first == hash || (hash.has_v1() && t.first.v1 == hash.v1) || (hash.has_v2() && t.first.v2 == hash.v2);
+        });
+}
 
-    lt::info_hash_t v1(hash.v1);
-    lt::info_hash_t v2(hash.v2);
-
-    if (m_metadataSearches.count(hash) > 0)
-    {
-        result = hash;
-        return true;
-    }
-
-    if (!v1.v1.is_all_zeros() && m_metadataSearches.count(v1) > 0)
-    {
-        result = v1;
-        return true;
-    }
-
-    if (!v2.v2.is_all_zeros() && m_metadataSearches.count(v2) > 0)
-    {
-        result = v2;
-        return true;
-    }
-
-    return false;
+bool Session::IsSearching(lt::info_hash_t const& hash)
+{
+    return FindSearch(hash) != m_metadataSearches.end();
 }
 
 void Session::LoadIPFilter(std::string const& path)
@@ -1067,7 +1155,7 @@ void Session::SaveTorrents()
     // Save all torrents not part of a metadata search
     auto temp = m_session->get_torrent_status(
         [this](const lt::torrent_status& st) {
-            return !IsSearching(st.info_hashes);
+            return !isSearchTorrent(st.handle.userdata());
         });
 
     for (lt::torrent_status& st : temp)
@@ -1156,35 +1244,6 @@ void Session::SaveTorrents()
             stmt->Bind(1, infoHash);
             stmt->Bind(2, buffer);
             stmt->Execute();
-        }
-    }
-}
-
-void Session::RemoveMetadataHandle(lt::info_hash_t hash)
-{
-    lt::info_hash_t v1(hash.v1);
-    lt::info_hash_t v2(hash.v2);
-
-    for (auto& it : m_metadataSearches)
-    {
-        if (it.first == hash || it.first == v1 || it.first == v2)
-        {
-            m_metadataSearches.erase(it.first);
-            break;
-        }
-    }
-}
-
-void Session::UpdateMetadataHandle(lt::info_hash_t hash, lt::torrent_handle handle)
-{
-    lt::info_hash_t v1(hash.v1);
-    lt::info_hash_t v2(hash.v2);
-
-    for (auto& it : m_metadataSearches)
-    {
-        if (it.first == hash || it.first == v1 || it.first == v2)
-        {
-            it.second = handle;
         }
     }
 }
