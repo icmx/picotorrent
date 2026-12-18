@@ -196,11 +196,11 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
 
         for (auto torrent : torrents)
         {
-            auto infoHash = torrent->InfoHash();
+            auto id = torrent->Id();
 
-            if (m_selection.find(infoHash) != m_selection.end())
+            if (m_selection.find(id) != m_selection.end())
             {
-                selectedUpdated.insert({infoHash, torrent});
+                selectedUpdated.insert({id, torrent});
             }
         }
 
@@ -237,7 +237,7 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
             for (wxDataViewItem& item : items)
             {
                 auto torrent = m_torrentListModel->GetTorrentFromItem(item);
-                m_selection.insert({ torrent->InfoHash(), torrent });
+                m_selection.insert({ torrent->Id(), torrent });
             }
 
             m_torrentDetails->Refresh(m_selection); }, ptID_MAIN_TORRENT_LIST);
@@ -408,6 +408,11 @@ void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, bool us
         return;
     }
 
+    auto needsMetadata = [](lt::add_torrent_params const& p) {
+        bool hasHash = (p.info_hashes.has_v1() && !p.info_hashes.v1.is_all_zeros()) || (p.info_hashes.has_v2() && !p.info_hashes.v2.is_all_zeros());
+        return hasHash && !p.ti;
+    };
+
     std::vector<lt::info_hash_t> hashes;
 
     // Set up default values for all params
@@ -430,11 +435,8 @@ void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, bool us
         }
         p.userdata = lt::client_data_t(our);
 
-        // If we have a param with an info hash and no torrent info,
-        // let the session find metadata for us
-
-        if (
-            ((p.info_hashes.has_v1() && !p.info_hashes.v1.is_all_zeros()) || (p.info_hashes.has_v2() && !p.info_hashes.v2.is_all_zeros())) && !p.ti)
+        // Let the session find metadata for magnet-like params
+        if (needsMetadata(p))
         {
             hashes.push_back(p.info_hashes);
         }
@@ -491,12 +493,18 @@ void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, bool us
 
     for (auto& param : params)
     {
+        std::vector<lt::info_hash_t> ownHash;
+        if (needsMetadata(param))
+        {
+            ownHash.push_back(param.info_hashes);
+        }
+
         auto dlg = new Dialogs::AddTorrentDialog(this, wxID_ANY, param, m_db, m_cfg, m_session);
         dlg->Bind(
             wxEVT_CLOSE_WINDOW,
-            [this, dlg, hashes](wxCloseEvent&) {
+            [this, dlg, ownHash](wxCloseEvent&) {
                 m_addDialogs.erase(dlg);
-                m_session->RemoveMetadataSearch(hashes);
+                m_session->RemoveMetadataSearch(ownHash);
                 dlg->Destroy();
             });
         dlg->Show();

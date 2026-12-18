@@ -93,7 +93,7 @@ void TorrentDetailsTrackersPanel::Refresh(pt::BitTorrent::TorrentHandle* torrent
 
     m_trackersModel->Update(torrent);
 
-    if (m_torrent == nullptr || m_torrent->InfoHash() != torrent->InfoHash())
+    if (m_torrent == nullptr || m_torrent->Id() != torrent->Id())
     {
         for (auto const& node : m_trackersModel->GetTierNodes())
         {
