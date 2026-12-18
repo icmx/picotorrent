@@ -62,6 +62,44 @@ bool Application::OnCmdLineParsed(wxCmdLineParser& parser)
     return true;
 }
 
+bool Application::OnExceptionInMainLoop()
+{
+    // The default handler asks in a message box whose own loop keeps
+    // handling events, so an error in a timer stacks box after box.
+    // Report the first error once and close; log the rest meanwhile.
+    static bool closing = false;
+
+    std::string what = "unknown exception";
+
+    try
+    {
+        throw;
+    }
+    catch (std::exception const& e)
+    {
+        what = e.what();
+    }
+    catch (...)
+    {
+    }
+
+    BOOST_LOG_TRIVIAL(fatal) << "Unhandled exception: " << what;
+
+    if (closing)
+    {
+        return true;
+    }
+
+    closing = true;
+
+    wxSafeShowMessage(
+        "PicoTorrent",
+        wxString::Format("PicoTorrent ran into an error and will close.\n\n%s", wxString::FromUTF8(what)));
+
+    // Exit the main loop normally, so torrents and settings are saved
+    return false;
+}
+
 bool Application::OnInit()
 {
     if (!wxApp::OnInit())

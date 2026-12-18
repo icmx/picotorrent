@@ -21,6 +21,7 @@ public:
     virtual ~Application();
 
     virtual bool OnCmdLineParsed(wxCmdLineParser& parser) override;
+    virtual bool OnExceptionInMainLoop() override;
     virtual bool OnInit() override;
     virtual void OnInitCmdLine(wxCmdLineParser&) override;
 
