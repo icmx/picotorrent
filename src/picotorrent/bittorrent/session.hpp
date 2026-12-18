@@ -7,12 +7,14 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <thread>
-#include <unordered_set>
 
+#include <libtorrent/add_torrent_params.hpp>
 #include <libtorrent/fwd.hpp>
 #include <libtorrent/info_hash.hpp>
 #include <libtorrent/session_types.hpp>
+#include <libtorrent/torrent_handle.hpp>
 
 #include "sessionstatistics.hpp"
 #include "torrentstatistics.hpp"
@@ -144,17 +146,26 @@ namespace BitTorrent
             ptID_TIMER_RESUME_DATA
         };
 
-        bool IsSearching(libtorrent::info_hash_t hash);
-        bool IsSearching(libtorrent::info_hash_t hash, libtorrent::info_hash_t& result);
+        struct MetadataSearch
+        {
+            // Empty until libtorrent answers the search add
+            libtorrent::torrent_handle handle;
+
+            // Set when the torrent is added before that answer
+            std::optional<libtorrent::add_torrent_params> pendingAdd;
+        };
+
+        typedef std::map<libtorrent::info_hash_t, MetadataSearch> MetadataSearchMap;
+
+        MetadataSearchMap::iterator FindSearch(libtorrent::info_hash_t const& hash);
+        bool IsSearching(libtorrent::info_hash_t const& hash);
         void LoadIPFilter(std::string const& filePath);
         void LoadTorrents();
         void OnAlert();
         void OnSaveResumeDataTimer(wxTimerEvent&);
         void PauseAfterRecheck(TorrentHandle*);
-        void RemoveMetadataHandle(libtorrent::info_hash_t hash);
         void SaveState();
         void SaveTorrents();
-        void UpdateMetadataHandle(libtorrent::info_hash_t hash, libtorrent::torrent_handle handle);
         void UpdateTorrentLabel(TorrentHandle*);
 
         wxEvtHandler* m_parent;
@@ -169,8 +180,7 @@ namespace BitTorrent
 
         std::map<libtorrent::info_hash_t, TorrentHandle*> m_pauseAfterRecheck;
         std::map<libtorrent::info_hash_t, TorrentHandle*> m_torrents;
-        std::unordered_set<libtorrent::info_hash_t> m_metadataRemoving;
-        std::map<libtorrent::info_hash_t, libtorrent::torrent_handle> m_metadataSearches;
+        MetadataSearchMap m_metadataSearches;
     };
 }
 }
