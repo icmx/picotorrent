@@ -625,16 +625,15 @@ void Session::OnAlert()
             }
 
             // At this point, decide whether this is a new torrent or an existing one. Check the torrent table.
-            std::string infoHash = str(ata->handle.info_hashes());
-
             TorrentHandle* handle = new TorrentHandle(this, ata->handle);
+            std::string infoHash = str(handle->Id());
 
             if (add && add->labelId > 0)
             {
                 handle->SetLabel(add->labelId, add->labelName, true);
             }
 
-            m_torrents.insert({ata->handle.info_hashes(), handle});
+            m_torrents.insert({handle->Id(), handle});
 
             auto stmt = m_db->CreateStatement("SELECT COUNT(*) FROM torrent WHERE info_hash = $1");
             stmt->Bind(1, infoHash);
@@ -673,7 +672,7 @@ void Session::OnAlert()
                 break;
             }
 
-            auto torrent = m_torrents.find(fea->handle.info_hashes());
+            auto torrent = FindTorrent(fea->handle.info_hashes());
 
             if (torrent == m_torrents.end())
             {
@@ -727,6 +726,21 @@ void Session::OnAlert()
             }
             else if (mra->handle.is_valid())
             {
+                // A hybrid torrent added by one hash gets both with its
+                // metadata, so its rows move to the key it loads with later
+                auto torrent = FindTorrent(mra->handle.info_hashes());
+
+                if (torrent != m_torrents.end())
+                {
+                    std::string from = str(torrent->first);
+                    std::string to = str(mra->handle.info_hashes());
+
+                    if (from != to)
+                    {
+                        MoveTorrentRows(from, to);
+                    }
+                }
+
                 if (mra->handle.need_save_resume_data())
                 {
                     mra->handle.save_resume_data(
@@ -741,10 +755,14 @@ void Session::OnAlert()
             lt::save_resume_data_alert* srda = lt::alert_cast<lt::save_resume_data_alert>(alert);
             std::vector<char> buffer = lt::write_resume_data_buf(srda->params);
 
+            // The hash when the data was saved, not the live one, which
+            // may already have changed with metadata
+            std::string infoHash = str(srda->params.info_hashes);
+
             {
                 // Store the data
                 auto stmt = m_db->CreateStatement("REPLACE INTO torrent_resume_data (info_hash, resume_data) VALUES (?, ?);");
-                stmt->Bind(1, str(srda->handle.info_hashes()));
+                stmt->Bind(1, infoHash);
                 stmt->Bind(2, buffer);
                 stmt->Execute();
             }
@@ -752,7 +770,7 @@ void Session::OnAlert()
             {
                 // at this stage we can remove the magnet link
                 auto stmt = m_db->CreateStatement("DELETE FROM torrent_magnet_uri  WHERE info_hash = ?;");
-                stmt->Bind(1, str(srda->handle.info_hashes()));
+                stmt->Bind(1, infoHash);
                 stmt->Execute();
             }
 
@@ -801,7 +819,14 @@ void Session::OnAlert()
                     stats.totalWantedDone += status.total_wanted_done;
                 }
 
-                auto handle = m_torrents.at(status.info_hashes);
+                auto torrent = FindTorrent(status.info_hashes);
+
+                if (torrent == m_torrents.end())
+                {
+                    continue;
+                }
+
+                auto handle = torrent->second;
                 handle->BuildStatus(status);
 
                 handles.push_back(handle);
@@ -827,7 +852,14 @@ void Session::OnAlert()
         case lt::torrent_checked_alert::alert_type: {
             lt::torrent_checked_alert* tca = lt::alert_cast<lt::torrent_checked_alert>(alert);
 
-            auto torrentToResume = m_pauseAfterRecheck.find(tca->handle.info_hashes());
+            auto torrent = FindTorrent(tca->handle.info_hashes());
+
+            if (torrent == m_torrents.end())
+            {
+                break;
+            }
+
+            auto torrentToResume = m_pauseAfterRecheck.find(torrent->first);
 
             if (torrentToResume != m_pauseAfterRecheck.end())
             {
@@ -856,8 +888,15 @@ void Session::OnAlert()
                 break;
             }
 
+            auto torrent = FindTorrent(ts.info_hashes);
+
+            if (torrent == m_torrents.end())
+            {
+                break;
+            }
+
             wxCommandEvent evt(ptEVT_TORRENT_FINISHED);
-            evt.SetClientData(m_torrents.at(ts.info_hashes));
+            evt.SetClientData(torrent->second);
             wxPostEvent(m_parent, evt);
 
             if (auto shouldMove = m_cfg->Get<bool>("move_completed_downloads"))
@@ -890,13 +929,20 @@ void Session::OnAlert()
                 break;
             }
 
-            auto handle = m_torrents.at(tra->info_hashes);
+            auto torrent = FindTorrent(tra->info_hashes);
+
+            if (torrent == m_torrents.end())
+            {
+                break;
+            }
+
+            auto handle = torrent->second;
 
             InfoHashEvent evt(ptEVT_TORRENT_REMOVED);
-            evt.SetData(tra->info_hashes);
+            evt.SetData(torrent->first);
             wxPostEvent(m_parent, evt);
 
-            m_torrents.erase(tra->info_hashes);
+            m_torrents.erase(torrent);
 
             std::vector<std::string> statements =
                 {
@@ -961,16 +1007,28 @@ Session::MetadataSearchMap::iterator Session::FindSearch(lt::info_hash_t const& 
     return it;
 }
 
-bool Session::IsListed(lt::info_hash_t const& hash)
+std::map<lt::info_hash_t, pt::BitTorrent::TorrentHandle*>::iterator Session::FindTorrent(lt::info_hash_t const& hash)
 {
-    // Like libtorrent, match by either hash: a hybrid torrent
-    // is listed with both, but a magnet may carry only one
-    return std::any_of(
+    auto it = m_torrents.find(hash);
+
+    if (it != m_torrents.end())
+    {
+        return it;
+    }
+
+    // Like libtorrent, match by either hash: a hybrid torrent may be
+    // listed with one hash and known to libtorrent by both, or vice versa
+    return std::find_if(
         m_torrents.begin(),
         m_torrents.end(),
         [&hash](auto const& t) {
-            return t.first == hash || (hash.has_v1() && t.first.v1 == hash.v1) || (hash.has_v2() && t.first.v2 == hash.v2);
+            return (hash.has_v1() && t.first.v1 == hash.v1) || (hash.has_v2() && t.first.v2 == hash.v2);
         });
+}
+
+bool Session::IsListed(lt::info_hash_t const& hash)
+{
+    return FindTorrent(hash) != m_torrents.end();
 }
 
 bool Session::IsSearching(lt::info_hash_t const& hash)
@@ -1120,13 +1178,13 @@ void Session::LoadTorrents()
 
 void Session::PauseAfterRecheck(pt::BitTorrent::TorrentHandle* th)
 {
-    if (m_pauseAfterRecheck.find(th->InfoHash()) != m_pauseAfterRecheck.end())
+    if (m_pauseAfterRecheck.find(th->Id()) != m_pauseAfterRecheck.end())
     {
-        BOOST_LOG_TRIVIAL(warning) << "Torrent already rechecking (" << th->InfoHash().v1.data() << ")";
+        BOOST_LOG_TRIVIAL(warning) << "Torrent already rechecking (" << th->Id().v1.data() << ")";
         return;
     }
 
-    m_pauseAfterRecheck.insert({th->InfoHash(), th});
+    m_pauseAfterRecheck.insert({th->Id(), th});
 }
 
 void Session::SaveState()
@@ -1246,6 +1304,29 @@ void Session::SaveTorrents()
             stmt->Execute();
         }
     }
+}
+
+void Session::MoveTorrentRows(std::string const& from, std::string const& to)
+{
+    std::vector<std::string> statements = {
+        "INSERT OR IGNORE INTO torrent (info_hash, queue_position, label_id) SELECT ?1, queue_position, label_id FROM torrent WHERE info_hash = ?2;",
+        "UPDATE OR REPLACE torrent_resume_data SET info_hash = ?1 WHERE info_hash = ?2;",
+        "UPDATE OR REPLACE torrent_magnet_uri  SET info_hash = ?1 WHERE info_hash = ?2;",
+        "DELETE FROM torrent WHERE info_hash = ?2;",
+    };
+
+    // One transaction, so a crash never leaves the rows half-moved
+    m_db->Execute("BEGIN TRANSACTION;");
+
+    for (std::string const& sql : statements)
+    {
+        auto stmt = m_db->CreateStatement(sql);
+        stmt->Bind(1, to);
+        stmt->Bind(2, from);
+        stmt->Execute();
+    }
+
+    m_db->Execute("COMMIT;");
 }
 
 void Session::UpdateTorrentLabel(pt::BitTorrent::TorrentHandle* torrent)

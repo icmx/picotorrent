@@ -47,7 +47,7 @@ void TorrentDetailsFilesPanel::Refresh(pt::BitTorrent::TorrentHandle* torrent)
     {
         m_fileList->Freeze();
 
-        if (m_torrent == nullptr || m_torrent->InfoHash() != torrent->InfoHash() || m_torrentPrevFileCount != tf->num_files())
+        if (m_torrent == nullptr || m_torrent->Id() != torrent->Id() || m_torrentPrevFileCount != tf->num_files())
         {
             m_torrent = torrent;
             m_torrentPrevFileCount = tf->num_files();

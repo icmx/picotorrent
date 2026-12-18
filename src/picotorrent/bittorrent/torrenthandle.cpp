@@ -73,7 +73,8 @@ TorrentStatus::State getTorrentStatusState(lt::torrent_status const& ts)
 }
 
 TorrentHandle::TorrentHandle(pt::BitTorrent::Session* session, lt::torrent_handle const& th)
-    : m_session(session)
+    : m_session(session),
+      m_id(th.info_hashes())
 {
     m_th = std::make_unique<lt::torrent_handle>(th);
     m_status = Update(th.status());
@@ -126,6 +127,13 @@ std::vector<lt::download_priority_t> TorrentHandle::GetFilePriorities() const
 void TorrentHandle::GetPeerInfo(std::vector<lt::peer_info>& peers) const
 {
     m_th->get_peer_info(peers);
+}
+
+lt::info_hash_t TorrentHandle::Id()
+{
+    // The hash the torrent was added with. It stays the same for the whole
+    // run, even when a hybrid torrent gets its second hash with metadata.
+    return m_id;
 }
 
 lt::info_hash_t TorrentHandle::InfoHash()

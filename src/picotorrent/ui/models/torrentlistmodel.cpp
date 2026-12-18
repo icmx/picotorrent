@@ -27,7 +27,7 @@ TorrentListModel::~TorrentListModel()
 
 void TorrentListModel::AddTorrent(pt::BitTorrent::TorrentHandle* torrent)
 {
-    m_torrents.insert({torrent->InfoHash(), torrent});
+    m_torrents.insert({torrent->Id(), torrent});
     ApplyFilter();
 }
 
@@ -61,7 +61,7 @@ int TorrentListModel::GetRowIndex(TorrentHandle* torrent)
         m_filtered.begin(),
         std::find(
             m_filtered.begin(),
-            m_filtered.end(), torrent->InfoHash()));
+            m_filtered.end(), torrent->Id()));
 }
 
 TorrentHandle* TorrentListModel::GetTorrentFromItem(wxDataViewItem const& item)
@@ -716,7 +716,7 @@ void TorrentListModel::UpdateLabels(std::map<int, std::tuple<std::string, std::s
         auto iter = std::find(
             m_filtered.begin(),
             m_filtered.end(),
-            torrent->InfoHash());
+            torrent->Id());
 
         auto dist = std::distance(
             m_filtered.begin(),
@@ -763,7 +763,7 @@ void TorrentListModel::ApplyFilter(std::vector<pt::BitTorrent::TorrentHandle*> t
         auto iter = std::find(
             m_filtered.begin(),
             m_filtered.end(),
-            torrent->InfoHash());
+            torrent->Id());
 
         auto dist = std::distance(
             m_filtered.begin(),
@@ -776,7 +776,7 @@ void TorrentListModel::ApplyFilter(std::vector<pt::BitTorrent::TorrentHandle*> t
             if (show(torrent))
             {
                 // so show it
-                m_filtered.push_back(torrent->InfoHash());
+                m_filtered.push_back(torrent->Id());
                 RowAppended();
             }
         }

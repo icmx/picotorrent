@@ -10,6 +10,7 @@
 
 #include <libtorrent/download_priority.hpp>
 #include <libtorrent/fwd.hpp>
+#include <libtorrent/info_hash.hpp>
 #include <libtorrent/sha1_hash.hpp>
 
 namespace pt
@@ -30,6 +31,7 @@ namespace BitTorrent
         void FileProgress(std::vector<std::int64_t>& progress, int flags) const;
         std::vector<libtorrent::download_priority_t> GetFilePriorities() const;
         void GetPeerInfo(std::vector<libtorrent::peer_info>& peers) const;
+        libtorrent::info_hash_t Id();
         libtorrent::info_hash_t InfoHash();
         bool IsSequentialDownload();
         bool IsValid();
@@ -69,6 +71,7 @@ namespace BitTorrent
         std::unique_ptr<TorrentStatus> Update(libtorrent::torrent_status const& ts);
 
         Session* m_session;
+        libtorrent::info_hash_t m_id;
         std::unique_ptr<libtorrent::torrent_handle> m_th;
         std::unique_ptr<TorrentStatus> m_status;
         int m_labelId;
