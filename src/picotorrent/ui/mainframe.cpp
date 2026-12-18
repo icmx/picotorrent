@@ -196,11 +196,11 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
 
         for (auto torrent : torrents)
         {
-            auto infoHash = torrent->InfoHash();
+            auto id = torrent->Id();
 
-            if (m_selection.find(infoHash) != m_selection.end())
+            if (m_selection.find(id) != m_selection.end())
             {
-                selectedUpdated.insert({infoHash, torrent});
+                selectedUpdated.insert({id, torrent});
             }
         }
 
@@ -237,7 +237,7 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
             for (wxDataViewItem& item : items)
             {
                 auto torrent = m_torrentListModel->GetTorrentFromItem(item);
-                m_selection.insert({ torrent->InfoHash(), torrent });
+                m_selection.insert({ torrent->Id(), torrent });
             }
 
             m_torrentDetails->Refresh(m_selection); }, ptID_MAIN_TORRENT_LIST);
