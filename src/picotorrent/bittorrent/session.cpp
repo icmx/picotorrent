@@ -64,6 +64,9 @@ static bool isSearchTorrent(lt::client_data_t const& userdata)
     return userdata.get<MetadataSearchTag>() != nullptr;
 }
 
+// Metadata searches download into subfolders of this temp folder
+static const char* searchFolder = "PicoTorrent";
+
 static std::string str(lt::info_hash_t ih)
 {
     std::stringstream ss;
@@ -360,6 +363,15 @@ Session::Session(wxEvtHandler* parent, std::shared_ptr<pt::Core::Database> db, s
             this->CallAfter(std::bind(&Session::OnAlert, this));
         });
 
+    // Clean up after searches that a crash or an empty file left behind
+    std::error_code ec;
+    fs::path tmp = fs::temp_directory_path(ec);
+
+    if (!ec)
+    {
+        fs::remove_all(tmp / searchFolder, ec);
+    }
+
     this->LoadTorrents();
 
     m_timer->Start(1000, wxTIMER_CONTINUOUS);
@@ -404,7 +416,7 @@ void Session::AddMetadataSearch(std::vector<libtorrent::info_hash_t> const& hash
     // we add the torrent with just the info_hash and save_path set, and then
     // track it in our alert loop.
 
-    fs::path tmp = fs::temp_directory_path();
+    fs::path tmp = fs::temp_directory_path() / searchFolder;
 
     for (lt::info_hash_t const& hash : hashes)
     {
@@ -428,7 +440,8 @@ void Session::AddMetadataSearch(std::vector<libtorrent::info_hash_t> const& hash
         params.flags |= lt::torrent_flags::upload_mode;
 
         params.info_hashes = hash;
-        params.save_path = tmp.string();
+        // A folder per search, so it never meets other files
+        params.save_path = (tmp / str(hash)).string();
         params.userdata = lt::client_data_t(&searchTag);
 
         m_metadataSearches.insert({hash, MetadataSearch()});
@@ -644,11 +657,23 @@ void Session::OnAlert()
 
         case lt::file_error_alert::alert_type: {
             lt::file_error_alert* fea = lt::alert_cast<lt::file_error_alert>(alert);
+            BOOST_LOG_TRIVIAL(warning) << fea->message();
 
-            auto torrent = m_torrents.at(fea->handle.info_hashes());
+            // Search torrents and torrents removed meanwhile are not listed
+            if (!fea->handle.is_valid() || isSearchTorrent(fea->handle.userdata()))
+            {
+                break;
+            }
+
+            auto torrent = m_torrents.find(fea->handle.info_hashes());
+
+            if (torrent == m_torrents.end())
+            {
+                break;
+            }
 
             TorrentsUpdatedEvent evtUpdated(ptEVT_TORRENTS_UPDATED);
-            evtUpdated.SetData({torrent});
+            evtUpdated.SetData({torrent->second});
             wxPostEvent(m_parent, evtUpdated);
 
             break;
