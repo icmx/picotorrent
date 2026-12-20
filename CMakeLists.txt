@@ -87,6 +87,13 @@ endforeach()
 file(CONFIGURE OUTPUT "${PICO_LANG_RC}" CONTENT "${PICO_LANG_RC_CONTENT}" @ONLY)
 set_source_files_properties("${PICO_LANG_RC}" PROPERTIES OBJECT_DEPENDS "${PICO_LANG_FILES}")
 
+# rc reports only #include files as dependencies, not the files it embeds
+file(GLOB PICO_RESOURCE_FILES CONFIGURE_DEPENDS
+    "${CMAKE_SOURCE_DIR}/res/*.ico"
+    "${CMAKE_SOURCE_DIR}/res/dbmigrations/*.sql"
+)
+set_source_files_properties(src/picotorrent/resources.rc PROPERTIES OBJECT_DEPENDS "${PICO_RESOURCE_FILES}")
+
 add_executable(
     PicoTorrent
     WIN32
