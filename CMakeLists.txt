@@ -223,3 +223,18 @@ target_link_libraries(
 
     unofficial::sqlite3::sqlite3
 )
+
+# --------- tests: run with ctest --preset x64-release
+include(CTest)
+
+find_program(NODE_EXECUTABLE node)
+
+if(NODE_EXECUTABLE)
+    add_test(
+        NAME i18n
+        COMMAND ${NODE_EXECUTABLE} scripts/i18n-check.ts
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    )
+else()
+    message(STATUS "Node.js not found, the tests that need it are skipped")
+endif()
