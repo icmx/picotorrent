@@ -235,6 +235,14 @@ if(NODE_EXECUTABLE)
         COMMAND ${NODE_EXECUTABLE} scripts/i18n-check.ts
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     )
+
+    add_test(
+        NAME smoke
+        COMMAND ${NODE_EXECUTABLE} scripts/test-smoke.ts $<TARGET_FILE:PicoTorrent>
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    )
+
+    set_tests_properties(smoke PROPERTIES TIMEOUT 300 SKIP_RETURN_CODE 77)
 else()
     message(STATUS "Node.js not found, the tests that need it are skipped")
 endif()
