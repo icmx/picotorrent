@@ -26,7 +26,7 @@ public:
     virtual void OnInitCmdLine(wxCmdLineParser&) override;
 
 private:
-    void ActivateOtherInstance();
+    bool ActivateOtherInstance();
     void WaitForPreviousInstance(long pid);
 
     pt::CommandLineOptions m_options;

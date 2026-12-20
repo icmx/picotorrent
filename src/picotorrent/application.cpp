@@ -116,7 +116,12 @@ bool Application::OnInit()
 
     if (m_singleInstance->IsAnotherRunning())
     {
-        ActivateOtherInstance();
+        // Handing the options over is a success, so exit with 0, not 255
+        if (ActivateOtherInstance())
+        {
+            SetErrorExitCode(0);
+        }
+
         return false;
     }
 
@@ -205,7 +210,7 @@ void Application::OnInitCmdLine(wxCmdLineParser& parser)
     parser.SetSwitchChars("-");
 }
 
-void Application::ActivateOtherInstance()
+bool Application::ActivateOtherInstance()
 {
     json j;
     j["files"] = m_options.files;
@@ -225,11 +230,13 @@ void Application::ActivateOtherInstance()
     if (!conn)
     {
         BOOST_LOG_TRIVIAL(warning) << "Failed to connect to the running instance";
-        return;
+        return false;
     }
 
-    conn->Execute(j.dump());
+    bool sent = conn->Execute(j.dump());
     conn->Disconnect();
+
+    return sent;
 }
 
 void Application::WaitForPreviousInstance(long pid)
