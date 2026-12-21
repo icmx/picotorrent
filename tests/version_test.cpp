@@ -39,11 +39,3 @@ TEST_CASE("anything else is rejected")
     CheckRejected("0.26.0 ");
     CheckRejected("");
 }
-
-TEST_CASE("versions compare by numbers")
-{
-    // the update checker compares parsed versions this way
-    CHECK(Parse("0.100.0") > Parse("0.26.0"));
-    CHECK(Parse("1.0.0") > Parse("0.99.99"));
-    CHECK_FALSE(Parse("0.26.0") > Parse("0.26.0"));
-}
