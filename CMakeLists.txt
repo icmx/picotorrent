@@ -258,6 +258,10 @@ target_link_libraries(
 # --------- tests: run with ctest --preset x64-release
 include(CTest)
 
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
+
 find_program(NODE_EXECUTABLE node)
 
 if(NODE_EXECUTABLE)
