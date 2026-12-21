@@ -7,7 +7,7 @@ cmake --build --preset x64-release
 ctest --preset x64-release
 ```
 
-`i18n` and `smoke` need Node.js 24.
+`i18n` and `smoke` need Node.js 24. `smoke` is skipped while PicoTorrent is running, and `ctest` still exits with 0.
 
 ## Rules
 
