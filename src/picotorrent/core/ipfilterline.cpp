@@ -1,6 +1,8 @@
 #include "ipfilterline.hpp"
 
+#include <charconv>
 #include <regex>
+#include <system_error>
 
 namespace
 {
@@ -70,8 +72,15 @@ pt::Core::IPFilterLine pt::Core::ParseIPFilterLine(std::string line)
 
     if (std::regex_match(line, m, filter) && ParseIPv4Address(m[1], result.first) && ParseIPv4Address(m[2], result.last))
     {
+        std::string level = m[3];
+        int value = 0;
+
+        // the level is all digits, so the only error is a value above int,
+        // which is above 127 too
+        std::errc error = std::from_chars(level.data(), level.data() + level.size(), value).ec;
+
         result.type = IPFilterLineType::Rule;
-        result.blocked = std::stoi(m[3]) <= 127;
+        result.blocked = error == std::errc() && value <= 127;
     }
 
     return result;
