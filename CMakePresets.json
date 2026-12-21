@@ -48,6 +48,9 @@
       "configurePreset": "x64-release",
       "output": {
         "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
       }
     }
   ]

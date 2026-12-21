@@ -94,6 +94,31 @@ file(GLOB PICO_RESOURCE_FILES CONFIGURE_DEPENDS
 )
 set_source_files_properties(src/picotorrent/resources.rc PROPERTIES OBJECT_DEPENDS "${PICO_RESOURCE_FILES}")
 
+# Logic without wxWidgets and libtorrent, linked by the app and the unit tests
+add_library(
+    PicoTorrentLogic
+    STATIC
+
+    src/picotorrent/core/filesize.cpp
+    src/picotorrent/core/ipfilterline.cpp
+    src/picotorrent/core/localefallback.cpp
+    src/picotorrent/core/version.cpp
+)
+
+target_compile_definitions(
+    PicoTorrentLogic
+    PUBLIC
+    -D_UNICODE
+    -D_WIN32
+    -D_WIN32_WINNT=0x0A00
+    -DNOMINMAX
+    -DUNICODE
+    -DWIN32
+    -DWIN32_LEAN_AND_MEAN
+)
+
+target_compile_options(PicoTorrentLogic PRIVATE /guard:cf /W4 /WX)
+
 add_executable(
     PicoTorrent
     WIN32
@@ -228,11 +253,17 @@ target_link_libraries(
     # PQL
     PicoTorrentPQL
 
+    PicoTorrentLogic
+
     unofficial::sqlite3::sqlite3
 )
 
 # --------- tests: run with ctest --preset x64-release
 include(CTest)
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
 
 find_program(NODE_EXECUTABLE node)
 

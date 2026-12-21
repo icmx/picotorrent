@@ -5,6 +5,7 @@
   "builtin-baseline": "ba33ef1a2fb3c6519e819cd767bb8fd1677f1323",
   "dependencies": [
     "boost-log",
+    "doctest",
     "fmt",
     "libtorrent",
     "nlohmann-json",
