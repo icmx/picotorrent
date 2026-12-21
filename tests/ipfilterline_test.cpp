@@ -35,6 +35,7 @@ TEST_CASE("rules")
     CheckRule("1.2.3.4-1.2.3.5,127,x", {1, 2, 3, 4}, {1, 2, 3, 5}, true);
     CheckRule("1.2.3.4 - 1.2.3.5 , 128 , x", {1, 2, 3, 4}, {1, 2, 3, 5}, false);
     CheckRule("1.2.3.4 - 1.2.3.5 , 100", {1, 2, 3, 4}, {1, 2, 3, 5}, true);
+    CheckRule("0.0.0.0 - 255.255.255.255 , 0 , x", {0, 0, 0, 0}, {255, 255, 255, 255}, true);
 }
 
 TEST_CASE("a line ending with CR is the same rule")
