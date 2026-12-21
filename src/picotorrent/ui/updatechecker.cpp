@@ -1,7 +1,6 @@
 #include "updatechecker.hpp"
 
 #include <array>
-#include <cstdio>
 #include <string>
 
 #include <boost/log/trivial.hpp>
@@ -16,6 +15,7 @@
 #include "../buildinfo.hpp"
 #include "../core/configuration.hpp"
 #include "../core/utils.hpp"
+#include "../core/version.hpp"
 #include "../http/httpclient.hpp"
 #include "translator.hpp"
 
@@ -23,13 +23,6 @@ using json = nlohmann::json;
 
 namespace
 {
-// Accepts "x.y.z" only
-bool ParseVersion(std::string const& text, std::array<int, 3>& result)
-{
-    char rest = 0;
-    return sscanf_s(text.c_str(), "%d.%d.%d%c", &result[0], &result[1], &result[2], &rest, 1) == 3;
-}
-
 std::string GetString(json const& object, const char* key)
 {
     auto it = object.find(key);
@@ -132,7 +125,7 @@ void pt::UI::CheckForUpdate(wxWindow* parent, std::shared_ptr<Core::Configuratio
                 std::array<int, 3> latest;
                 std::array<int, 3> current;
 
-                if (ParseVersion(version, latest) && ParseVersion(BuildInfo::version(), current) && !releaseUrl.empty())
+                if (Core::ParseVersion(version, latest) && Core::ParseVersion(BuildInfo::version(), current) && !releaseUrl.empty())
                 {
                     if (!force && version == cfg->Get<std::string>("update_checks.ignored_version").value_or(""))
                     {

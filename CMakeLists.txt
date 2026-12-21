@@ -102,6 +102,7 @@ add_library(
     src/picotorrent/core/filesize.cpp
     src/picotorrent/core/ipfilterline.cpp
     src/picotorrent/core/localefallback.cpp
+    src/picotorrent/core/version.cpp
 )
 
 target_compile_definitions(
