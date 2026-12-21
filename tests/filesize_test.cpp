@@ -1,5 +1,7 @@
 #include <doctest/doctest.h>
 
+#include <clocale>
+
 #include "core/filesize.hpp"
 
 using pt::Core::FileSizeUnit;
@@ -46,4 +48,13 @@ TEST_CASE("sizes that round to 1000 move to the next unit")
 TEST_CASE("TB is the last unit")
 {
     Check(1125899906842624, "1024", FileSizeUnit::TB);
+}
+
+TEST_CASE("the number uses a dot whatever the C locale is")
+{
+    REQUIRE(std::setlocale(LC_ALL, "de-DE") != nullptr);
+
+    Check(1536, "1.50", FileSizeUnit::KB);
+
+    std::setlocale(LC_ALL, "C");
 }

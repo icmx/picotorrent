@@ -1,7 +1,7 @@
 #include "filesize.hpp"
 
+#include <charconv>
 #include <cmath>
-#include <cstdio>
 
 namespace
 {
@@ -52,8 +52,9 @@ pt::Core::FileSize pt::Core::RoundFileSize(int64_t bytes)
         rounded = RoundTo(value, GetDecimals(value));
     }
 
+    // to_chars ignores the C locale, so the separator is always "."
     char number[32];
-    std::snprintf(number, sizeof(number), "%.*f", GetDecimals(rounded), rounded);
+    char* end = std::to_chars(number, number + sizeof(number), rounded, std::chars_format::fixed, GetDecimals(rounded)).ptr;
 
-    return {units[unit], number};
+    return {units[unit], std::string(number, end)};
 }
