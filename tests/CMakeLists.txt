@@ -7,6 +7,7 @@ add_executable(
     filesize_test.cpp
     ipfilterline_test.cpp
     localefallback_test.cpp
+    version_test.cpp
 )
 
 target_include_directories(PicoTorrentTests PRIVATE ${CMAKE_SOURCE_DIR}/src/picotorrent)
