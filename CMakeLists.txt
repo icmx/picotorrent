@@ -87,6 +87,13 @@ endforeach()
 file(CONFIGURE OUTPUT "${PICO_LANG_RC}" CONTENT "${PICO_LANG_RC_CONTENT}" @ONLY)
 set_source_files_properties("${PICO_LANG_RC}" PROPERTIES OBJECT_DEPENDS "${PICO_LANG_FILES}")
 
+# rc reports only #include files as dependencies, not the files it embeds
+file(GLOB PICO_RESOURCE_FILES CONFIGURE_DEPENDS
+    "${CMAKE_SOURCE_DIR}/res/*.ico"
+    "${CMAKE_SOURCE_DIR}/res/dbmigrations/*.sql"
+)
+set_source_files_properties(src/picotorrent/resources.rc PROPERTIES OBJECT_DEPENDS "${PICO_RESOURCE_FILES}")
+
 add_executable(
     PicoTorrent
     WIN32
@@ -223,3 +230,26 @@ target_link_libraries(
 
     unofficial::sqlite3::sqlite3
 )
+
+# --------- tests: run with ctest --preset x64-release
+include(CTest)
+
+find_program(NODE_EXECUTABLE node)
+
+if(NODE_EXECUTABLE)
+    add_test(
+        NAME i18n
+        COMMAND ${NODE_EXECUTABLE} scripts/i18n-check.ts
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    )
+
+    add_test(
+        NAME smoke
+        COMMAND ${NODE_EXECUTABLE} scripts/test-smoke.ts $<TARGET_FILE:PicoTorrent>
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    )
+
+    set_tests_properties(smoke PROPERTIES TIMEOUT 300 SKIP_RETURN_CODE 77)
+else()
+    message(STATUS "Node.js not found, the tests that need it are skipped")
+endif()
