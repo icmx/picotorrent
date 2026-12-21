@@ -23,13 +23,13 @@
 #include <wx/wfstream.h>
 #include <wx/zipstrm.h>
 
-#include <regex>
 #include <sstream>
 #include <thread>
 
 #include "../core/configuration.hpp"
 #include "../core/database.hpp"
 #include "../core/environment.hpp"
+#include "../core/ipfilterline.hpp"
 #include "../core/utils.hpp"
 #include "../buildinfo.hpp"
 #include "addparams.hpp"
@@ -270,48 +270,6 @@ static lt::settings_pack getSettingsPack(std::shared_ptr<pt::Core::Configuration
     }
 
     return settings;
-}
-
-bool ParseIPv4Address(std::string const& input, lt::address& output)
-{
-    // make 001.002.123.020 -> 1.2.123.20
-    // exactly four parts, each 0-255, otherwise the line is skipped
-
-    boost::asio::ip::address_v4::bytes_type bytes{};
-    size_t off = 0;
-
-    for (size_t i = 0; i < bytes.size(); i++)
-    {
-        size_t pos = input.find('.', off);
-        bool last = i == bytes.size() - 1;
-
-        // the last part runs to the end, the others end at a dot
-        if (last != (pos == std::string::npos))
-        {
-            return false;
-        }
-
-        std::string part = input.substr(off, last ? std::string::npos : pos - off);
-
-        if (part.empty() || part.size() > 3 || part.find_first_not_of("0123456789") != std::string::npos)
-        {
-            return false;
-        }
-
-        int value = std::stoi(part);
-
-        if (value > 255)
-        {
-            return false;
-        }
-
-        bytes[i] = static_cast<unsigned char>(value);
-        off = pos + 1;
-    }
-
-    output = lt::address_v4(bytes);
-
-    return true;
 }
 
 Session::Session(wxEvtHandler* parent, std::shared_ptr<pt::Core::Database> db, std::shared_ptr<pt::Core::Configuration> cfg, std::shared_ptr<pt::Core::Environment> env)
@@ -1064,37 +1022,20 @@ void Session::LoadIPFilter(std::string const& path)
         std::stringstream ss(c);
         std::string line;
 
-        std::regex filter("([\\d|\\.]+)\\s*-\\s*([\\d|\\.]+)\\s*,\\s*([\\d]+).*",
-                          std::regex_constants::ECMAScript | std::regex_constants::icase);
-
         while (std::getline(ss, line))
         {
-            if (!line.empty() && line.back() == '\r')
-            {
-                line.pop_back();
-            }
+            pt::Core::IPFilterLine parsed = pt::Core::ParseIPFilterLine(line);
 
-            // empty lines and comments are not rules
-            if (line.empty() || line[0] == '#' || line.rfind("//", 0) == 0)
-            {
-                continue;
-            }
-
-            std::smatch m;
-
-            lt::address start;
-            lt::address end;
-
-            if (std::regex_match(line, m, filter) && ParseIPv4Address(m[1], start) && ParseIPv4Address(m[2], end))
+            if (parsed.type == pt::Core::IPFilterLineType::Rule)
             {
                 ipf.add_rule(
-                    start,
-                    end,
-                    stoi(m[3]) <= 127 ? lt::ip_filter::blocked : 0);
+                    lt::address_v4(parsed.first),
+                    lt::address_v4(parsed.last),
+                    parsed.blocked ? lt::ip_filter::blocked : 0);
 
                 rules++;
             }
-            else
+            else if (parsed.type == pt::Core::IPFilterLineType::Malformed)
             {
                 skipped++;
             }
