@@ -100,6 +100,7 @@ add_library(
     STATIC
 
     src/picotorrent/core/filesize.cpp
+    src/picotorrent/core/ipfilterline.cpp
 )
 
 target_compile_definitions(
