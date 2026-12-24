@@ -84,7 +84,7 @@ std::vector<libtorrent::add_torrent_params> AddMagnetLinkDialog::GetParams()
             continue;
         }
 
-        if (token.rfind("magnet:", 0) != 0)
+        if (!Utils::isMagnetLink(token))
         {
             BOOST_LOG_TRIVIAL(info) << "Prepending magnet URI to info hash: " << token;
 
@@ -123,15 +123,12 @@ bool AddMagnetLinkDialog::IsMagnetLinkOrInfoHash(wxString const& str)
     std::regex infoHashV1("[a-fA-F\\d]{40}", std::regex_constants::icase);
     std::regex infoHashV2("(1220)?[a-fA-F\\d]{64}", std::regex_constants::icase);
 
-    if (std::regex_match(str.ToStdString(), infoHashV1) || std::regex_match(str.ToStdString(), infoHashV2))
+    std::string text = Utils::toStdString(str.ToStdWstring());
+
+    if (std::regex_match(text, infoHashV1) || std::regex_match(text, infoHashV2))
     {
         return true;
     }
 
-    if (str.StartsWith("magnet:?xt=urn:btih:") || str.StartsWith("magnet:?xt=urn:btmh:"))
-    {
-        return true;
-    }
-
-    return false;
+    return Utils::isMagnetLink(text);
 }

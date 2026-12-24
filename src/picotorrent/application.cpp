@@ -50,7 +50,7 @@ bool Application::OnCmdLineParsed(wxCmdLineParser& parser)
         std::wstring param = parser.GetParam(i).ToStdWstring();
         std::string arg = Utils::toStdString(param);
 
-        if (arg.rfind("magnet:?xt", 0) == 0)
+        if (Utils::isMagnetLink(arg))
         {
             m_options.magnets.push_back(arg);
         }

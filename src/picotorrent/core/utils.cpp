@@ -14,6 +14,11 @@ namespace fs = std::filesystem;
 
 using pt::Utils;
 
+bool Utils::isMagnetLink(std::string const& input)
+{
+    return input.rfind("magnet:?", 0) == 0;
+}
+
 void Utils::openAndSelect(fs::path path)
 {
     std::wstringstream ss;
