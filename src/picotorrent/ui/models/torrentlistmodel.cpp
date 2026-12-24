@@ -694,7 +694,7 @@ void TorrentListModel::UpdateLabels(std::map<int, std::tuple<std::string, std::s
             continue;
         }
 
-        m_labelsColors.insert({id, wxColor(color)});
+        m_labelsColors.insert({id, wxColor(Utils::toStdWString(color))});
 
         wxBitmap bmp(size, size);
 

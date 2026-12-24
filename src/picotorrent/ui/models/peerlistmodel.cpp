@@ -75,13 +75,13 @@ void PeerListModel::GetValueByRow(wxVariant& variant, unsigned int row, unsigned
     switch (col)
     {
     case Column::IP:
-        variant = peer.ip.address().to_string();
+        variant = Utils::toStdWString(peer.ip.address().to_string());
         break;
     case Column::Client:
         variant = Utils::toStdWString(peer.client);
         break;
     case Column::Flags: {
-        std::stringstream flags;
+        std::wstringstream flags;
 
         if (peer.flags & lt::peer_info::interesting)
         {

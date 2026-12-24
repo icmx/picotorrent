@@ -127,12 +127,12 @@ protected:
     {
         if (!m_v1.empty())
         {
-            AppendCopyItem(menu, i18n("torrent_details.overview.menu.copy_info_hash_v1"), m_v1);
+            AppendCopyItem(menu, i18n("torrent_details.overview.menu.copy_info_hash_v1"), Utils::toStdWString(m_v1));
         }
 
         if (!m_v2.empty())
         {
-            AppendCopyItem(menu, i18n("torrent_details.overview.menu.copy_info_hash_v2"), m_v2);
+            AppendCopyItem(menu, i18n("torrent_details.overview.menu.copy_info_hash_v2"), Utils::toStdWString(m_v2));
         }
     }
 

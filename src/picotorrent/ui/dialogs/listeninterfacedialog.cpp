@@ -120,12 +120,12 @@ void ListenInterfaceDialog::LoadAdapters()
     any6.name = "[::]";
 
     m_adapters->Insert(
-        any4.name,
+        Utils::toStdWString(any4.name),
         m_adapters->GetCount(),
         new ClientData<NetworkAdapter>(any4));
 
     m_adapters->Insert(
-        any6.name,
+        Utils::toStdWString(any6.name),
         m_adapters->GetCount(),
         new ClientData<NetworkAdapter>(any6));
 

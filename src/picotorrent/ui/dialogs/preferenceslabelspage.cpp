@@ -130,7 +130,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
 
             if (!label->color.empty())
             {
-                m_colorPicker->SetColour(wxColor(label->color));
+                m_colorPicker->SetColour(wxColor(Utils::toStdWString(label->color)));
             }
 
             m_savePath->Enable(label->savePathEnabled);
@@ -184,7 +184,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
                 return;
             }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
-            label->color = m_colorPicker->GetColour().GetAsString(wxC2S_HTML_SYNTAX);
+            label->color = Utils::toStdString(m_colorPicker->GetColour().GetAsString(wxC2S_HTML_SYNTAX).ToStdWstring());
         });
 
     m_savePathEnabled->Bind(

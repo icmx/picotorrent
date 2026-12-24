@@ -4,6 +4,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "../../core/utils.hpp"
 #include "../models/torrentlistmodel.hpp"
 #include "../torrentlistview.hpp"
 
@@ -60,9 +61,9 @@ bool PersistentTorrentListView::Restore()
 
     try
     {
-        hidden = json::parse(hiddenJson.ToStdString());
-        models = json::parse(modelsJson.ToStdString());
-        widths = json::parse(widthsJson.ToStdString());
+        hidden = json::parse(Utils::toStdString(hiddenJson.ToStdWstring()));
+        models = json::parse(Utils::toStdString(modelsJson.ToStdWstring()));
+        widths = json::parse(Utils::toStdString(widthsJson.ToStdWstring()));
     }
     catch (std::exception)
     {
@@ -142,9 +143,9 @@ void PersistentTorrentListView::Save() const
         widths.push_back(col->GetWidth());
     }
 
-    SaveValue(L"Hidden", hidden.dump());
-    SaveValue(L"Models", models.dump());
-    SaveValue(L"Widths", widths.dump());
+    SaveValue(L"Hidden", Utils::toStdWString(hidden.dump()));
+    SaveValue(L"Models", Utils::toStdWString(models.dump()));
+    SaveValue(L"Widths", Utils::toStdWString(widths.dump()));
 }
 
 PersistentTorrentListView* wxCreatePersistentObject(TorrentListView* lv)

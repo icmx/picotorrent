@@ -216,7 +216,7 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
 
             {
                 wxMemoryDC dc;
-                wxDCBrushChanger dcbc(dc, wxColor(label.color));
+                wxDCBrushChanger dcbc(dc, wxColor(Utils::toStdWString(label.color)));
                 dc.SelectObject(bmp);
                 dc.Clear();
             }
