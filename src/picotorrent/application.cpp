@@ -47,15 +47,16 @@ bool Application::OnCmdLineParsed(wxCmdLineParser& parser)
 
     for (size_t i = 0; i < parser.GetParamCount(); i++)
     {
-        std::string arg = Utils::toStdString(parser.GetParam(i).ToStdWstring());
+        std::wstring param = parser.GetParam(i).ToStdWstring();
+        std::string arg = Utils::toStdString(param);
 
-        if (arg.rfind("magnet:?xt", 0) == 0)
+        if (Utils::isMagnetLink(arg))
         {
             m_options.magnets.push_back(arg);
         }
         else
         {
-            m_options.files.push_back(std::filesystem::absolute(arg).string());
+            m_options.files.push_back(Utils::toStdString(std::filesystem::absolute(param).wstring()));
         }
     }
 
@@ -94,7 +95,7 @@ bool Application::OnExceptionInMainLoop()
 
     wxSafeShowMessage(
         "PicoTorrent",
-        wxString::Format("PicoTorrent ran into an error and will close.\n\n%s", wxString::FromUTF8(what)));
+        wxString::Format("PicoTorrent ran into an error and will close.\n\n%s", Utils::toStdWString(what)));
 
     // Exit the main loop normally, so torrents and settings are saved
     return false;
@@ -233,7 +234,7 @@ bool Application::ActivateOtherInstance()
         return false;
     }
 
-    bool sent = conn->Execute(j.dump());
+    bool sent = conn->Execute(Utils::toStdWString(j.dump()));
     conn->Disconnect();
 
     return sent;

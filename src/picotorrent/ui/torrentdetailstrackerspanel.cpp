@@ -9,6 +9,7 @@
 
 #include "../bittorrent/torrenthandle.hpp"
 #include "../bittorrent/torrentstatus.hpp"
+#include "../core/utils.hpp"
 #include "dialogs/addtrackerdialog.hpp"
 #include "models/trackerlistmodel.hpp"
 #include "translator.hpp"
@@ -195,7 +196,7 @@ void TorrentDetailsTrackersPanel::ShowTrackerContextMenu(wxDataViewEvent& evt)
             case ptID_CONTEXT_MENU_COPY_URL: {
                 if (wxTheClipboard->Open())
                 {
-                    wxTheClipboard->SetData(new wxTextDataObject(selectedTracker->url));
+                    wxTheClipboard->SetData(new wxTextDataObject(Utils::toStdWString(selectedTracker->url)));
                     wxTheClipboard->Close();
                 }
                 break;

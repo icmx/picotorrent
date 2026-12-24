@@ -15,6 +15,7 @@
 #include <wx/version.h>
 
 #include "../../buildinfo.hpp"
+#include "../formatting.hpp"
 #include "../translator.hpp"
 
 using json = nlohmann::json;
@@ -48,19 +49,19 @@ AboutDialog::AboutDialog(wxWindow* parent, wxWindowID id)
 
     lv->InsertItem(lv->GetItemCount(), "Boost");
     lv->SetItem(lv->GetItemCount() - 1, 1, boostVersion.str());
-    lv->SetItem(lv->GetItemCount() - 1, 2, "-");
+    lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
     lv->InsertItem(lv->GetItemCount(), "fmt");
     lv->SetItem(lv->GetItemCount() - 1, 1, fmtVersion.str());
-    lv->SetItem(lv->GetItemCount() - 1, 2, "-");
+    lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
     lv->InsertItem(lv->GetItemCount(), "nlohmann-json");
     lv->SetItem(lv->GetItemCount() - 1, 1, nljson.str());
-    lv->SetItem(lv->GetItemCount() - 1, 2, "-");
+    lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
     lv->InsertItem(lv->GetItemCount(), OPENSSL_VERSION_TEXT);
-    lv->SetItem(lv->GetItemCount() - 1, 1, "-");
-    lv->SetItem(lv->GetItemCount() - 1, 2, "-");
+    lv->SetItem(lv->GetItemCount() - 1, 1, EmptyLabel);
+    lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
     lv->InsertItem(lv->GetItemCount(), "PicoTorrent");
     lv->SetItem(lv->GetItemCount() - 1, 1, BuildInfo::semver());
@@ -68,15 +69,15 @@ AboutDialog::AboutDialog(wxWindow* parent, wxWindowID id)
 
     lv->InsertItem(lv->GetItemCount(), "Rasterbar-libtorrent");
     lv->SetItem(lv->GetItemCount() - 1, 1, LIBTORRENT_VERSION);
-    lv->SetItem(lv->GetItemCount() - 1, 2, "-");
+    lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
     lv->InsertItem(lv->GetItemCount(), "SQLite");
     lv->SetItem(lv->GetItemCount() - 1, 1, SQLITE_VERSION);
-    lv->SetItem(lv->GetItemCount() - 1, 2, "-");
+    lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
     lv->InsertItem(lv->GetItemCount(), "wxWidgets");
     lv->SetItem(lv->GetItemCount() - 1, 1, wxVERSION_NUM_DOT_STRING_T);
-    lv->SetItem(lv->GetItemCount() - 1, 2, "-");
+    lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
     auto desc = new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY);
     desc->AppendText(i18n("about_dialog.description"));

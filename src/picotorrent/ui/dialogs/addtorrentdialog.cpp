@@ -24,6 +24,32 @@
 
 using pt::UI::Dialogs::AddTorrentDialog;
 
+template <typename T>
+static std::string ToHex(T const& hash)
+{
+    std::stringstream hex;
+    hex << hash;
+    return hex.str();
+}
+
+static std::wstring GetInfoHashText(lt::info_hash_t const& hashes)
+{
+    std::string v1;
+    std::string v2;
+
+    if (hashes.has_v1())
+    {
+        v1 = ToHex(hashes.v1);
+    }
+
+    if (hashes.has_v2())
+    {
+        v2 = ToHex(hashes.v2);
+    }
+
+    return pt::UI::FormatInfoHashes(v1, v2);
+}
+
 AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torrent_params& params, std::shared_ptr<pt::Core::Database> db, std::shared_ptr<pt::Core::Configuration> cfg, std::shared_ptr<pt::BitTorrent::Session> session)
     : wxDialog(parent, id, GetTorrentDisplayName(params), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
       m_params(params),
@@ -354,14 +380,7 @@ wxString AddTorrentDialog::GetTorrentDisplayName(libtorrent::add_torrent_params 
         return Utils::toStdWString(params.name);
     }
 
-    std::stringstream hash;
-
-    if (params.info_hashes.has_v2())
-        hash << params.info_hashes.v2;
-    if (params.info_hashes.has_v1())
-        hash << params.info_hashes.v1;
-
-    return hash.str();
+    return GetInfoHashText(params.info_hashes);
 }
 
 wxString AddTorrentDialog::GetTorrentDisplaySize(libtorrent::add_torrent_params const& params)
@@ -371,51 +390,29 @@ wxString AddTorrentDialog::GetTorrentDisplaySize(libtorrent::add_torrent_params 
         return UI::FormatFileSize(params.ti->total_size());
     }
 
-    return "-";
+    return EmptyLabel;
 }
 
 wxString AddTorrentDialog::GetTorrentDisplayInfoHash(libtorrent::add_torrent_params const& params)
 {
-    std::stringstream hash;
+    std::wstring hashes = GetInfoHashText(params.ti ? params.ti->info_hashes() : params.info_hashes);
 
-    if (params.ti)
+    if (hashes.empty())
     {
-        if (params.ti->info_hashes().has_v2())
-        {
-            hash << params.ti->info_hashes().v2;
-        }
-        else
-        {
-            hash << params.ti->info_hashes().v1;
-        }
-    }
-    else if (params.info_hashes.has_v1() || params.info_hashes.has_v2())
-    {
-        if (params.info_hashes.has_v2())
-        {
-            hash << params.info_hashes.v2;
-        }
-        else
-        {
-            hash << params.info_hashes.v1;
-        }
-    }
-    else
-    {
-        hash << "-";
+        return EmptyLabel;
     }
 
-    return hash.str();
+    return hashes;
 }
 
 wxString AddTorrentDialog::GetTorrentDisplayComment(libtorrent::add_torrent_params const& params)
 {
     if (params.ti)
     {
-        return params.ti->comment();
+        return Utils::toStdWString(params.ti->comment());
     }
 
-    return "-";
+    return EmptyLabel;
 }
 
 void AddTorrentDialog::Load()
@@ -429,7 +426,7 @@ void AddTorrentDialog::Load()
     m_torrentComment->SetLabel(this->GetTorrentDisplayComment(m_params));
 
     // Save path
-    m_torrentSavePath->ChangeValue(wxString::FromUTF8(m_params.save_path));
+    m_torrentSavePath->ChangeValue(Utils::toStdWString(m_params.save_path));
 
     m_sequentialDownload->SetValue(
         (m_params.flags & lt::torrent_flags::sequential_download) == lt::torrent_flags::sequential_download);
@@ -485,7 +482,14 @@ void AddTorrentDialog::OnAddTracker(wxCommandEvent&)
         return;
     }
 
-    m_params.trackers.push_back(dlg.GetUrl());
+    std::string url = dlg.GetUrl();
+
+    if (url.empty())
+    {
+        return;
+    }
+
+    m_params.trackers.push_back(url);
     m_params.tracker_tiers.push_back(dlg.GetTier());
 
     ReloadTrackers();
@@ -513,7 +517,7 @@ void AddTorrentDialog::OnOk(wxCommandEvent&)
     catch (std::exception const& ex)
     {
         BOOST_LOG_TRIVIAL(error) << "Failed to add torrent: " << ex.what();
-        wxMessageBox(ex.what(), "PicoTorrent", wxICON_ERROR | wxOK, this);
+        wxMessageBox(Utils::toStdWString(ex.what()), "PicoTorrent", wxICON_ERROR | wxOK, this);
     }
 }
 
@@ -548,8 +552,12 @@ void AddTorrentDialog::OnRemoveTracker(wxCommandEvent&)
             {
                 m_params.trackers.erase(
                     m_params.trackers.begin() + offset);
-                m_params.tracker_tiers.erase(
-                    m_params.tracker_tiers.begin() + offset);
+
+                if (offset < m_params.tracker_tiers.size())
+                {
+                    m_params.tracker_tiers.erase(
+                        m_params.tracker_tiers.begin() + offset);
+                }
 
                 paramsTrackersRemoved += 1;
             }
@@ -592,13 +600,13 @@ void AddTorrentDialog::ReloadTrackers()
         int row = m_trackers->GetItemCount();
         int tier = -1;
 
-        if (m_params.tracker_tiers.size() >= i)
+        if (i < m_params.tracker_tiers.size())
         {
             tier = m_params.tracker_tiers.at(i);
         }
 
         m_trackers->InsertItem(row, Utils::toStdWString(m_params.trackers.at(i)));
-        m_trackers->SetItem(row, 1, tier >= 0 ? std::to_string(tier) : "-");
+        m_trackers->SetItem(row, 1, tier >= 0 ? std::to_wstring(tier) : EmptyLabel);
     }
 
     m_trackers->Thaw();

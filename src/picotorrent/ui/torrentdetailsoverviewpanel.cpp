@@ -16,10 +16,9 @@
 #include "translator.hpp"
 #include "widgets/pieceprogressbar.hpp"
 
+using pt::UI::EmptyLabel;
 using pt::UI::InfoHashStaticText;
 using pt::UI::TorrentDetailsOverviewPanel;
-
-static const char* EmptyLabel = "-";
 
 static wxStaticText* BoldLabel(wxWindow* parent, wxWindowID id, wxString const& text)
 {
@@ -117,13 +116,9 @@ public:
         {
             this->SetLabel(EmptyLabel);
         }
-        else if (v1.empty() || v2.empty())
-        {
-            this->SetLabel(v1 + v2);
-        }
         else
         {
-            this->SetLabel(v1 + " " + v2);
+            this->SetLabel(UI::FormatInfoHashes(v1, v2));
         }
     }
 
@@ -261,7 +256,7 @@ void TorrentDetailsOverviewPanel::Refresh(pt::BitTorrent::TorrentHandle* torrent
 
     if (auto tf = status.torrentFile.lock())
     {
-        m_comment->SetLabel(tf->comment());
+        m_comment->SetLabel(Utils::toStdWString(tf->comment()));
         m_priv->SetLabel(
             tf->priv()
                 ? i18n("torrent_details.overview.private.yes")

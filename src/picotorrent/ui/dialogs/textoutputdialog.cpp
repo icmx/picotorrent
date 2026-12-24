@@ -1,5 +1,6 @@
 #include "textoutputdialog.hpp"
 
+#include "../../core/utils.hpp"
 #include "../translator.hpp"
 
 using pt::UI::Dialogs::TextOutputDialog;
@@ -36,6 +37,6 @@ TextOutputDialog::~TextOutputDialog()
 
 void TextOutputDialog::SetOutputText(std::string const& text)
 {
-    m_outputText->SetValue(text);
+    m_outputText->SetValue(Utils::toStdWString(text));
     m_outputText->SetInsertionPointEnd();
 }

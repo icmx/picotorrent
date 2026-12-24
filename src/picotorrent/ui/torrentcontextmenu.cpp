@@ -175,7 +175,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
                 return;
             }
 
-            fs::path outputDir = Utils::toStdString(dlg.GetPath().ToStdWstring());
+            fs::path outputDir = dlg.GetPath().ToStdWstring();
 
             for (auto torrent : selectedTorrents)
             {
@@ -185,7 +185,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
                     lt::entry e = ct.generate();
 
                     std::string fileName = tf->name() + ".torrent";
-                    std::ofstream out(outputDir / fileName, std::ios::binary);
+                    std::ofstream out(outputDir / Utils::toStdWString(fileName), std::ios::binary);
                     lt::bencode(std::ostreambuf_iterator<char>(out), e);
                 }
             }
@@ -265,8 +265,8 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
             auto torrent = selectedTorrents.front();
             auto status = torrent->Status();
 
-            fs::path savePath = wxString::FromUTF8(status.savePath).ToStdWstring();
-            fs::path path = savePath / wxString::FromUTF8(status.name).ToStdWstring();
+            fs::path savePath = Utils::toStdWString(status.savePath);
+            fs::path path = savePath / Utils::toStdWString(status.name);
 
             Utils::openAndSelect(path);
         },

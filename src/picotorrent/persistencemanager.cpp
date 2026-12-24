@@ -4,6 +4,7 @@
 #include <nlohmann/json.hpp>
 
 #include "core/database.hpp"
+#include "core/utils.hpp"
 
 using json = nlohmann::json;
 using pt::PersistenceManager;
@@ -96,7 +97,7 @@ bool PersistenceManager::RestoreValue(const wxPersistentObject& who, const wxStr
         try
         {
             json j = json::parse(stmt->GetString(0));
-            *value = j.get<std::string>();
+            *value = Utils::toStdWString(j.get<std::string>());
             return true;
         }
         catch (std::exception const& ex)
@@ -140,7 +141,7 @@ bool PersistenceManager::SaveValue(const wxPersistentObject& who, const wxString
 {
     SaveValue(
         GetKey(who, name),
-        json(value.ToStdString()).dump());
+        json(Utils::toStdString(value.ToStdWstring())).dump());
 
     return true;
 }

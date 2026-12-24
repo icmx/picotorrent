@@ -413,8 +413,8 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
     }
     case Columns::QueuePosition: {
         variant = status.queuePosition < 0
-                      ? "-"
-                      : std::to_string(status.queuePosition + 1);
+                      ? EmptyLabel
+                      : std::to_wstring(status.queuePosition + 1);
         break;
     }
     case Columns::Size: {
@@ -423,7 +423,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
     }
     case Columns::SizeRemaining: {
         variant = status.totalWantedRemaining <= 0
-                      ? L"-"
+                      ? EmptyLabel
                       : UI::FormatFileSize(status.totalWantedRemaining);
         break;
     }
@@ -488,7 +488,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
             variant = i18n("torrent_list.state.queued_for_seeding");
             break;
         default:
-            variant = "-";
+            variant = EmptyLabel;
             break;
         }
 
@@ -499,7 +499,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
         break;
     }
     case Columns::ETA: {
-        variant = "-";
+        variant = EmptyLabel;
 
         if (status.paused || status.eta.count() <= 0)
         {
@@ -531,7 +531,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
         break;
     }
     case Columns::DownloadSpeed: {
-        variant = "-";
+        variant = EmptyLabel;
 
         if (status.paused || status.state == TorrentStatus::Uploading || status.downloadPayloadRate == 0)
         {
@@ -545,7 +545,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
         break;
     }
     case Columns::UploadSpeed: {
-        variant = "-";
+        variant = EmptyLabel;
 
         if (status.paused || status.uploadPayloadRate == 0)
         {
@@ -559,7 +559,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
         break;
     }
     case Columns::Availability: {
-        variant = "-";
+        variant = EmptyLabel;
 
         if (status.paused || status.availability < 0)
         {
@@ -575,7 +575,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
         break;
     }
     case Columns::Seeds: {
-        variant = "-";
+        variant = EmptyLabel;
 
         if (status.paused)
         {
@@ -590,7 +590,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
         break;
     }
     case Columns::Peers: {
-        variant = "-";
+        variant = EmptyLabel;
 
         if (status.paused)
         {
@@ -611,7 +611,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
     case Columns::CompletedOn: {
         variant = status.completedOn.IsValid()
                       ? wxDateTime(status.completedOn).FormatISOCombined(' ')
-                      : "-";
+                      : EmptyLabel;
 
         break;
     }
@@ -620,7 +620,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
 
         if (torrent->Label() < 0 || lbl == m_labels.end())
         {
-            variant << wxDataViewIconText("-");
+            variant << wxDataViewIconText(EmptyLabel);
             break;
         }
 

@@ -42,3 +42,13 @@ std::wstring pt::UI::FormatFileSize(int64_t bytes)
         return fmt::format(i18n("common.format.size_tb"), number);
     }
 }
+
+std::wstring pt::UI::FormatInfoHashes(std::string const& v1, std::string const& v2)
+{
+    if (v1.empty() || v2.empty())
+    {
+        return Utils::toStdWString(v1 + v2);
+    }
+
+    return Utils::toStdWString(v1 + " " + v2);
+}
