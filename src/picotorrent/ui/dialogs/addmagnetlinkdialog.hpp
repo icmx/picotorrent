@@ -5,6 +5,7 @@
 #include <wx/wx.h>
 #endif
 
+#include <string>
 #include <vector>
 
 #include <libtorrent/fwd.hpp>
@@ -24,7 +25,7 @@ namespace UI
             std::vector<libtorrent::add_torrent_params> GetParams();
 
         private:
-            bool IsMagnetLinkOrInfoHash(wxString const&);
+            bool IsMagnetLinkOrInfoHash(std::string const&);
 
             wxTextCtrl* m_links;
         };

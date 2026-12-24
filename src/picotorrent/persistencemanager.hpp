@@ -4,6 +4,7 @@
 #endif
 
 #include <memory>
+#include <string>
 
 #include <wx/persist.h>
 
@@ -37,8 +38,8 @@ public:
     virtual bool SaveValue(const wxPersistentObject& who, const wxString& name, wxString value) override;
 
 private:
-    wxString GetKey(const wxPersistentObject& who, const wxString& name);
-    void SaveValue(const wxString& key, std::string const& value);
+    std::string GetKey(const wxPersistentObject& who, const wxString& name);
+    void SaveValue(std::string const& key, std::string const& value);
 
     std::shared_ptr<Core::Database> m_db;
 };

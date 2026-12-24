@@ -3,6 +3,8 @@
 #include <filesystem>
 #include <string>
 
+#include <wx/string.h>
+
 namespace pt
 {
 class Utils
@@ -12,7 +14,7 @@ public:
     // is checked here. libtorrent validates the rest when it parses the link
     static bool isMagnetLink(std::string const& input);
     static void openAndSelect(std::filesystem::path path);
-    static std::string toStdString(std::wstring const& input);
+    static std::string toStdString(wxString const& input);
     static std::wstring toStdWString(std::string const& input);
 };
 }

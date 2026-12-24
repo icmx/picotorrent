@@ -22,8 +22,8 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
     m_labelsList->AppendColumn(i18n("preferences_dialog.labels.list.column.name"), wxLIST_FORMAT_LEFT, FromDIP(280));
 
     auto buttonsSizer = new wxBoxSizer(wxVERTICAL);
-    auto addLabel = new wxButton(labelsListSizer->GetStaticBox(), wxID_ANY, "+");
-    auto removeLabel = new wxButton(labelsListSizer->GetStaticBox(), wxID_ANY, "-");
+    auto addLabel = new wxButton(labelsListSizer->GetStaticBox(), wxID_ANY, L"+");
+    auto removeLabel = new wxButton(labelsListSizer->GetStaticBox(), wxID_ANY, L"-");
     buttonsSizer->Add(addLabel);
     buttonsSizer->Add(removeLabel);
 
@@ -35,7 +35,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
     m_name = new wxTextCtrl(labelDetailsSizer->GetStaticBox(), wxID_ANY, wxEmptyString);
     m_colorEnabled = new wxCheckBox(labelDetailsSizer->GetStaticBox(), wxID_ANY, wxEmptyString);
     m_colorPicker = new wxColourPickerCtrl(labelDetailsSizer->GetStaticBox(), wxID_ANY, *wxBLACK);
-    m_savePath = new wxDirPickerCtrl(labelDetailsSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDirSelectorPromptStr, wxDefaultPosition, wxDefaultSize, wxDIRP_DEFAULT_STYLE | wxDIRP_SMALL);
+    m_savePath = new wxDirPickerCtrl(labelDetailsSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxASCII_STR(wxDirSelectorPromptStr), wxDefaultPosition, wxDefaultSize, wxDIRP_DEFAULT_STYLE | wxDIRP_SMALL);
     m_savePathEnabled = new wxCheckBox(labelDetailsSizer->GetStaticBox(), wxID_ANY, wxEmptyString);
     m_applyFilter = new wxTextCtrl(labelDetailsSizer->GetStaticBox(), wxID_ANY, wxEmptyString);
     m_applyFilterEnabled = new wxCheckBox(labelDetailsSizer->GetStaticBox(), wxID_ANY, wxEmptyString);
@@ -93,7 +93,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
             lbl->id = -1;
             lbl->name = name;
 
-            m_labelsList->InsertItem(row, name);
+            m_labelsList->InsertItem(row, Utils::toStdWString(name));
             m_labelsList->SetItemPtrData(row, reinterpret_cast<wxUIntPtr>(lbl));
             m_labelsList->Select(row);
         });
@@ -130,7 +130,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
 
             if (!label->color.empty())
             {
-                m_colorPicker->SetColour(wxColor(label->color));
+                m_colorPicker->SetColour(wxColor(Utils::toStdWString(label->color)));
             }
 
             m_savePath->Enable(label->savePathEnabled);
@@ -158,7 +158,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
                 return;
             }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
-            label->name = Utils::toStdString(m_name->GetValue().wc_str());
+            label->name = Utils::toStdString(m_name->GetValue());
             m_labelsList->SetItemText(sel, Utils::toStdWString(label->name));
         });
 
@@ -184,7 +184,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
                 return;
             }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
-            label->color = m_colorPicker->GetColour().GetAsString(wxC2S_HTML_SYNTAX);
+            label->color = Utils::toStdString(m_colorPicker->GetColour().GetAsString(wxC2S_HTML_SYNTAX));
         });
 
     m_savePathEnabled->Bind(
@@ -209,7 +209,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
                 return;
             }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
-            label->savePath = Utils::toStdString(m_savePath->GetPath().wc_str());
+            label->savePath = Utils::toStdString(m_savePath->GetPath());
         });
 
     m_applyFilter->Bind(
@@ -221,7 +221,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
                 return;
             }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
-            label->applyFilter = Utils::toStdString(m_applyFilter->GetValue().ToStdWstring());
+            label->applyFilter = Utils::toStdString(m_applyFilter->GetValue());
         });
 
     m_applyFilterEnabled->Bind(
@@ -277,12 +277,12 @@ void PreferencesLabelsPage::EnableDisableAll(bool enabled)
 
     if (!enabled)
     {
-        m_name->SetValue("");
+        m_name->SetValue(L"");
         m_colorEnabled->SetValue(false);
         m_colorPicker->SetColour(*wxBLACK);
-        m_savePath->SetPath("");
+        m_savePath->SetPath(L"");
         m_savePathEnabled->SetValue(false);
-        m_applyFilter->SetValue("");
+        m_applyFilter->SetValue(L"");
         m_applyFilterEnabled->SetValue(false);
     }
 }

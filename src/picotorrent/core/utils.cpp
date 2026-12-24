@@ -26,11 +26,12 @@ void Utils::openAndSelect(fs::path path)
     wxExecute(ss.str());
 }
 
-std::string Utils::toStdString(std::wstring const& input)
+std::string Utils::toStdString(wxString const& input)
 {
-    int size = WideCharToMultiByte(CP_UTF8, 0, input.data(), static_cast<int>(input.size()), nullptr, 0, nullptr, nullptr);
+    int length = static_cast<int>(input.length());
+    int size = WideCharToMultiByte(CP_UTF8, 0, input.wc_str(), length, nullptr, 0, nullptr, nullptr);
     std::string result(size, 0);
-    WideCharToMultiByte(CP_UTF8, 0, &input[0], static_cast<int>(input.size()), &result[0], size, nullptr, nullptr);
+    WideCharToMultiByte(CP_UTF8, 0, input.wc_str(), length, &result[0], size, nullptr, nullptr);
     return result;
 }
 

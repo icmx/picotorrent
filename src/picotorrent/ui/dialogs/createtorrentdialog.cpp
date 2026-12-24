@@ -118,7 +118,7 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
     m_addToSession = new wxCheckBox(optionsSizer->GetStaticBox(), wxID_ANY, i18n("create_torrent_dialog.options.add_to_session"));
     m_addToSession->SetValue(true);
     m_comment = new wxTextCtrl(optionsSizer->GetStaticBox(), wxID_ANY, wxEmptyString);
-    m_creator = new wxTextCtrl(optionsSizer->GetStaticBox(), wxID_ANY, fmt::format("PicoTorrent {0}", pt::BuildInfo::version()));
+    m_creator = new wxTextCtrl(optionsSizer->GetStaticBox(), wxID_ANY, Utils::toStdWString(fmt::format("PicoTorrent {0}", pt::BuildInfo::version())));
 
     auto optionsGrid = new wxFlexGridSizer(2, FromDIP(7), FromDIP(25));
     optionsGrid->AddGrowableCol(1, 1);
@@ -161,7 +161,7 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
     m_create->Disable();
     m_create->SetDefault();
 
-    buttonsSizer->Add(new wxHyperlinkCtrl(this, wxID_ANY, i18n("create_torrent_dialog.help_link"), "https://github.com/icmx/picotorrent/blob/master/docs/creating-torrents.md"), 0, wxALIGN_CENTER_VERTICAL);
+    buttonsSizer->Add(new wxHyperlinkCtrl(this, wxID_ANY, i18n("create_torrent_dialog.help_link"), L"https://github.com/icmx/picotorrent/blob/master/docs/creating-torrents.md"), 0, wxALIGN_CENTER_VERTICAL);
     buttonsSizer->AddStretchSpacer();
     buttonsSizer->Add(m_create);
     buttonsSizer->AddSpacer(FromDIP(7));
@@ -194,7 +194,7 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
                    this->SetEnabledState(true);
 
                    std::string err = evt.GetPayload<std::string>();
-                   wxMessageBox(Utils::toStdWString(err), "PicoTorrent", wxICON_ERROR, this);
+                   wxMessageBox(Utils::toStdWString(err), L"PicoTorrent", wxICON_ERROR, this);
 
                    m_status->SetLabel(fmt::format(i18n("create_torrent_dialog.status.title"), Utils::toStdWString(err)));
                });
@@ -211,7 +211,7 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
                        wxEmptyString,
                        wxEmptyString,
                        wxEmptyString,
-                       "Torrent file (*.torrent)|*.torrent",
+                       L"Torrent file (*.torrent)|*.torrent",
                        wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 
                    if (save.ShowModal() != wxID_OK)
@@ -230,7 +230,7 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
                    {
                        lt::add_torrent_params p;
                        p.save_path = sp.bp;
-                       p.ti = std::make_shared<lt::torrent_info>(Utils::toStdString(save.GetPath().ToStdWstring()));
+                       p.ti = std::make_shared<lt::torrent_info>(Utils::toStdString(save.GetPath()));
                        m_session->AddTorrent(p);
                    }
 
@@ -385,15 +385,15 @@ void CreateTorrentDialog::OnCreateTorrent(wxCommandEvent&)
 
     if (!fs::exists(p))
     {
-        wxMessageBox(i18n("create_torrent_dialog.path_not_found"), "PicoTorrent", wxICON_WARNING, this);
+        wxMessageBox(i18n("create_torrent_dialog.path_not_found"), L"PicoTorrent", wxICON_WARNING, this);
         m_path->SetFocus();
         return;
     }
 
     auto params = std::make_unique<CreateTorrentParams>();
-    params->comment = Utils::toStdString(m_comment->GetValue().ToStdWstring());
-    params->creator = Utils::toStdString(m_creator->GetValue().ToStdWstring());
-    params->path = Utils::toStdString(m_path->GetValue().ToStdWstring());
+    params->comment = Utils::toStdString(m_comment->GetValue());
+    params->creator = Utils::toStdString(m_creator->GetValue());
+    params->path = Utils::toStdString(m_path->GetValue());
     params->priv = m_private->IsChecked();
     params->add = m_addToSession->IsChecked();
     params->mode = static_cast<Mode>(m_mode->GetSelection());
@@ -402,7 +402,7 @@ void CreateTorrentDialog::OnCreateTorrent(wxCommandEvent&)
         wxStringTokenizer tokenizer(m_trackers->GetValue());
         while (tokenizer.HasMoreTokens())
         {
-            params->trackers.push_back(Utils::toStdString(tokenizer.GetNextToken().ToStdWstring()));
+            params->trackers.push_back(Utils::toStdString(tokenizer.GetNextToken()));
         }
     }
 
@@ -410,7 +410,7 @@ void CreateTorrentDialog::OnCreateTorrent(wxCommandEvent&)
         wxStringTokenizer tokenizer(m_urlSeeds->GetValue());
         while (tokenizer.HasMoreTokens())
         {
-            params->url_seeds.push_back(Utils::toStdString(tokenizer.GetNextToken().ToStdWstring()));
+            params->url_seeds.push_back(Utils::toStdString(tokenizer.GetNextToken()));
         }
     }
 

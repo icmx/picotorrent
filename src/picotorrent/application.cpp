@@ -31,18 +31,18 @@ Application::~Application()
 bool Application::OnCmdLineParsed(wxCmdLineParser& parser)
 {
     long waitForPid = -1;
-    wxString save_path = "";
+    wxString save_path = L"";
 
-    if (parser.Found("wait-for-pid", &waitForPid))
+    if (parser.Found(L"wait-for-pid", &waitForPid))
     {
         m_options.pid = waitForPid;
     }
 
-    m_options.silent = parser.Found("silent");
+    m_options.silent = parser.Found(L"silent");
 
-    if (parser.Found("save-path", &save_path))
+    if (parser.Found(L"save-path", &save_path))
     {
-        m_options.save_path = Utils::toStdString(save_path.ToStdWstring());
+        m_options.save_path = Utils::toStdString(save_path);
     }
 
     for (size_t i = 0; i < parser.GetParamCount(); i++)
@@ -94,8 +94,8 @@ bool Application::OnExceptionInMainLoop()
     closing = true;
 
     wxSafeShowMessage(
-        "PicoTorrent",
-        wxString::Format("PicoTorrent ran into an error and will close.\n\n%s", Utils::toStdWString(what)));
+        L"PicoTorrent",
+        wxString::Format(L"PicoTorrent ran into an error and will close.\n\n%s", Utils::toStdWString(what)));
 
     // Exit the main loop normally, so torrents and settings are saved
     return false;
@@ -113,7 +113,7 @@ bool Application::OnInit()
         WaitForPreviousInstance(m_options.pid);
     }
 
-    m_singleInstance = std::make_unique<wxSingleInstanceChecker>("584c8e47-d8a5-4e52-9165-c0650a85723a");
+    m_singleInstance = std::make_unique<wxSingleInstanceChecker>(L"584c8e47-d8a5-4e52-9165-c0650a85723a");
 
     if (m_singleInstance->IsAnotherRunning())
     {
@@ -133,8 +133,8 @@ bool Application::OnInit()
     if (!db->Migrate())
     {
         wxMessageBox(
-            "Failed to run database migrations. Please check log file.",
-            "PicoTorrent",
+            L"Failed to run database migrations. Please check log file.",
+            L"PicoTorrent",
             wxICON_ERROR);
         return false;
     }
@@ -208,7 +208,7 @@ void Application::OnInitCmdLine(wxCmdLineParser& parser)
             {wxCMD_LINE_NONE}};
 
     parser.SetDesc(cmdLineDesc);
-    parser.SetSwitchChars("-");
+    parser.SetSwitchChars(L"-");
 }
 
 bool Application::ActivateOtherInstance()
@@ -224,9 +224,9 @@ bool Application::ActivateOtherInstance()
 
     wxClient client;
     auto conn = client.MakeConnection(
-        "localhost",
-        "PicoTorrent",
-        "ApplicationOptions");
+        L"localhost",
+        L"PicoTorrent",
+        L"ApplicationOptions");
 
     if (!conn)
     {

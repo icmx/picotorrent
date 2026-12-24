@@ -4,6 +4,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "../../core/utils.hpp"
 #include "../models/torrentlistmodel.hpp"
 #include "../torrentlistview.hpp"
 
@@ -40,7 +41,7 @@ PersistentTorrentListView::PersistentTorrentListView(TorrentListView* tlv)
 
 wxString PersistentTorrentListView::GetKind() const
 {
-    return "torrentViewCtrl";
+    return L"torrentViewCtrl";
 }
 
 bool PersistentTorrentListView::Restore()
@@ -49,7 +50,7 @@ bool PersistentTorrentListView::Restore()
     wxString modelsJson;
     wxString widthsJson;
 
-    if (!RestoreValue("Hidden", &hiddenJson) || !RestoreValue("Models", &modelsJson) || !RestoreValue("Widths", &widthsJson))
+    if (!RestoreValue(L"Hidden", &hiddenJson) || !RestoreValue(L"Models", &modelsJson) || !RestoreValue(L"Widths", &widthsJson))
     {
         return false;
     }
@@ -60,9 +61,9 @@ bool PersistentTorrentListView::Restore()
 
     try
     {
-        hidden = json::parse(hiddenJson.ToStdString());
-        models = json::parse(modelsJson.ToStdString());
-        widths = json::parse(widthsJson.ToStdString());
+        hidden = json::parse(Utils::toStdString(hiddenJson));
+        models = json::parse(Utils::toStdString(modelsJson));
+        widths = json::parse(Utils::toStdString(widthsJson));
     }
     catch (std::exception)
     {
@@ -110,7 +111,7 @@ bool PersistentTorrentListView::Restore()
     int sortIndex = -1;
     bool sortAscending = false;
 
-    if (RestoreValue("SortIndex", &sortIndex) && RestoreValue("SortAscending", &sortAscending))
+    if (RestoreValue(L"SortIndex", &sortIndex) && RestoreValue(L"SortAscending", &sortAscending))
     {
         m_tlv->GetColumn(sortIndex)->SetSortOrder(sortAscending);
     }
@@ -122,8 +123,8 @@ void PersistentTorrentListView::Save() const
 {
     if (auto sortingColumn = m_tlv->GetSortingColumn())
     {
-        SaveValue("SortIndex", m_tlv->GetColumnIndex(sortingColumn));
-        SaveValue("SortAscending", sortingColumn->IsSortOrderAscending());
+        SaveValue(L"SortIndex", m_tlv->GetColumnIndex(sortingColumn));
+        SaveValue(L"SortAscending", sortingColumn->IsSortOrderAscending());
     }
 
     json hidden;
@@ -142,9 +143,9 @@ void PersistentTorrentListView::Save() const
         widths.push_back(col->GetWidth());
     }
 
-    SaveValue("Hidden", hidden.dump());
-    SaveValue("Models", models.dump());
-    SaveValue("Widths", widths.dump());
+    SaveValue(L"Hidden", Utils::toStdWString(hidden.dump()));
+    SaveValue(L"Models", Utils::toStdWString(models.dump()));
+    SaveValue(L"Widths", Utils::toStdWString(widths.dump()));
 }
 
 PersistentTorrentListView* wxCreatePersistentObject(TorrentListView* lv)

@@ -41,7 +41,7 @@ void PieceProgressBar::OnPaint(wxPaintEvent&)
 
 void PieceProgressBar::RenderProgress(wxDC& dc)
 {
-    static wxColor bar("#35b1e1");
+    static wxColor bar(L"#35b1e1");
     static wxColor darkBorder(50, 50, 50);
 
     if (m_bitfield.size() > 0)

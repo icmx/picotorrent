@@ -17,7 +17,7 @@ static const int MaxTierLength = 3;
 AddTrackerDialog::AddTrackerDialog(wxWindow* parent, wxWindowID id)
     : wxDialog(parent, id, i18n("add_tracker_dialog.title"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
       m_url(new wxTextCtrl(this, wxID_ANY)),
-      m_tier(new wxTextCtrl(this, wxID_ANY, "1", wxDefaultPosition, wxSize(parent->FromDIP(30), -1), wxTE_RIGHT))
+      m_tier(new wxTextCtrl(this, wxID_ANY, L"1", wxDefaultPosition, wxSize(parent->FromDIP(30), -1), wxTE_RIGHT))
 {
     m_tier->SetValidator(wxTextValidator(wxFILTER_DIGITS));
     m_tier->SetMaxLength(MaxTierLength);
@@ -56,7 +56,7 @@ AddTrackerDialog::AddTrackerDialog(wxWindow* parent, wxWindowID id)
 
             if (clipboard->GetData(data))
             {
-                std::string d = Utils::toStdString(data.GetText().ToStdWstring());
+                std::string d = Utils::toStdString(data.GetText());
 
                 auto colIdx = d.find_first_of(':');
                 bool maybeUrl = colIdx != std::string::npos && (d.substr(0, colIdx) == "http" || d.substr(0, colIdx) == "https" || d.substr(0, colIdx) == "udp");
@@ -88,10 +88,10 @@ int AddTrackerDialog::GetTier()
 
 std::string AddTrackerDialog::GetUrl()
 {
-    return Utils::toStdString(m_url->GetValue().ToStdWstring());
+    return Utils::toStdString(m_url->GetValue());
 }
 
 void AddTrackerDialog::SetTier(int tier)
 {
-    m_tier->SetValue(std::to_string(tier));
+    m_tier->SetValue(std::to_wstring(tier));
 }

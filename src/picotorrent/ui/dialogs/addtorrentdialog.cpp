@@ -78,7 +78,7 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
     savePathSizer->Add(m_torrentSavePathBrowse, 0, wxTOP | wxRIGHT | wxBOTTOM, FromDIP(3));
 
     auto optionsSizer = new wxStaticBoxSizer(wxVERTICAL, infoPanel, i18n("add_torrent_dialog.options.title"));
-    m_torrentLabel = new wxBitmapComboBox(optionsSizer->GetStaticBox(), ptID_LABEL_COMBO, "", wxDefaultPosition, wxDefaultSize, 0, nullptr, wxCB_READONLY);
+    m_torrentLabel = new wxBitmapComboBox(optionsSizer->GetStaticBox(), ptID_LABEL_COMBO, L"", wxDefaultPosition, wxDefaultSize, 0, nullptr, wxCB_READONLY);
     m_sequentialDownload = new wxCheckBox(optionsSizer->GetStaticBox(), ptID_SEQUENTIAL_DOWNLOAD, i18n("add_torrent_dialog.options.sequential_download"));
     m_startTorrent = new wxCheckBox(optionsSizer->GetStaticBox(), ptID_START_TORRENT, i18n("add_torrent_dialog.options.start_torrent"));
     m_seedMode = new wxCheckBox(optionsSizer->GetStaticBox(), ptID_SEED_MODE, i18n("add_torrent_dialog.options.seed_mode"));
@@ -107,8 +107,8 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
     m_trackers->AppendColumn(i18n("add_torrent_dialog.trackers.column.url"), wxLIST_FORMAT_LEFT, m_trackers->GetSize().GetWidth() - FromDIP(40));
     m_trackers->AppendColumn(i18n("add_torrent_dialog.trackers.column.tier"), wxLIST_FORMAT_RIGHT, FromDIP(40));
 
-    m_addTracker = new wxButton(trackersPage, ptID_TRACKERS_ADD, "+", wxDefaultPosition, wxSize(FromDIP(30), -1));
-    m_removeTracker = new wxButton(trackersPage, ptID_TRACKERS_REMOVE, "-", wxDefaultPosition, wxSize(FromDIP(30), -1));
+    m_addTracker = new wxButton(trackersPage, ptID_TRACKERS_ADD, L"+", wxDefaultPosition, wxSize(FromDIP(30), -1));
+    m_removeTracker = new wxButton(trackersPage, ptID_TRACKERS_REMOVE, L"-", wxDefaultPosition, wxSize(FromDIP(30), -1));
     m_removeTracker->Enable(false);
     auto trackerButtonsSizer = new wxBoxSizer(wxHORIZONTAL);
     trackerButtonsSizer->Add(m_removeTracker);
@@ -216,7 +216,7 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
 
             {
                 wxMemoryDC dc;
-                wxDCBrushChanger dcbc(dc, wxColor(label.color));
+                wxDCBrushChanger dcbc(dc, wxColor(Utils::toStdWString(label.color)));
                 dc.SelectObject(bmp);
                 dc.Clear();
             }
@@ -268,7 +268,7 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
         [this](wxCommandEvent&) {
             wxDirDialog dlg(
                 m_parent,
-                wxDirSelectorPromptStr,
+                wxASCII_STR(wxDirSelectorPromptStr),
                 wxEmptyString,
                 wxDD_DIR_MUST_EXIST);
 
@@ -284,7 +284,7 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
     this->Bind(
         wxEVT_TEXT,
         [this](wxCommandEvent&) {
-            m_params.save_path = Utils::toStdString(m_torrentSavePath->GetValue().wc_str());
+            m_params.save_path = Utils::toStdString(m_torrentSavePath->GetValue());
             m_manualSavePath.insert(m_params.info_hashes);
         },
         ptID_SAVE_PATH_INPUT);
@@ -517,7 +517,7 @@ void AddTorrentDialog::OnOk(wxCommandEvent&)
     catch (std::exception const& ex)
     {
         BOOST_LOG_TRIVIAL(error) << "Failed to add torrent: " << ex.what();
-        wxMessageBox(Utils::toStdWString(ex.what()), "PicoTorrent", wxICON_ERROR | wxOK, this);
+        wxMessageBox(Utils::toStdWString(ex.what()), L"PicoTorrent", wxICON_ERROR | wxOK, this);
     }
 }
 
@@ -591,7 +591,7 @@ void AddTorrentDialog::ReloadTrackers()
             int row = m_trackers->GetItemCount();
 
             m_trackers->InsertItem(row, Utils::toStdWString(tracker.url));
-            m_trackers->SetItem(row, 1, std::to_string(tracker.tier));
+            m_trackers->SetItem(row, 1, std::to_wstring(tracker.tier));
         }
     }
 
