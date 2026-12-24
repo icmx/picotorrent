@@ -545,8 +545,12 @@ void AddTorrentDialog::OnRemoveTracker(wxCommandEvent&)
             {
                 m_params.trackers.erase(
                     m_params.trackers.begin() + offset);
-                m_params.tracker_tiers.erase(
-                    m_params.tracker_tiers.begin() + offset);
+
+                if (offset < m_params.tracker_tiers.size())
+                {
+                    m_params.tracker_tiers.erase(
+                        m_params.tracker_tiers.begin() + offset);
+                }
 
                 paramsTrackersRemoved += 1;
             }
@@ -589,7 +593,7 @@ void AddTorrentDialog::ReloadTrackers()
         int row = m_trackers->GetItemCount();
         int tier = -1;
 
-        if (m_params.tracker_tiers.size() >= i)
+        if (i < m_params.tracker_tiers.size())
         {
             tier = m_params.tracker_tiers.at(i);
         }
