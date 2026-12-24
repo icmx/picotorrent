@@ -5,7 +5,6 @@
 
 #include <libtorrent/create_torrent.hpp>
 #include <libtorrent/magnet_uri.hpp>
-#include <wx/clipbrd.h>
 
 #include "../bittorrent/torrenthandle.hpp"
 #include "../bittorrent/torrentstatus.hpp"
@@ -128,7 +127,6 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
     AppendSeparator();
     AppendSubMenu(queueMenu, i18n("torrent_list.menu.queue.title"));
     AppendSeparator();
-    Append(ptID_COPY_INFO_HASH, i18n("torrent_list.menu.copy_info_hash"));
     Append(ptID_OPEN_IN_EXPLORER, i18n("torrent_list.menu.open_in_explorer"));
 
     // Bind events
@@ -260,31 +258,6 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
         wxEVT_MENU,
         [&](wxCommandEvent&) { for (auto torrent : selectedTorrents) { torrent->QueueBottom(); } },
         TorrentContextMenu::ptID_QUEUE_BOTTOM);
-
-    Bind(
-        wxEVT_MENU,
-        [&](wxCommandEvent&) {
-            std::stringstream ss;
-            for (auto torrent : selectedTorrents)
-            {
-                ss << ",";
-                if (torrent->InfoHash().has_v2())
-                {
-                    ss << torrent->InfoHash().v2;
-                }
-                if (torrent->InfoHash().has_v1())
-                {
-                    ss << torrent->InfoHash().v1;
-                }
-            }
-
-            if (wxTheClipboard->Open())
-            {
-                wxTheClipboard->SetData(new wxTextDataObject(ss.str().substr(1)));
-                wxTheClipboard->Close();
-            }
-        },
-        TorrentContextMenu::ptID_COPY_INFO_HASH);
 
     Bind(
         wxEVT_MENU,
