@@ -141,7 +141,7 @@ bool PersistenceManager::SaveValue(const wxPersistentObject& who, const wxString
 {
     SaveValue(
         GetKey(who, name),
-        json(Utils::toStdString(value.ToStdWstring())).dump());
+        json(Utils::toStdString(value)).dump());
 
     return true;
 }
@@ -152,7 +152,7 @@ std::string PersistenceManager::GetKey(const wxPersistentObject& who, const wxSt
                    << wxCONFIG_PATH_SEPARATOR << who.GetName()
                    << wxCONFIG_PATH_SEPARATOR << name;
 
-    return Utils::toStdString(key.ToStdWstring());
+    return Utils::toStdString(key);
 }
 
 void PersistenceManager::SaveValue(std::string const& key, std::string const& value)

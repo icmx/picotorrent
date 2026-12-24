@@ -42,7 +42,7 @@ bool Application::OnCmdLineParsed(wxCmdLineParser& parser)
 
     if (parser.Found(L"save-path", &save_path))
     {
-        m_options.save_path = Utils::toStdString(save_path.ToStdWstring());
+        m_options.save_path = Utils::toStdString(save_path);
     }
 
     for (size_t i = 0; i < parser.GetParamCount(); i++)

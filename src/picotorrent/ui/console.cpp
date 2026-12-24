@@ -34,7 +34,7 @@ Console::Console(wxWindow* parent, wxWindowID id, pt::UI::Models::TorrentListMod
     this->Bind(
         wxEVT_TEXT_ENTER,
         [this](wxCommandEvent&) {
-            CreateFilter(Utils::toStdString(m_input->GetValue().ToStdWstring()));
+            CreateFilter(Utils::toStdString(m_input->GetValue()));
         });
 }
 

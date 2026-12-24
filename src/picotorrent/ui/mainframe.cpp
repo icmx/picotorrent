@@ -331,7 +331,7 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
     this->Bind(
         ptEVT_FILTER_CHANGED,
         [this](wxCommandEvent& evt) {
-            std::string filter = Utils::toStdString(evt.GetString().ToStdWstring());
+            std::string filter = Utils::toStdString(evt.GetString());
             m_cfg->Set("current_filter", filter);
         });
 

@@ -61,9 +61,9 @@ bool PersistentTorrentListView::Restore()
 
     try
     {
-        hidden = json::parse(Utils::toStdString(hiddenJson.ToStdWstring()));
-        models = json::parse(Utils::toStdString(modelsJson.ToStdWstring()));
-        widths = json::parse(Utils::toStdString(widthsJson.ToStdWstring()));
+        hidden = json::parse(Utils::toStdString(hiddenJson));
+        models = json::parse(Utils::toStdString(modelsJson));
+        widths = json::parse(Utils::toStdString(widthsJson));
     }
     catch (std::exception)
     {

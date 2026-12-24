@@ -1017,7 +1017,7 @@ void Session::LoadIPFilter(std::string const& path)
         wxStringOutputStream out;
         zipStream.Read(out);
 
-        std::string c = Utils::toStdString(out.GetString().ToStdWstring());
+        std::string c = Utils::toStdString(out.GetString());
 
         std::stringstream ss(c);
         std::string line;

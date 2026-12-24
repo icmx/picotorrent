@@ -208,9 +208,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
 
             for (auto torrent : selectedTorrents)
             {
-                torrent->MoveStorage(
-                    Utils::toStdString(
-                        dlg.GetPath().ToStdWstring()));
+                torrent->MoveStorage(Utils::toStdString(dlg.GetPath()));
             }
         },
         TorrentContextMenu::ptID_MOVE);

@@ -159,7 +159,7 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
                 return;
             }
 
-            std::string address = Utils::toStdString(m_listenInterfaces->GetItemText(sel).ToStdWstring());
+            std::string address = Utils::toStdString(m_listenInterfaces->GetItemText(sel));
             int port = wxAtoi(m_listenInterfaces->GetItemText(sel, 1));
 
             ListenInterfaceDialog dlg(this, wxID_ANY, address, port);
@@ -204,7 +204,7 @@ void PreferencesConnectionPage::Save(bool* restartRequired)
     for (int i = 0; i < m_listenInterfaces->GetItemCount(); i++)
     {
         Core::Configuration::ListenInterface li;
-        li.address = Utils::toStdString(m_listenInterfaces->GetItemText(i, 0).ToStdWstring());
+        li.address = Utils::toStdString(m_listenInterfaces->GetItemText(i, 0));
         li.id = static_cast<int>(m_listenInterfaces->GetItemData(i));
         li.port = wxAtoi(m_listenInterfaces->GetItemText(i, 1));
 
@@ -229,7 +229,7 @@ void PreferencesConnectionPage::Save(bool* restartRequired)
     }
 
     m_cfg->Set("ipfilter.enabled", m_enableFilter->GetValue());
-    m_cfg->Set("ipfilter.file_path", Utils::toStdString(m_filterPath->GetValue().ToStdWstring()));
+    m_cfg->Set("ipfilter.file_path", Utils::toStdString(m_filterPath->GetValue()));
 }
 
 bool PreferencesConnectionPage::IsValid()

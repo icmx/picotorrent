@@ -95,10 +95,10 @@ void PreferencesProxyPage::Save()
     m_port->GetValue().ToLong(&proxyPort);
 
     m_cfg->Set("libtorrent.proxy_type", static_cast<int>(typeData->GetValue()));
-    m_cfg->Set("libtorrent.proxy_host", Utils::toStdString(m_host->GetValue().ToStdWstring()));
+    m_cfg->Set("libtorrent.proxy_host", Utils::toStdString(m_host->GetValue()));
     m_cfg->Set("libtorrent.proxy_port", static_cast<int>(proxyPort));
-    m_cfg->Set("libtorrent.proxy_username", Utils::toStdString(m_username->GetValue().ToStdWstring()));
-    m_cfg->Set("libtorrent.proxy_password", Utils::toStdString(m_password->GetValue().ToStdWstring()));
+    m_cfg->Set("libtorrent.proxy_username", Utils::toStdString(m_username->GetValue()));
+    m_cfg->Set("libtorrent.proxy_password", Utils::toStdString(m_password->GetValue()));
     m_cfg->Set("libtorrent.proxy_hostnames", m_proxyHostnames->GetValue());
     m_cfg->Set("libtorrent.proxy_peers", m_proxyPeers->GetValue());
     m_cfg->Set("libtorrent.proxy_trackers", m_proxyTrackers->GetValue());

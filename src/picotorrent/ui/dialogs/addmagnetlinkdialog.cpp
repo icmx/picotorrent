@@ -49,7 +49,7 @@ AddMagnetLinkDialog::AddMagnetLinkDialog(wxWindow* parent, wxWindowID id)
             {
                 wxString d = data.GetText();
 
-                if (IsMagnetLinkOrInfoHash(Utils::toStdString(d.ToStdWstring())))
+                if (IsMagnetLinkOrInfoHash(Utils::toStdString(d)))
                 {
                     if (!d.EndsWith(L"\n"))
                     {
@@ -78,7 +78,7 @@ std::vector<libtorrent::add_torrent_params> AddMagnetLinkDialog::GetParams()
 
     while (tokenizer.HasMoreTokens())
     {
-        std::string token = Utils::toStdString(tokenizer.GetNextToken().ToStdWstring());
+        std::string token = Utils::toStdString(tokenizer.GetNextToken());
         if (!IsMagnetLinkOrInfoHash(token))
         {
             continue;

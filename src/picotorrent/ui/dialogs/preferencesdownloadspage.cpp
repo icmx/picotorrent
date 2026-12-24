@@ -139,7 +139,7 @@ void PreferencesDownloadsPage::Save()
     long ulLimit = 0;
     m_uploadLimit->GetValue().ToLong(&ulLimit);
 
-    m_cfg->Set("default_save_path", Utils::toStdString(m_savePathCtrl->GetPath().ToStdWstring()));
+    m_cfg->Set("default_save_path", Utils::toStdString(m_savePathCtrl->GetPath()));
     m_cfg->Set("libtorrent.enable_download_rate_limit", m_enableDownloadLimit->GetValue());
     m_cfg->Set("libtorrent.download_rate_limit", static_cast<int>(dlLimit));
     m_cfg->Set("libtorrent.enable_upload_rate_limit", m_enableUploadLimit->GetValue());
@@ -150,7 +150,7 @@ void PreferencesDownloadsPage::Save()
     // Move
     m_cfg->Set("move_completed_downloads", m_moveCompletedEnabled->IsChecked());
     m_cfg->Set("move_completed_downloads_from_default_only", m_moveCompletedOnlyFromDefault->IsChecked());
-    m_cfg->Set("move_completed_downloads_path", Utils::toStdString(m_moveCompletedPathCtrl->GetPath().ToStdWstring()));
+    m_cfg->Set("move_completed_downloads_path", Utils::toStdString(m_moveCompletedPathCtrl->GetPath()));
 
     // Active limits
     long activeLimit = 0;

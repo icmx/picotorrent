@@ -284,7 +284,7 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
     this->Bind(
         wxEVT_TEXT,
         [this](wxCommandEvent&) {
-            m_params.save_path = Utils::toStdString(m_torrentSavePath->GetValue().wc_str());
+            m_params.save_path = Utils::toStdString(m_torrentSavePath->GetValue());
             m_manualSavePath.insert(m_params.info_hashes);
         },
         ptID_SAVE_PATH_INPUT);

@@ -158,7 +158,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
                 return;
             }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
-            label->name = Utils::toStdString(m_name->GetValue().wc_str());
+            label->name = Utils::toStdString(m_name->GetValue());
             m_labelsList->SetItemText(sel, Utils::toStdWString(label->name));
         });
 
@@ -184,7 +184,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
                 return;
             }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
-            label->color = Utils::toStdString(m_colorPicker->GetColour().GetAsString(wxC2S_HTML_SYNTAX).ToStdWstring());
+            label->color = Utils::toStdString(m_colorPicker->GetColour().GetAsString(wxC2S_HTML_SYNTAX));
         });
 
     m_savePathEnabled->Bind(
@@ -209,7 +209,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
                 return;
             }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
-            label->savePath = Utils::toStdString(m_savePath->GetPath().wc_str());
+            label->savePath = Utils::toStdString(m_savePath->GetPath());
         });
 
     m_applyFilter->Bind(
@@ -221,7 +221,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
                 return;
             }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
-            label->applyFilter = Utils::toStdString(m_applyFilter->GetValue().ToStdWstring());
+            label->applyFilter = Utils::toStdString(m_applyFilter->GetValue());
         });
 
     m_applyFilterEnabled->Bind(
