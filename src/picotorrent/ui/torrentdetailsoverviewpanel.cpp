@@ -117,13 +117,9 @@ public:
         {
             this->SetLabel(EmptyLabel);
         }
-        else if (v1.empty() || v2.empty())
-        {
-            this->SetLabel(v1 + v2);
-        }
         else
         {
-            this->SetLabel(v1 + " " + v2);
+            this->SetLabel(UI::FormatInfoHashes(v1, v2));
         }
     }
 

@@ -24,6 +24,32 @@
 
 using pt::UI::Dialogs::AddTorrentDialog;
 
+template <typename T>
+static std::string ToHex(T const& hash)
+{
+    std::stringstream hex;
+    hex << hash;
+    return hex.str();
+}
+
+static std::wstring GetInfoHashText(lt::info_hash_t const& hashes)
+{
+    std::string v1;
+    std::string v2;
+
+    if (hashes.has_v1())
+    {
+        v1 = ToHex(hashes.v1);
+    }
+
+    if (hashes.has_v2())
+    {
+        v2 = ToHex(hashes.v2);
+    }
+
+    return pt::UI::FormatInfoHashes(v1, v2);
+}
+
 AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torrent_params& params, std::shared_ptr<pt::Core::Database> db, std::shared_ptr<pt::Core::Configuration> cfg, std::shared_ptr<pt::BitTorrent::Session> session)
     : wxDialog(parent, id, GetTorrentDisplayName(params), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
       m_params(params),
@@ -354,14 +380,7 @@ wxString AddTorrentDialog::GetTorrentDisplayName(libtorrent::add_torrent_params 
         return Utils::toStdWString(params.name);
     }
 
-    std::stringstream hash;
-
-    if (params.info_hashes.has_v2())
-        hash << params.info_hashes.v2;
-    if (params.info_hashes.has_v1())
-        hash << params.info_hashes.v1;
-
-    return hash.str();
+    return GetInfoHashText(params.info_hashes);
 }
 
 wxString AddTorrentDialog::GetTorrentDisplaySize(libtorrent::add_torrent_params const& params)
@@ -376,36 +395,14 @@ wxString AddTorrentDialog::GetTorrentDisplaySize(libtorrent::add_torrent_params 
 
 wxString AddTorrentDialog::GetTorrentDisplayInfoHash(libtorrent::add_torrent_params const& params)
 {
-    std::stringstream hash;
+    std::wstring hashes = GetInfoHashText(params.ti ? params.ti->info_hashes() : params.info_hashes);
 
-    if (params.ti)
+    if (hashes.empty())
     {
-        if (params.ti->info_hashes().has_v2())
-        {
-            hash << params.ti->info_hashes().v2;
-        }
-        else
-        {
-            hash << params.ti->info_hashes().v1;
-        }
-    }
-    else if (params.info_hashes.has_v1() || params.info_hashes.has_v2())
-    {
-        if (params.info_hashes.has_v2())
-        {
-            hash << params.info_hashes.v2;
-        }
-        else
-        {
-            hash << params.info_hashes.v1;
-        }
-    }
-    else
-    {
-        hash << "-";
+        return "-";
     }
 
-    return hash.str();
+    return hashes;
 }
 
 wxString AddTorrentDialog::GetTorrentDisplayComment(libtorrent::add_torrent_params const& params)
