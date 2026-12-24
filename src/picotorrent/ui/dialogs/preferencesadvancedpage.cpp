@@ -1,6 +1,7 @@
 #include "preferencesadvancedpage.hpp"
 
 #include <map>
+#include <string>
 
 #include <wx/propgrid/manager.h>
 #include <wx/propgrid/propgrid.h>
@@ -13,25 +14,25 @@ using pt::UI::Dialogs::PreferencesAdvancedPage;
 struct Property
 {
     std::function<wxPGProperty*()> ctor;
-    std::string help;
+    std::wstring help;
     std::function<void(Configuration*, wxPGProperty*)> get;
     std::function<void(Configuration*, wxPGProperty*)> set;
 };
 
 #define MAKE_PROP(t1, t2, t3, key, label, description)                                                       \
     {                                                                                                        \
-        label,                                                                                               \
+        L##label,                                                                                            \
         {                                                                                                    \
-            []() { return new wx##t1##Property(label); },                                                    \
-                description,                                                                                 \
+            []() { return new wx##t1##Property(L##label); },                                                 \
+                L##description,                                                                              \
                 [](Configuration* cfg, wxPGProperty* prop) { prop->SetValue(cfg->Get<##t3>(key).value()); }, \
                 [](Configuration* cfg, wxPGProperty* prop) { cfg->Set(key, prop->GetValue().Get##t2()); }    \
         }                                                                                                    \
     }
 
-static std::map<std::string, std::map<std::string, Property>> properties =
+static std::map<std::wstring, std::map<std::wstring, Property>> properties =
     {
-        {"libtorrent",
+        {L"libtorrent",
          {MAKE_PROP(Int, Integer, int, "libtorrent.active_checking", "active_checking", "The limit of number of simultaneous checking torrents."),
           MAKE_PROP(Int, Integer, int, "libtorrent.active_dht_limit", "active_dht_limit", "The max number of torrents to announce to the DHT."),
           MAKE_PROP(Int, Integer, int, "libtorrent.active_lsd_limit", "active_lsd_limit", "The max number of torrents to announce to the local network over the local service discovery protocol."),
@@ -89,7 +90,7 @@ static std::map<std::string, std::map<std::string, Property>> properties =
           MAKE_PROP(Int, Integer, int, "libtorrent.unchoke_slots_limit", "unchoke_slots_limit", "unchoke_slots_limit is the max number of unchoked peers in the session. The number of unchoke slots may be ignored depending on what choking_algorithm is set to. Setting this limit to -1 means unlimited, i.e. all peers will always be unchoked."),
           MAKE_PROP(Bool, Bool, bool, "libtorrent.use_parole_mode", "use_parole_mode", "use_parole_mode specifies if parole mode should be used. Parole mode means that peers that participate in pieces that fail the hash check are put in a mode where they are only allowed to download whole pieces. If the whole piece a peer in parole mode fails the hash check, it is banned. If a peer participates in a piece that passes the hash check, it is taken out of parole mode."),
           MAKE_PROP(Int, Integer, int, "libtorrent.whole_pieces_threshold", "whole_pieces_threshold", "If a whole piece can be downloaded in this number of seconds, or less, the peer_connection will prefer to request whole pieces at a time from this peer. The benefit of this is to better utilize disk caches by doing localized accesses and also to make it easier to identify bad peers if a piece fails the hash check.")}},
-        {"PicoTorrent",
+        {L"PicoTorrent",
          {MAKE_PROP(Int, Integer, int, "save_resume_data_interval", "save_resume_data_interval", "The interval (in seconds) between checks to save resume data for torrents. Saving resume data will help keep a current state if (for example) the application exits unexpectedly."),
           MAKE_PROP(Int, Integer, int, "ui.torrent_overview.columns", "torrent_overview_columns", "The number of columns to show in the torrent overview panel."),
           MAKE_PROP(Bool, Bool, bool, "ui.torrent_overview.show_piece_progress", "torrent_overview_show_piece_progress", "When set to true, show the piece progress bar in the torrent overview panel.")}}};
