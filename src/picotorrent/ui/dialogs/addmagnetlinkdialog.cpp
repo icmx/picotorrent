@@ -49,7 +49,7 @@ AddMagnetLinkDialog::AddMagnetLinkDialog(wxWindow* parent, wxWindowID id)
             {
                 wxString d = data.GetText();
 
-                if (IsMagnetLinkOrInfoHash(d))
+                if (IsMagnetLinkOrInfoHash(Utils::toStdString(d.ToStdWstring())))
                 {
                     if (!d.EndsWith("\n"))
                     {
@@ -118,12 +118,10 @@ std::vector<libtorrent::add_torrent_params> AddMagnetLinkDialog::GetParams()
     return result;
 }
 
-bool AddMagnetLinkDialog::IsMagnetLinkOrInfoHash(wxString const& str)
+bool AddMagnetLinkDialog::IsMagnetLinkOrInfoHash(std::string const& text)
 {
     std::regex infoHashV1("[a-fA-F\\d]{40}", std::regex_constants::icase);
     std::regex infoHashV2("(1220)?[a-fA-F\\d]{64}", std::regex_constants::icase);
-
-    std::string text = Utils::toStdString(str.ToStdWstring());
 
     if (std::regex_match(text, infoHashV1) || std::regex_match(text, infoHashV2))
     {
