@@ -71,7 +71,7 @@ void ShowUpdateAvailable(wxWindow* parent, std::shared_ptr<pt::Core::Configurati
 
     if (button == 1000)
     {
-        wxLaunchDefaultBrowser(url);
+        wxLaunchDefaultBrowser(pt::Utils::toStdWString(url));
     }
 
     if (ignoreChecked)
@@ -88,7 +88,7 @@ void pt::UI::CheckForUpdate(wxWindow* parent, std::shared_ptr<Core::Configuratio
 
     auto client = std::make_shared<Http::HttpClient>();
     client->Get(
-        url,
+        Utils::toStdWString(url),
         [parentRef, cfg, force](int statusCode, std::string const& body) {
             if (!parentRef)
             {

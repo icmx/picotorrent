@@ -4,6 +4,7 @@
 #include <fmt/xchar.h>
 #include <libtorrent/peer_info.hpp>
 
+#include "../../core/utils.hpp"
 #include "../formatting.hpp"
 #include "../translator.hpp"
 
@@ -77,7 +78,7 @@ void PeerListModel::GetValueByRow(wxVariant& variant, unsigned int row, unsigned
         variant = peer.ip.address().to_string();
         break;
     case Column::Client:
-        variant = wxString::FromUTF8(peer.client);
+        variant = Utils::toStdWString(peer.client);
         break;
     case Column::Flags: {
         std::stringstream flags;

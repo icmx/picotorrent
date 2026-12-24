@@ -256,7 +256,7 @@ void TorrentDetailsOverviewPanel::Refresh(pt::BitTorrent::TorrentHandle* torrent
 
     if (auto tf = status.torrentFile.lock())
     {
-        m_comment->SetLabel(tf->comment());
+        m_comment->SetLabel(Utils::toStdWString(tf->comment()));
         m_priv->SetLabel(
             tf->priv()
                 ? i18n("torrent_details.overview.private.yes")

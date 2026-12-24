@@ -7,6 +7,7 @@
 #include <wx/clipbrd.h>
 #include <wx/tokenzr.h>
 
+#include "../../core/utils.hpp"
 #include "../translator.hpp"
 
 namespace lt = libtorrent;
@@ -77,7 +78,7 @@ std::vector<libtorrent::add_torrent_params> AddMagnetLinkDialog::GetParams()
 
     while (tokenizer.HasMoreTokens())
     {
-        std::string token = tokenizer.GetNextToken();
+        std::string token = Utils::toStdString(tokenizer.GetNextToken().ToStdWstring());
         if (!IsMagnetLinkOrInfoHash(token))
         {
             continue;

@@ -17,7 +17,7 @@ PreferencesDownloadsPage::PreferencesDownloadsPage(wxWindow* parent, std::shared
     wxFlexGridSizer* transfersGrid = new wxFlexGridSizer(2, 10, 10);
 
     m_savePathCtrl = new wxDirPickerCtrl(transfersSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDirSelectorPromptStr, wxDefaultPosition, wxDefaultSize, wxDIRP_DEFAULT_STYLE | wxDIRP_SMALL);
-    m_savePathCtrl->SetPath(wxString::FromUTF8(m_cfg->Get<std::string>("default_save_path").value()));
+    m_savePathCtrl->SetPath(Utils::toStdWString(m_cfg->Get<std::string>("default_save_path").value()));
 
     m_moveCompletedEnabled = new wxCheckBox(transfersSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.downloads.transfers.move_completed"));
     m_moveCompletedPathCtrl = new wxDirPickerCtrl(transfersSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDirSelectorPromptStr, wxDefaultPosition, wxDefaultSize, wxDIRP_DEFAULT_STYLE | wxDIRP_SMALL);

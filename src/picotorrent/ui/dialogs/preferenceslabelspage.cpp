@@ -138,7 +138,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
             m_savePathEnabled->SetValue(label->savePathEnabled);
 
             m_applyFilter->Enable(label->applyFilterEnabled);
-            m_applyFilter->SetValue(label->applyFilter);
+            m_applyFilter->SetValue(Utils::toStdWString(label->applyFilter));
             m_applyFilterEnabled->SetValue(label->applyFilterEnabled);
         });
 
@@ -221,7 +221,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
                 return;
             }
             auto label = reinterpret_cast<Configuration::Label*>(m_labelsList->GetItemData(sel));
-            label->applyFilter = m_applyFilter->GetValue();
+            label->applyFilter = Utils::toStdString(m_applyFilter->GetValue().ToStdWstring());
         });
 
     m_applyFilterEnabled->Bind(

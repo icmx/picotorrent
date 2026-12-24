@@ -409,7 +409,7 @@ wxString AddTorrentDialog::GetTorrentDisplayComment(libtorrent::add_torrent_para
 {
     if (params.ti)
     {
-        return params.ti->comment();
+        return Utils::toStdWString(params.ti->comment());
     }
 
     return EmptyLabel;
@@ -426,7 +426,7 @@ void AddTorrentDialog::Load()
     m_torrentComment->SetLabel(this->GetTorrentDisplayComment(m_params));
 
     // Save path
-    m_torrentSavePath->ChangeValue(wxString::FromUTF8(m_params.save_path));
+    m_torrentSavePath->ChangeValue(Utils::toStdWString(m_params.save_path));
 
     m_sequentialDownload->SetValue(
         (m_params.flags & lt::torrent_flags::sequential_download) == lt::torrent_flags::sequential_download);
@@ -510,7 +510,7 @@ void AddTorrentDialog::OnOk(wxCommandEvent&)
     catch (std::exception const& ex)
     {
         BOOST_LOG_TRIVIAL(error) << "Failed to add torrent: " << ex.what();
-        wxMessageBox(ex.what(), "PicoTorrent", wxICON_ERROR | wxOK, this);
+        wxMessageBox(Utils::toStdWString(ex.what()), "PicoTorrent", wxICON_ERROR | wxOK, this);
     }
 }
 

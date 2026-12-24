@@ -216,7 +216,7 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
             for (auto const& sel : m_selection)
             {
                 auto status = sel.second->Status();
-                fs::path p = fs::path(status.savePath) / status.name;
+                fs::path p = fs::path(Utils::toStdWString(status.savePath)) / Utils::toStdWString(status.name);
                 if (fs::exists(p)) { Utils::openAndSelect(p); }
             } }, ptID_MAIN_TORRENT_LIST);
 
@@ -331,7 +331,7 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
     this->Bind(
         ptEVT_FILTER_CHANGED,
         [this](wxCommandEvent& evt) {
-            std::string filter = evt.GetString().ToStdString();
+            std::string filter = Utils::toStdString(evt.GetString().ToStdWstring());
             m_cfg->Set("current_filter", filter);
         });
 
@@ -591,7 +591,7 @@ void MainFrame::CheckDiskSpace(std::vector<pt::BitTorrent::TorrentHandle*> const
 
                 m_taskBarIcon->ShowBalloon(
                     i18n("main_window.notification.low_disk_space_paused"),
-                    status.name);
+                    Utils::toStdWString(status.name));
             }
         }
     }

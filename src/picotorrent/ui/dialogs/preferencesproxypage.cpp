@@ -2,6 +2,7 @@
 
 #include "../clientdata.hpp"
 #include "../../core/configuration.hpp"
+#include "../../core/utils.hpp"
 #include "../translator.hpp"
 
 using pt::Core::Configuration;
@@ -69,13 +70,13 @@ PreferencesProxyPage::PreferencesProxyPage(wxWindow* parent, std::shared_ptr<Con
     }
 
     if (auto proxyHost = m_cfg->Get<std::string>("libtorrent.proxy_host"))
-        m_host->SetValue(proxyHost.value());
+        m_host->SetValue(Utils::toStdWString(proxyHost.value()));
     if (auto proxyPort = m_cfg->Get<int>("libtorrent.proxy_port"))
         m_port->SetValue(std::to_string(proxyPort.value()));
     if (auto proxyUsername = m_cfg->Get<std::string>("libtorrent.proxy_username"))
-        m_username->SetValue(proxyUsername.value());
+        m_username->SetValue(Utils::toStdWString(proxyUsername.value()));
     if (auto proxyPassword = m_cfg->Get<std::string>("libtorrent.proxy_password"))
-        m_password->SetValue(proxyPassword.value());
+        m_password->SetValue(Utils::toStdWString(proxyPassword.value()));
 
     m_proxyHostnames->SetValue(m_cfg->Get<bool>("libtorrent.proxy_hostnames").value());
     m_proxyPeers->SetValue(m_cfg->Get<bool>("libtorrent.proxy_peers").value());
@@ -94,10 +95,10 @@ void PreferencesProxyPage::Save()
     m_port->GetValue().ToLong(&proxyPort);
 
     m_cfg->Set("libtorrent.proxy_type", static_cast<int>(typeData->GetValue()));
-    m_cfg->Set("libtorrent.proxy_host", m_host->GetValue().ToStdString());
+    m_cfg->Set("libtorrent.proxy_host", Utils::toStdString(m_host->GetValue().ToStdWstring()));
     m_cfg->Set("libtorrent.proxy_port", static_cast<int>(proxyPort));
-    m_cfg->Set("libtorrent.proxy_username", m_username->GetValue().ToStdString());
-    m_cfg->Set("libtorrent.proxy_password", m_password->GetValue().ToStdString());
+    m_cfg->Set("libtorrent.proxy_username", Utils::toStdString(m_username->GetValue().ToStdWstring()));
+    m_cfg->Set("libtorrent.proxy_password", Utils::toStdString(m_password->GetValue().ToStdWstring()));
     m_cfg->Set("libtorrent.proxy_hostnames", m_proxyHostnames->GetValue());
     m_cfg->Set("libtorrent.proxy_peers", m_proxyPeers->GetValue());
     m_cfg->Set("libtorrent.proxy_trackers", m_proxyTrackers->GetValue());

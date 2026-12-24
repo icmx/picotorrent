@@ -2,6 +2,7 @@
 
 #include <wx/clipbrd.h>
 
+#include "../../core/utils.hpp"
 #include "../translator.hpp"
 
 using pt::UI::Dialogs::AddTrackerDialog;
@@ -45,14 +46,14 @@ AddTrackerDialog::AddTrackerDialog(wxWindow* parent, wxWindowID id)
 
             if (clipboard->GetData(data))
             {
-                std::string d = data.GetText();
+                std::string d = Utils::toStdString(data.GetText().ToStdWstring());
 
                 auto colIdx = d.find_first_of(':');
                 bool maybeUrl = colIdx != std::string::npos && (d.substr(0, colIdx) == "http" || d.substr(0, colIdx) == "https" || d.substr(0, colIdx) == "udp");
 
                 if (maybeUrl)
                 {
-                    m_url->SetValue(d);
+                    m_url->SetValue(Utils::toStdWString(d));
                     m_url->SetInsertionPointEnd();
                 }
             }
@@ -73,7 +74,7 @@ int AddTrackerDialog::GetTier()
 
 std::string AddTrackerDialog::GetUrl()
 {
-    return m_url->GetValue().ToStdString();
+    return Utils::toStdString(m_url->GetValue().ToStdWstring());
 }
 
 void AddTrackerDialog::SetTier(int tier)
