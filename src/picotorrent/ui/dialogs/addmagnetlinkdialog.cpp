@@ -83,22 +83,23 @@ std::vector<libtorrent::add_torrent_params> AddMagnetLinkDialog::GetParams()
             continue;
         }
 
-        switch (token.size())
+        if (token.rfind("magnet:", 0) != 0)
         {
-        case 40:
-            if (token.substr(0, 20) != "magnet:?xt=urn:btih:")
+            BOOST_LOG_TRIVIAL(info) << "Prepending magnet URI to info hash: " << token;
+
+            switch (token.size())
             {
-                BOOST_LOG_TRIVIAL(info) << "Prepending magnet URI to v1 info hash: " << token;
+            case 40:
                 token = "magnet:?xt=urn:btih:" + token;
-            }
-            break;
-        case 68:
-            if (token.substr(0, 20) != "magnet:?xt=urn:btmh:")
-            {
-                BOOST_LOG_TRIVIAL(info) << "Prepending magnet URI to v2 info hash: " << token;
+                break;
+            case 64:
+                // 1220 marks a SHA-256 hash
+                token = "magnet:?xt=urn:btmh:1220" + token;
+                break;
+            case 68:
                 token = "magnet:?xt=urn:btmh:" + token;
+                break;
             }
-            break;
         }
 
         lt::error_code ec;
@@ -119,7 +120,7 @@ std::vector<libtorrent::add_torrent_params> AddMagnetLinkDialog::GetParams()
 bool AddMagnetLinkDialog::IsMagnetLinkOrInfoHash(wxString const& str)
 {
     std::regex infoHashV1("[a-fA-F\\d]{40}", std::regex_constants::icase);
-    std::regex infoHashV2("[a-fA-F\\d]{68}", std::regex_constants::icase);
+    std::regex infoHashV2("(1220)?[a-fA-F\\d]{64}", std::regex_constants::icase);
 
     if (std::regex_match(str.ToStdString(), infoHashV1) || std::regex_match(str.ToStdString(), infoHashV2))
     {
