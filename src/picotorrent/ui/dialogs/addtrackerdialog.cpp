@@ -1,16 +1,27 @@
 #include "addtrackerdialog.hpp"
 
-#include <wx/clipbrd.h>
+#include <algorithm>
 
+#include <wx/clipbrd.h>
+#include <wx/valtext.h>
+
+#include "../../core/utils.hpp"
 #include "../translator.hpp"
 
 using pt::UI::Dialogs::AddTrackerDialog;
+
+// libtorrent keeps the tier in one byte
+static const long MaxTier = 255;
+static const int MaxTierLength = 3;
 
 AddTrackerDialog::AddTrackerDialog(wxWindow* parent, wxWindowID id)
     : wxDialog(parent, id, i18n("add_tracker_dialog.title"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
       m_url(new wxTextCtrl(this, wxID_ANY)),
       m_tier(new wxTextCtrl(this, wxID_ANY, "1", wxDefaultPosition, wxSize(parent->FromDIP(30), -1), wxTE_RIGHT))
 {
+    m_tier->SetValidator(wxTextValidator(wxFILTER_DIGITS));
+    m_tier->SetMaxLength(MaxTierLength);
+
     auto buttonsSizer = new wxBoxSizer(wxHORIZONTAL);
     wxButton* ok = new wxButton(this, wxID_OK, i18n("common.button.ok"));
     ok->SetDefault();
@@ -45,14 +56,14 @@ AddTrackerDialog::AddTrackerDialog(wxWindow* parent, wxWindowID id)
 
             if (clipboard->GetData(data))
             {
-                std::string d = data.GetText();
+                std::string d = Utils::toStdString(data.GetText().ToStdWstring());
 
                 auto colIdx = d.find_first_of(':');
                 bool maybeUrl = colIdx != std::string::npos && (d.substr(0, colIdx) == "http" || d.substr(0, colIdx) == "https" || d.substr(0, colIdx) == "udp");
 
                 if (maybeUrl)
                 {
-                    m_url->SetValue(d);
+                    m_url->SetValue(Utils::toStdWString(d));
                     m_url->SetInsertionPointEnd();
                 }
             }
@@ -68,12 +79,16 @@ AddTrackerDialog::~AddTrackerDialog()
 
 int AddTrackerDialog::GetTier()
 {
-    return std::stoi(m_tier->GetValue().ToStdString());
+    // An empty field leaves the tier at 0
+    long tier = 0;
+    m_tier->GetValue().ToLong(&tier);
+
+    return static_cast<int>(std::clamp(tier, 0L, MaxTier));
 }
 
 std::string AddTrackerDialog::GetUrl()
 {
-    return m_url->GetValue().ToStdString();
+    return Utils::toStdString(m_url->GetValue().ToStdWstring());
 }
 
 void AddTrackerDialog::SetTier(int tier)

@@ -16,6 +16,8 @@
 #include "translator.hpp"
 #include "widgets/pieceprogressbar.hpp"
 
+using pt::UI::EmptyLabel;
+using pt::UI::InfoHashStaticText;
 using pt::UI::TorrentDetailsOverviewPanel;
 
 static wxStaticText* BoldLabel(wxWindow* parent, wxWindowID id, wxString const& text)
@@ -59,29 +61,84 @@ class CopyableStaticText : public wxStaticText
 {
 public:
     CopyableStaticText(wxWindow* parent)
-        : wxStaticText(parent, wxID_ANY, "-", wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END | wxST_NO_AUTORESIZE)
+        : wxStaticText(parent, wxID_ANY, EmptyLabel, wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END | wxST_NO_AUTORESIZE)
     {
         this->Bind(wxEVT_RIGHT_DOWN,
                    [this](wxMouseEvent const&) {
-                       if (this->GetLabel() == "-")
-                       {
-                           return;
-                       }
-
                        wxMenu menu;
-                       menu.Append(9999, i18n("torrent_details.overview.menu.copy"));
-                       menu.Bind(wxEVT_MENU,
-                                 [this](wxCommandEvent const&) {
-                                     if (wxTheClipboard->Open())
-                                     {
-                                         wxTheClipboard->SetData(new wxTextDataObject(this->GetLabel()));
-                                         wxTheClipboard->Close();
-                                     }
-                                 });
+                       this->AppendCopyItems(menu);
 
-                       PopupMenu(&menu);
+                       if (menu.GetMenuItemCount() > 0)
+                       {
+                           PopupMenu(&menu);
+                       }
                    });
     }
+
+protected:
+    virtual void AppendCopyItems(wxMenu& menu)
+    {
+        if (this->GetLabel() != EmptyLabel)
+        {
+            AppendCopyItem(menu, i18n("torrent_details.overview.menu.copy"), this->GetLabel());
+        }
+    }
+
+    static void AppendCopyItem(wxMenu& menu, wxString const& label, wxString const& value)
+    {
+        wxMenuItem* item = menu.Append(wxID_ANY, label);
+
+        menu.Bind(
+            wxEVT_MENU,
+            [value](wxCommandEvent const&) {
+                if (wxTheClipboard->Open())
+                {
+                    wxTheClipboard->SetData(new wxTextDataObject(value));
+                    wxTheClipboard->Close();
+                }
+            },
+            item->GetId());
+    }
+};
+
+// Shows the v1 and v2 info hashes of a torrent and copies each one separately
+class pt::UI::InfoHashStaticText : public CopyableStaticText
+{
+public:
+    using CopyableStaticText::CopyableStaticText;
+
+    void SetHashes(std::string const& v1, std::string const& v2)
+    {
+        m_v1 = v1;
+        m_v2 = v2;
+
+        if (v1.empty() && v2.empty())
+        {
+            this->SetLabel(EmptyLabel);
+        }
+        else
+        {
+            this->SetLabel(UI::FormatInfoHashes(v1, v2));
+        }
+    }
+
+protected:
+    void AppendCopyItems(wxMenu& menu) override
+    {
+        if (!m_v1.empty())
+        {
+            AppendCopyItem(menu, i18n("torrent_details.overview.menu.copy_info_hash_v1"), m_v1);
+        }
+
+        if (!m_v2.empty())
+        {
+            AppendCopyItem(menu, i18n("torrent_details.overview.menu.copy_info_hash_v2"), m_v2);
+        }
+    }
+
+private:
+    std::string m_v1;
+    std::string m_v2;
 };
 
 TorrentDetailsOverviewPanel::TorrentDetailsOverviewPanel(wxWindow* parent, wxWindowID id, bool isDarkMode, int cols, bool showPieceProgress)
@@ -89,7 +146,7 @@ TorrentDetailsOverviewPanel::TorrentDetailsOverviewPanel(wxWindow* parent, wxWin
       m_pieceProgress(nullptr),
       m_name(new CopyableStaticText(this)),
       m_isDarkMode(isDarkMode),
-      m_infoHash(new CopyableStaticText(this)),
+      m_infoHash(new InfoHashStaticText(this)),
       m_savePath(new CopyableStaticText(this)),
       m_pieces(new CopyableStaticText(this)),
       m_comment(new CopyableStaticText(this)),
@@ -164,7 +221,7 @@ void TorrentDetailsOverviewPanel::Refresh(pt::BitTorrent::TorrentHandle* torrent
 
     m_name->SetLabel(Utils::toStdWString(status.name));
     m_savePath->SetLabel(Utils::toStdWString(status.savePath));
-    m_infoHash->SetLabel(status.infoHash);
+    m_infoHash->SetHashes(status.infoHashV1, status.infoHashV2);
     m_pieces->SetLabel(
         fmt::format(
             i18n("common.format.part_of_total"),
@@ -199,7 +256,7 @@ void TorrentDetailsOverviewPanel::Refresh(pt::BitTorrent::TorrentHandle* torrent
 
     if (auto tf = status.torrentFile.lock())
     {
-        m_comment->SetLabel(tf->comment());
+        m_comment->SetLabel(Utils::toStdWString(tf->comment()));
         m_priv->SetLabel(
             tf->priv()
                 ? i18n("torrent_details.overview.private.yes")
@@ -230,18 +287,18 @@ void TorrentDetailsOverviewPanel::Reset()
         m_pieceProgress->UpdateBitfield({});
     }
 
-    m_name->SetLabel("-");
-    m_infoHash->SetLabel("-");
-    m_savePath->SetLabel("-");
-    m_pieces->SetLabel("-");
-    m_comment->SetLabel("-");
-    m_size->SetLabel("-");
-    m_priv->SetLabel("-");
-    m_ratio->SetLabel("-");
-    m_lastDownload->SetLabel("-");
-    m_lastUpload->SetLabel("-");
-    m_totalDownload->SetLabel("-");
-    m_totalUpload->SetLabel("-");
+    m_name->SetLabel(EmptyLabel);
+    m_infoHash->SetHashes("", "");
+    m_savePath->SetLabel(EmptyLabel);
+    m_pieces->SetLabel(EmptyLabel);
+    m_comment->SetLabel(EmptyLabel);
+    m_size->SetLabel(EmptyLabel);
+    m_priv->SetLabel(EmptyLabel);
+    m_ratio->SetLabel(EmptyLabel);
+    m_lastDownload->SetLabel(EmptyLabel);
+    m_lastUpload->SetLabel(EmptyLabel);
+    m_totalDownload->SetLabel(EmptyLabel);
+    m_totalUpload->SetLabel(EmptyLabel);
 }
 
 void TorrentDetailsOverviewPanel::UpdateView(int cols, bool showPieceProgress)

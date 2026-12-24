@@ -399,7 +399,7 @@ void Session::AddMetadataSearch(std::vector<libtorrent::info_hash_t> const& hash
 
         params.info_hashes = hash;
         // A folder per search, so it never meets other files
-        params.save_path = (tmp / str(hash)).string();
+        params.save_path = Utils::toStdString((tmp / str(hash)).wstring());
         params.userdata = lt::client_data_t(&searchTag);
 
         m_metadataSearches.insert({hash, MetadataSearch()});
@@ -1002,7 +1002,7 @@ void Session::LoadIPFilter(std::string const& path)
 
     BOOST_LOG_TRIVIAL(info) << "Loading IP filter from " << path.c_str();
 
-    wxFileInputStream fileStream(path);
+    wxFileInputStream fileStream(Utils::toStdWString(path));
     wxZipInputStream zipStream(fileStream);
     wxZipEntry* entry;
 
@@ -1017,7 +1017,7 @@ void Session::LoadIPFilter(std::string const& path)
         wxStringOutputStream out;
         zipStream.Read(out);
 
-        std::string c = out.GetString().ToStdString();
+        std::string c = Utils::toStdString(out.GetString().ToStdWstring());
 
         std::stringstream ss(c);
         std::string line;

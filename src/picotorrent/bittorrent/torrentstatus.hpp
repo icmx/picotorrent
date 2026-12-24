@@ -46,6 +46,8 @@ namespace BitTorrent
         std::string errorDetails;
         std::chrono::seconds eta;
         std::string infoHash;
+        std::string infoHashV1;
+        std::string infoHashV2;
         std::string labelName;
         std::chrono::seconds lastDownload;
         std::chrono::seconds lastUpload;

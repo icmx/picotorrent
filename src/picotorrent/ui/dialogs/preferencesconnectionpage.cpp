@@ -85,7 +85,7 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
     m_enableFilter = new wxCheckBox(filterSizer->GetStaticBox(), wxID_ANY, wxEmptyString);
     m_enableFilter->SetValue(m_cfg->Get<bool>("ipfilter.enabled").value());
 
-    m_filterPath = new wxTextCtrl(filterSizer->GetStaticBox(), wxID_ANY, m_cfg->Get<std::string>("ipfilter.file_path").value_or(""));
+    m_filterPath = new wxTextCtrl(filterSizer->GetStaticBox(), wxID_ANY, Utils::toStdWString(m_cfg->Get<std::string>("ipfilter.file_path").value_or("")));
     m_filterPath->Enable(m_cfg->Get<bool>("ipfilter.enabled").value());
     m_filterBrowse = new wxButton(filterSizer->GetStaticBox(), wxID_ANY, i18n("common.button.browse"), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);
     m_filterBrowse->Enable(m_cfg->Get<bool>("ipfilter.enabled").value());

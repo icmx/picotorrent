@@ -5,7 +5,6 @@
 
 #include <libtorrent/create_torrent.hpp>
 #include <libtorrent/magnet_uri.hpp>
-#include <wx/clipbrd.h>
 
 #include "../bittorrent/torrenthandle.hpp"
 #include "../bittorrent/torrentstatus.hpp"
@@ -128,7 +127,6 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
     AppendSeparator();
     AppendSubMenu(queueMenu, i18n("torrent_list.menu.queue.title"));
     AppendSeparator();
-    Append(ptID_COPY_INFO_HASH, i18n("torrent_list.menu.copy_info_hash"));
     Append(ptID_OPEN_IN_EXPLORER, i18n("torrent_list.menu.open_in_explorer"));
 
     // Bind events
@@ -177,7 +175,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
                 return;
             }
 
-            fs::path outputDir = Utils::toStdString(dlg.GetPath().ToStdWstring());
+            fs::path outputDir = dlg.GetPath().ToStdWstring();
 
             for (auto torrent : selectedTorrents)
             {
@@ -187,7 +185,7 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
                     lt::entry e = ct.generate();
 
                     std::string fileName = tf->name() + ".torrent";
-                    std::ofstream out(outputDir / fileName, std::ios::binary);
+                    std::ofstream out(outputDir / Utils::toStdWString(fileName), std::ios::binary);
                     lt::bencode(std::ostreambuf_iterator<char>(out), e);
                 }
             }
@@ -264,36 +262,11 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
     Bind(
         wxEVT_MENU,
         [&](wxCommandEvent&) {
-            std::stringstream ss;
-            for (auto torrent : selectedTorrents)
-            {
-                ss << ",";
-                if (torrent->InfoHash().has_v2())
-                {
-                    ss << torrent->InfoHash().v2;
-                }
-                if (torrent->InfoHash().has_v1())
-                {
-                    ss << torrent->InfoHash().v1;
-                }
-            }
-
-            if (wxTheClipboard->Open())
-            {
-                wxTheClipboard->SetData(new wxTextDataObject(ss.str().substr(1)));
-                wxTheClipboard->Close();
-            }
-        },
-        TorrentContextMenu::ptID_COPY_INFO_HASH);
-
-    Bind(
-        wxEVT_MENU,
-        [&](wxCommandEvent&) {
             auto torrent = selectedTorrents.front();
             auto status = torrent->Status();
 
-            fs::path savePath = wxString::FromUTF8(status.savePath).ToStdWstring();
-            fs::path path = savePath / wxString::FromUTF8(status.name).ToStdWstring();
+            fs::path savePath = Utils::toStdWString(status.savePath);
+            fs::path path = savePath / Utils::toStdWString(status.name);
 
             Utils::openAndSelect(path);
         },

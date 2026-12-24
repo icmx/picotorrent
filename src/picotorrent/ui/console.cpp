@@ -5,6 +5,7 @@
 #include "models/torrentlistmodel.hpp"
 #include "torrentlistview.hpp"
 #include "../core/configuration.hpp"
+#include "../core/utils.hpp"
 
 using pt::UI::Console;
 
@@ -33,13 +34,13 @@ Console::Console(wxWindow* parent, wxWindowID id, pt::UI::Models::TorrentListMod
     this->Bind(
         wxEVT_TEXT_ENTER,
         [this](wxCommandEvent&) {
-            CreateFilter(m_input->GetValue().ToStdString());
+            CreateFilter(Utils::toStdString(m_input->GetValue().ToStdWstring()));
         });
 }
 
 void Console::SetText(std::string const& text)
 {
-    m_input->SetValue(text);
+    m_input->SetValue(Utils::toStdWString(text));
     CreateFilter(text);
 }
 
@@ -56,7 +57,7 @@ void Console::CreateFilter(std::string const& input)
 
         if (!filter && !err.empty())
         {
-            wxMessageBox(err, "Filter error", wxICON_ERROR | wxOK, GetParent());
+            wxMessageBox(Utils::toStdWString(err), "Filter error", wxICON_ERROR | wxOK, GetParent());
             return;
         }
 
@@ -64,7 +65,7 @@ void Console::CreateFilter(std::string const& input)
     }
 
     wxCommandEvent evt(ptEVT_FILTER_CHANGED);
-    evt.SetString(input);
+    evt.SetString(Utils::toStdWString(input));
 
     wxPostEvent(GetParent(), evt);
 }

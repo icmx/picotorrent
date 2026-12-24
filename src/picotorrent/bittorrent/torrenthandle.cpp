@@ -12,6 +12,14 @@ namespace lt = libtorrent;
 using pt::BitTorrent::TorrentHandle;
 using pt::BitTorrent::TorrentStatus;
 
+template <typename T>
+static std::string str(T const& hash)
+{
+    std::stringstream ss;
+    ss << hash;
+    return ss.str();
+}
+
 TorrentStatus::State getTorrentStatusState(lt::torrent_status const& ts)
 {
     bool paused = ((ts.flags & lt::torrent_flags::paused) && !(ts.flags & lt::torrent_flags::auto_managed));
@@ -277,21 +285,26 @@ void TorrentHandle::SetLabel(int id, std::string const& name, bool muted)
 
 std::unique_ptr<TorrentStatus> TorrentHandle::Update(lt::torrent_status const& ts)
 {
-    std::stringstream hash;
+    std::string infoHash;
+    std::string infoHashV1;
+    std::string infoHashV2;
+
+    if (ts.info_hashes.has_v1())
+    {
+        infoHashV1 = str(ts.info_hashes.v1);
+        infoHash = infoHashV1;
+    }
 
     if (ts.info_hashes.has_v2())
     {
-        hash << ts.info_hashes.v2;
-    }
-    else
-    {
-        hash << ts.info_hashes.v1;
+        infoHashV2 = str(ts.info_hashes.v2);
+        infoHash = infoHashV2;
     }
 
     if (!m_th->is_valid())
     {
         TorrentStatus invalid;
-        invalid.infoHash = hash.str();
+        invalid.infoHash = infoHash;
         return std::make_unique<TorrentStatus>(invalid);
     }
 
@@ -336,7 +349,9 @@ std::unique_ptr<TorrentStatus> TorrentHandle::Update(lt::torrent_status const& t
     nts.errorDetails = error_details;
     nts.eta = eta;
     nts.forced = (!(ts.flags & lt::torrent_flags::paused) && !(ts.flags & lt::torrent_flags::auto_managed));
-    nts.infoHash = hash.str();
+    nts.infoHash = infoHash;
+    nts.infoHashV1 = infoHashV1;
+    nts.infoHashV2 = infoHashV2;
     nts.labelName = m_labelName;
     nts.lastDownload = ts.last_download.time_since_epoch().count() > 0 ? std::chrono::seconds(lt::total_seconds(lt::clock_type::now() - ts.last_download)) : std::chrono::seconds(-1);
     nts.lastUpload = ts.last_upload.time_since_epoch().count() > 0 ? std::chrono::seconds(lt::total_seconds(lt::clock_type::now() - ts.last_upload)) : std::chrono::seconds(-1);

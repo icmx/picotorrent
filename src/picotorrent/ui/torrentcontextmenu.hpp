@@ -40,7 +40,6 @@ namespace UI
             ptID_QUEUE_DOWN,
             ptID_QUEUE_TOP,
             ptID_QUEUE_BOTTOM,
-            ptID_COPY_INFO_HASH,
             ptID_OPEN_IN_EXPLORER,
             ptID_FORCE_RECHECK,
             ptID_FORCE_REANNOUNCE,

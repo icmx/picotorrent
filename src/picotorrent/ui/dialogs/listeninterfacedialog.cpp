@@ -181,7 +181,7 @@ void ListenInterfaceDialog::LoadAdapters()
                     ipv4.name = ss.str();
 
                     m_adapters->Insert(
-                        ipv4.name,
+                        Utils::toStdWString(ipv4.name),
                         m_adapters->GetCount(),
                         new ClientData<NetworkAdapter>(ipv4));
 
@@ -200,7 +200,7 @@ void ListenInterfaceDialog::LoadAdapters()
                     ipv6.name = ss.str();
 
                     m_adapters->Insert(
-                        ipv6.name,
+                        Utils::toStdWString(ipv6.name),
                         m_adapters->GetCount(),
                         new ClientData<NetworkAdapter>(ipv6));
 
