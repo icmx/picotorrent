@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Paskutinis parsisiuntimas",
   "torrent_details.overview.last_upload": "Paskutinis išsiuntimas",
   "torrent_details.overview.menu.copy": "Kopijuoti",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Kopijuoti informacijos santrauką (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Kopijuoti informacijos santrauką (v2)",
   "torrent_details.overview.name": "Pavadinimas",
   "torrent_details.overview.pieces": "Dalys",
   "torrent_details.overview.private.no": "Ne",

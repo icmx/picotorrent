@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "ბოლო ჩამოტვირთვა",
   "torrent_details.overview.last_upload": "ბოლო ატვირთვა",
   "torrent_details.overview.menu.copy": "კოპირება",
+  "torrent_details.overview.menu.copy_info_hash_v1": "ჰეშ-ინფოს კოპირება (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "ჰეშ-ინფოს კოპირება (v2)",
   "torrent_details.overview.name": "სახელი",
   "torrent_details.overview.pieces": "ნაწილები",
   "torrent_details.overview.private.no": "არა",

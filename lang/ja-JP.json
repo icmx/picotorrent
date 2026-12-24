@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "最終ダウンロード",
   "torrent_details.overview.last_upload": "最終アップロード",
   "torrent_details.overview.menu.copy": "コピー",
+  "torrent_details.overview.menu.copy_info_hash_v1": "情報ハッシュをコピーする (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "情報ハッシュをコピーする (v2)",
   "torrent_details.overview.name": "名前",
   "torrent_details.overview.pieces": "ピース",
   "torrent_details.overview.private.no": "いいえ",

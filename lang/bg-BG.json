@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Последно изтегляне",
   "torrent_details.overview.last_upload": "Последно изпращане",
   "torrent_details.overview.menu.copy": "Копиране",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Копиране на отпечатък (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Копиране на отпечатък (v2)",
   "torrent_details.overview.name": "Наименование",
   "torrent_details.overview.pieces": "Дялове",
   "torrent_details.overview.private.no": "Не",

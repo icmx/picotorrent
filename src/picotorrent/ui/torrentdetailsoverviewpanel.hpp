@@ -22,6 +22,8 @@ namespace BitTorrent
 }
 namespace UI
 {
+    class InfoHashStaticText;
+
     class TorrentDetailsOverviewPanel : public wxScrolledWindow
     {
     public:
@@ -36,7 +38,7 @@ namespace UI
         wxBoxSizer* m_mainSizer;
         Widgets::PieceProgressBar* m_pieceProgress;
         wxStaticText* m_name;
-        wxStaticText* m_infoHash;
+        InfoHashStaticText* m_infoHash;
         wxStaticText* m_savePath;
         wxStaticText* m_pieces;
         wxStaticText* m_comment;

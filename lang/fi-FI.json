@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Viimeisin lataus",
   "torrent_details.overview.last_upload": "Viimeisin lähetys",
   "torrent_details.overview.menu.copy": "Kopioi",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Kopioi tarkistesumma (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Kopioi tarkistesumma (v2)",
   "torrent_details.overview.name": "Nimi",
   "torrent_details.overview.pieces": "Osat",
   "torrent_details.overview.private.no": "Ei",

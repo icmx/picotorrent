@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Poslední stažení",
   "torrent_details.overview.last_upload": "Poslední nahrání",
   "torrent_details.overview.menu.copy": "Zkopírovat",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Kopírovat hash s informacemi (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Kopírovat hash s informacemi (v2)",
   "torrent_details.overview.name": "Jméno",
   "torrent_details.overview.pieces": "Části",
   "torrent_details.overview.private.no": "Ne",

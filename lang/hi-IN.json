@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "अंतिम डाउनलोड",
   "torrent_details.overview.last_upload": "अंतिम अपलोड",
   "torrent_details.overview.menu.copy": "प्रतिलिपि",
+  "torrent_details.overview.menu.copy_info_hash_v1": "हैश कॉपी करें (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "हैश कॉपी करें (v2)",
   "torrent_details.overview.name": "नाम",
   "torrent_details.overview.pieces": "टुकड़े",
   "torrent_details.overview.private.no": "नहीं",

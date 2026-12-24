@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Ultimo download",
   "torrent_details.overview.last_upload": "Ultimo upload",
   "torrent_details.overview.menu.copy": "Copia",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Copia info hash (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Copia info hash (v2)",
   "torrent_details.overview.name": "Nome",
   "torrent_details.overview.pieces": "Segmenti",
   "torrent_details.overview.private.no": "No",

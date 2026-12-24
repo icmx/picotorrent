@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "ดาวน์โหลดล่าสุด",
   "torrent_details.overview.last_upload": "อัปโหลดล่าสุด",
   "torrent_details.overview.menu.copy": "คัดลอก",
+  "torrent_details.overview.menu.copy_info_hash_v1": "คัดลอก Info Hash (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "คัดลอก Info Hash (v2)",
   "torrent_details.overview.name": "ชื่อ",
   "torrent_details.overview.pieces": "ชิ้นส่วน",
   "torrent_details.overview.private.no": "ไม่",

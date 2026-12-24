@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "上次下載",
   "torrent_details.overview.last_upload": "上次上傳",
   "torrent_details.overview.menu.copy": "複製",
+  "torrent_details.overview.menu.copy_info_hash_v1": "複製雜湊信息 (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "複製雜湊信息 (v2)",
   "torrent_details.overview.name": "名稱",
   "torrent_details.overview.pieces": "區塊",
   "torrent_details.overview.private.no": "否",

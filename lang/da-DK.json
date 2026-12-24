@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Seneste download",
   "torrent_details.overview.last_upload": "Seneste upload",
   "torrent_details.overview.menu.copy": "Kopiér",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Kopiér info-hash (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Kopiér info-hash (v2)",
   "torrent_details.overview.name": "Navn",
   "torrent_details.overview.pieces": "Dele",
   "torrent_details.overview.private.no": "Nej",

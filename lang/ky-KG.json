@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Акыркы жүктөө",
   "torrent_details.overview.last_upload": "Акыркы таратуу",
   "torrent_details.overview.menu.copy": "Көчүрүү",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Инфо-хэшти көчүрүү (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Инфо-хэшти көчүрүү (v2)",
   "torrent_details.overview.name": "Аты",
   "torrent_details.overview.pieces": "Бөлүктөр",
   "torrent_details.overview.private.no": "Жок",

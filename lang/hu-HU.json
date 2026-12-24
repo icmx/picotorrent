@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Utolsó letöltés",
   "torrent_details.overview.last_upload": "Utolsó feltöltés",
   "torrent_details.overview.menu.copy": "Másolás",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Hash infó másolása (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Hash infó másolása (v2)",
   "torrent_details.overview.name": "Név",
   "torrent_details.overview.pieces": "Szeletek",
   "torrent_details.overview.private.no": "Nem",

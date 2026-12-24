@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Pēdējā lejupielāde",
   "torrent_details.overview.last_upload": "Pēdējā augšupielāde",
   "torrent_details.overview.menu.copy": "Kopēt",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Kopēt info hash (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Kopēt info hash (v2)",
   "torrent_details.overview.name": "Nosaukums",
   "torrent_details.overview.pieces": "Daļas",
   "torrent_details.overview.private.no": "Nē",

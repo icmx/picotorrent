@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "הורדה אחרונה",
   "torrent_details.overview.last_upload": "העלאה אחרונה",
   "torrent_details.overview.menu.copy": "העתק",
+  "torrent_details.overview.menu.copy_info_hash_v1": "העתק מידע האש (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "העתק מידע האש (v2)",
   "torrent_details.overview.name": "שם",
   "torrent_details.overview.pieces": "חלקים",
   "torrent_details.overview.private.no": "לא",

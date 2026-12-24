@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Senaste nedladdning",
   "torrent_details.overview.last_upload": "Senaste uppladdning",
   "torrent_details.overview.menu.copy": "Kopiera",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Kopiera infohash (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Kopiera infohash (v2)",
   "torrent_details.overview.name": "Namn",
   "torrent_details.overview.pieces": "Delar",
   "torrent_details.overview.private.no": "Nej",

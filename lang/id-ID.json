@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Unduh terakhir",
   "torrent_details.overview.last_upload": "Unggah terakhir",
   "torrent_details.overview.menu.copy": "Salin",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Salin info hash (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Salin info hash (v2)",
   "torrent_details.overview.name": "Nama",
   "torrent_details.overview.pieces": "Bagian",
   "torrent_details.overview.private.no": "Tidak",

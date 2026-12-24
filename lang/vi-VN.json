@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Tải xuống lần cuối",
   "torrent_details.overview.last_upload": "Tải lên lần cuối",
   "torrent_details.overview.menu.copy": "Sao chép",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Sao chép info hash (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Sao chép info hash (v2)",
   "torrent_details.overview.name": "Tên",
   "torrent_details.overview.pieces": "Mảnh",
   "torrent_details.overview.private.no": "Không",

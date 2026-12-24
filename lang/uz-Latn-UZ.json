@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Oxirgi yuklab olish",
   "torrent_details.overview.last_upload": "Oxirgi tarqatish",
   "torrent_details.overview.menu.copy": "Nusxalash",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Info-xeshni nusxalash (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Info-xeshni nusxalash (v2)",
   "torrent_details.overview.name": "Nomi",
   "torrent_details.overview.pieces": "Qismlar",
   "torrent_details.overview.private.no": "Yo‘q",

@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Siste nedlasting",
   "torrent_details.overview.last_upload": "Siste opplasting",
   "torrent_details.overview.menu.copy": "Kopier",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Kopier infosjekksum (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Kopier infosjekksum (v2)",
   "torrent_details.overview.name": "Navn",
   "torrent_details.overview.pieces": "Bruddstykker",
   "torrent_details.overview.private.no": "Nei",

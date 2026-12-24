@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Останнє завантаження",
   "torrent_details.overview.last_upload": "Остання роздача",
   "torrent_details.overview.menu.copy": "Копіювати",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Скопіювати геш (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Скопіювати геш (v2)",
   "torrent_details.overview.name": "Назва",
   "torrent_details.overview.pieces": "Частини",
   "torrent_details.overview.private.no": "Ні",

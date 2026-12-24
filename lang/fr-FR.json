@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Dernier téléchargement",
   "torrent_details.overview.last_upload": "Dernier partage",
   "torrent_details.overview.menu.copy": "Copier",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Copier les informations de hachage (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Copier les informations de hachage (v2)",
   "torrent_details.overview.name": "Nom",
   "torrent_details.overview.pieces": "Pièces",
   "torrent_details.overview.private.no": "Non",

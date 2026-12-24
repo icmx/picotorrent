@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Последняя загрузка",
   "torrent_details.overview.last_upload": "Последняя отдача",
   "torrent_details.overview.menu.copy": "Скопировать",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Скопировать хеш-сумму (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Скопировать хеш-сумму (v2)",
   "torrent_details.overview.name": "Название",
   "torrent_details.overview.pieces": "Части",
   "torrent_details.overview.private.no": "Нет",

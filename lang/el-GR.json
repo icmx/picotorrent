@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Τελευταία μεταφόρτωση",
   "torrent_details.overview.last_upload": "Τελευταία αναφόρτωση",
   "torrent_details.overview.menu.copy": "Αντιγραφή",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Αντιγραφή hash πληροφοριών (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Αντιγραφή hash πληροφοριών (v2)",
   "torrent_details.overview.name": "Όνομα",
   "torrent_details.overview.pieces": "Κομμάτια",
   "torrent_details.overview.private.no": "Όχι",

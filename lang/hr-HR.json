@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Zadnje preuzimanje",
   "torrent_details.overview.last_upload": "Zadnje slanje",
   "torrent_details.overview.menu.copy": "Kopiraj",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Kopiraj hash informaciju (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Kopiraj hash informaciju (v2)",
   "torrent_details.overview.name": "Naziv",
   "torrent_details.overview.pieces": "Djelovi",
   "torrent_details.overview.private.no": "Ne",

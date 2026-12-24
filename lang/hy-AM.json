@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Վերջին ներբեռնում",
   "torrent_details.overview.last_upload": "Վերջին վերբեռնում",
   "torrent_details.overview.menu.copy": "Պատճենել",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Պատճենել հեշ-կոդը (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Պատճենել հեշ-կոդը (v2)",
   "torrent_details.overview.name": "Անուն",
   "torrent_details.overview.pieces": "Մասեր",
   "torrent_details.overview.private.no": "Ոչ",

@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Son endirmə",
   "torrent_details.overview.last_upload": "Son yükləmə",
   "torrent_details.overview.menu.copy": "Kopyala",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Məlumat heşini kopyala (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Məlumat heşini kopyala (v2)",
   "torrent_details.overview.name": "Ad",
   "torrent_details.overview.pieces": "Hissələr",
   "torrent_details.overview.private.no": "Xeyr",

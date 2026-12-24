@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "마지막 다운로드",
   "torrent_details.overview.last_upload": "마지막 업로드",
   "torrent_details.overview.menu.copy": "복사",
+  "torrent_details.overview.menu.copy_info_hash_v1": "정보 해시 복사 (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "정보 해시 복사 (v2)",
   "torrent_details.overview.name": "이름",
   "torrent_details.overview.pieces": "조각",
   "torrent_details.overview.private.no": "아니오",

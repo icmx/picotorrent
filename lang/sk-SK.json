@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Posledné stiahnutie",
   "torrent_details.overview.last_upload": "Posledné nahranie",
   "torrent_details.overview.menu.copy": "Kopírovať",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Kopírovať hash s informáciami (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Kopírovať hash s informáciami (v2)",
   "torrent_details.overview.name": "Názov",
   "torrent_details.overview.pieces": "Časti",
   "torrent_details.overview.private.no": "Nie",

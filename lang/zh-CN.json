@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "最后下载",
   "torrent_details.overview.last_upload": "最后上传",
   "torrent_details.overview.menu.copy": "复制",
+  "torrent_details.overview.menu.copy_info_hash_v1": "复制哈希值 (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "复制哈希值 (v2)",
   "torrent_details.overview.name": "名称",
   "torrent_details.overview.pieces": "块",
   "torrent_details.overview.private.no": "否",

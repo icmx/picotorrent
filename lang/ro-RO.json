@@ -190,6 +190,8 @@
   "torrent_details.overview.last_download": "Ultima descărcare",
   "torrent_details.overview.last_upload": "Ultima urcare",
   "torrent_details.overview.menu.copy": "Copiază",
+  "torrent_details.overview.menu.copy_info_hash_v1": "Copie informația hash (v1)",
+  "torrent_details.overview.menu.copy_info_hash_v2": "Copie informația hash (v2)",
   "torrent_details.overview.name": "Nume",
   "torrent_details.overview.pieces": "Piese",
   "torrent_details.overview.private.no": "Nu",
