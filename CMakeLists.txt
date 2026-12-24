@@ -215,9 +215,11 @@ target_compile_definitions(
     -DPICO_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
     -DPICO_VERSION_MINOR=${PROJECT_VERSION_MINOR}
     -DPICO_VERSION_PATCH=${PROJECT_VERSION_PATCH}
+
+    -DwxNO_IMPLICIT_WXSTRING_ENCODING
 )
 
-target_compile_options(PicoTorrent PRIVATE /guard:cf /W4 /WX)
+target_compile_options(PicoTorrent PRIVATE /guard:cf /W4 /w14800 /WX)
 
 target_link_libraries(
     PicoTorrent
