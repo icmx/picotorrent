@@ -93,5 +93,5 @@ std::string AddTrackerDialog::GetUrl()
 
 void AddTrackerDialog::SetTier(int tier)
 {
-    m_tier->SetValue(std::to_string(tier));
+    m_tier->SetValue(std::to_wstring(tier));
 }

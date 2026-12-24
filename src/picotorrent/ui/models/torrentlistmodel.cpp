@@ -566,12 +566,12 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
             break;
         }
 
-        variant = fmt::format("{:.3f}", status.availability);
+        variant = fmt::format(L"{:.3f}", status.availability);
 
         break;
     }
     case Columns::Ratio: {
-        variant = fmt::format("{:.3f}", status.ratio);
+        variant = fmt::format(L"{:.3f}", status.ratio);
         break;
     }
     case Columns::Seeds: {

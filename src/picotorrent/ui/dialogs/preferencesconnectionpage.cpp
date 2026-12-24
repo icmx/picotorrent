@@ -132,7 +132,7 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
     {
         int row = m_listenInterfaces->GetItemCount();
         m_listenInterfaces->InsertItem(row, li.address);
-        m_listenInterfaces->SetItem(row, 1, std::to_string(li.port));
+        m_listenInterfaces->SetItem(row, 1, std::to_wstring(li.port));
         m_listenInterfaces->SetItemData(row, li.id);
     }
 
@@ -145,7 +145,7 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
             {
                 int row = m_listenInterfaces->GetItemCount();
                 m_listenInterfaces->InsertItem(row, dlg.GetAddress());
-                m_listenInterfaces->SetItem(row, 1, std::to_string(dlg.GetPort()));
+                m_listenInterfaces->SetItem(row, 1, std::to_wstring(dlg.GetPort()));
                 m_listenInterfaces->SetItemData(row, -1);
             }
         });
@@ -160,14 +160,14 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
             }
 
             std::string address = m_listenInterfaces->GetItemText(sel);
-            int port = std::atoi(m_listenInterfaces->GetItemText(sel, 1).c_str());
+            int port = wxAtoi(m_listenInterfaces->GetItemText(sel, 1));
 
             ListenInterfaceDialog dlg(this, wxID_ANY, address, port);
 
             if (dlg.ShowModal() == wxID_OK)
             {
                 m_listenInterfaces->SetItem(sel, 0, dlg.GetAddress());
-                m_listenInterfaces->SetItem(sel, 1, std::to_string(dlg.GetPort()));
+                m_listenInterfaces->SetItem(sel, 1, std::to_wstring(dlg.GetPort()));
             }
         });
 
@@ -206,7 +206,7 @@ void PreferencesConnectionPage::Save(bool* restartRequired)
         Core::Configuration::ListenInterface li;
         li.address = m_listenInterfaces->GetItemText(i, 0);
         li.id = static_cast<int>(m_listenInterfaces->GetItemData(i));
-        li.port = std::atoi(m_listenInterfaces->GetItemText(i, 1).c_str());
+        li.port = wxAtoi(m_listenInterfaces->GetItemText(i, 1));
 
         m_cfg->UpsertListenInterface(li);
     }

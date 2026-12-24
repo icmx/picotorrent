@@ -591,7 +591,7 @@ void AddTorrentDialog::ReloadTrackers()
             int row = m_trackers->GetItemCount();
 
             m_trackers->InsertItem(row, Utils::toStdWString(tracker.url));
-            m_trackers->SetItem(row, 1, std::to_string(tracker.tier));
+            m_trackers->SetItem(row, 1, std::to_wstring(tracker.tier));
         }
     }
 

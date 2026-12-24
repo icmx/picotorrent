@@ -93,7 +93,7 @@ PreferencesLabelsPage::PreferencesLabelsPage(wxWindow* parent, std::shared_ptr<C
             lbl->id = -1;
             lbl->name = name;
 
-            m_labelsList->InsertItem(row, name);
+            m_labelsList->InsertItem(row, Utils::toStdWString(name));
             m_labelsList->SetItemPtrData(row, reinterpret_cast<wxUIntPtr>(lbl));
             m_labelsList->Select(row);
         });

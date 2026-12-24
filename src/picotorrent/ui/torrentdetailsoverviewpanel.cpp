@@ -228,7 +228,7 @@ void TorrentDetailsOverviewPanel::Refresh(pt::BitTorrent::TorrentHandle* torrent
             status.pieces.count(),
             status.pieces.size()));
     m_ratio->SetLabel(
-        fmt::format("{:.3f}", status.ratio));
+        fmt::format(L"{:.3f}", status.ratio));
 
     std::wstring activityDown = i18n("torrent_details.overview.last_activity.never");
     std::wstring activityUp = i18n("torrent_details.overview.last_activity.never");

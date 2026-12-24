@@ -76,7 +76,7 @@ ListenInterfaceDialog::ListenInterfaceDialog(wxWindow* parent, wxWindowID id, st
 
     if (port > 0)
     {
-        m_port->SetValue(std::to_string(port));
+        m_port->SetValue(std::to_wstring(port));
     }
 
     ok->Enable(false);
@@ -106,7 +106,7 @@ std::string ListenInterfaceDialog::GetAddress()
 
 int ListenInterfaceDialog::GetPort()
 {
-    return std::atoi(m_port->GetValue().c_str());
+    return wxAtoi(m_port->GetValue());
 }
 
 void ListenInterfaceDialog::LoadAdapters()

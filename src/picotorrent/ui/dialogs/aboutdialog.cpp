@@ -32,17 +32,17 @@ AboutDialog::AboutDialog(wxWindow* parent, wxWindowID id)
     lv->AppendColumn(i18n("about_dialog.column.version"), wxLIST_FORMAT_LEFT, FromDIP(80));
     lv->AppendColumn(i18n("about_dialog.column.commitish"), wxLIST_FORMAT_LEFT, FromDIP(80));
 
-    std::stringstream boostVersion;
+    std::wstringstream boostVersion;
     boostVersion << BOOST_VERSION / 100000 << "."
                  << BOOST_VERSION / 100 % 1000 << "."
                  << BOOST_VERSION % 100;
 
-    std::stringstream fmtVersion;
+    std::wstringstream fmtVersion;
     fmtVersion << FMT_VERSION / 10000 << "."
                << FMT_VERSION % 10000 / 100 << "."
                << FMT_VERSION % 100;
 
-    std::stringstream nljson;
+    std::wstringstream nljson;
     nljson << NLOHMANN_JSON_VERSION_MAJOR << "."
            << NLOHMANN_JSON_VERSION_MINOR << "."
            << NLOHMANN_JSON_VERSION_PATCH;
@@ -59,20 +59,20 @@ AboutDialog::AboutDialog(wxWindow* parent, wxWindowID id)
     lv->SetItem(lv->GetItemCount() - 1, 1, nljson.str());
     lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
-    lv->InsertItem(lv->GetItemCount(), OPENSSL_VERSION_TEXT);
+    lv->InsertItem(lv->GetItemCount(), wxASCII_STR(OPENSSL_VERSION_TEXT));
     lv->SetItem(lv->GetItemCount() - 1, 1, EmptyLabel);
     lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
     lv->InsertItem(lv->GetItemCount(), L"PicoTorrent");
-    lv->SetItem(lv->GetItemCount() - 1, 1, BuildInfo::semver());
-    lv->SetItem(lv->GetItemCount() - 1, 2, BuildInfo::commitish());
+    lv->SetItem(lv->GetItemCount() - 1, 1, wxASCII_STR(BuildInfo::semver()));
+    lv->SetItem(lv->GetItemCount() - 1, 2, wxASCII_STR(BuildInfo::commitish()));
 
     lv->InsertItem(lv->GetItemCount(), L"Rasterbar-libtorrent");
-    lv->SetItem(lv->GetItemCount() - 1, 1, LIBTORRENT_VERSION);
+    lv->SetItem(lv->GetItemCount() - 1, 1, wxASCII_STR(LIBTORRENT_VERSION));
     lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
     lv->InsertItem(lv->GetItemCount(), L"SQLite");
-    lv->SetItem(lv->GetItemCount() - 1, 1, SQLITE_VERSION);
+    lv->SetItem(lv->GetItemCount() - 1, 1, wxASCII_STR(SQLITE_VERSION));
     lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
     lv->InsertItem(lv->GetItemCount(), L"wxWidgets");
