@@ -70,13 +70,13 @@ PreferencesProxyPage::PreferencesProxyPage(wxWindow* parent, std::shared_ptr<Con
     }
 
     if (auto proxyHost = m_cfg->Get<std::string>("libtorrent.proxy_host"))
-        m_host->SetValue(Utils::toStdWString(proxyHost.value()));
+        m_host->SetValue(Utils::toStdWString(*proxyHost));
     if (auto proxyPort = m_cfg->Get<int>("libtorrent.proxy_port"))
-        m_port->SetValue(std::to_wstring(proxyPort.value()));
+        m_port->SetValue(std::to_wstring(*proxyPort));
     if (auto proxyUsername = m_cfg->Get<std::string>("libtorrent.proxy_username"))
-        m_username->SetValue(Utils::toStdWString(proxyUsername.value()));
+        m_username->SetValue(Utils::toStdWString(*proxyUsername));
     if (auto proxyPassword = m_cfg->Get<std::string>("libtorrent.proxy_password"))
-        m_password->SetValue(Utils::toStdWString(proxyPassword.value()));
+        m_password->SetValue(Utils::toStdWString(*proxyPassword));
 
     m_proxyHostnames->SetValue(m_cfg->Get<bool>("libtorrent.proxy_hostnames").value());
     m_proxyPeers->SetValue(m_cfg->Get<bool>("libtorrent.proxy_peers").value());
