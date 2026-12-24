@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "निर्यात किए गए चुंबक लिंक",
   "torrent_list.export_magnet_links_dialog.title": "चुंबक लिंक",
   "torrent_list.export_torrent_files_dialog.title": "स्थान का चयन करें",
-  "torrent_list.menu.copy_info_hash": "हैश कॉपी करें",
   "torrent_list.menu.export.magnet_links": "चुंबक लिंक",
   "torrent_list.menu.export.title": "निर्यात करें",
   "torrent_list.menu.export.torrent_files": "टॉरन्ट फ़ाइल(एँ)",

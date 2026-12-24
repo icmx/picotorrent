@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "Exporterade magnetlänk(ar)",
   "torrent_list.export_magnet_links_dialog.title": "Magnetlänk(ar)",
   "torrent_list.export_torrent_files_dialog.title": "Välj destination",
-  "torrent_list.menu.copy_info_hash": "Kopiera infohash",
   "torrent_list.menu.export.magnet_links": "Magnetlänk(ar)",
   "torrent_list.menu.export.title": "Exportera",
   "torrent_list.menu.export.torrent_files": "Torrentfil(er)",

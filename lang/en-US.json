@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "Exported magnet link(s)",
   "torrent_list.export_magnet_links_dialog.title": "Magnet link(s)",
   "torrent_list.export_torrent_files_dialog.title": "Select destination",
-  "torrent_list.menu.copy_info_hash": "Copy info hash",
   "torrent_list.menu.export.magnet_links": "Magnet link(s)",
   "torrent_list.menu.export.title": "Export",
   "torrent_list.menu.export.torrent_files": "Torrent file(s)",

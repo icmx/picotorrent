@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "Արտահանված magnet հղում(ներ)",
   "torrent_list.export_magnet_links_dialog.title": "Magnet հղում(ներ)",
   "torrent_list.export_torrent_files_dialog.title": "Ընտրեք նպատակակետը",
-  "torrent_list.menu.copy_info_hash": "Պատճենել հեշ-կոդը",
   "torrent_list.menu.export.magnet_links": "Magnet հղում(ներ)",
   "torrent_list.menu.export.title": "Արտահանել",
   "torrent_list.menu.export.torrent_files": "Տոռենտ նիշք(եր)",

@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "导出磁力链接",
   "torrent_list.export_magnet_links_dialog.title": "磁力链接",
   "torrent_list.export_torrent_files_dialog.title": "选择目标",
-  "torrent_list.menu.copy_info_hash": "复制哈希值",
   "torrent_list.menu.export.magnet_links": "磁力链接",
   "torrent_list.menu.export.title": "导出",
   "torrent_list.menu.export.torrent_files": "种子文件",

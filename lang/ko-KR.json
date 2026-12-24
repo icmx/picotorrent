@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "내보낸 마그넷 링크",
   "torrent_list.export_magnet_links_dialog.title": "마그넷 링크",
   "torrent_list.export_torrent_files_dialog.title": "목적지 선택",
-  "torrent_list.menu.copy_info_hash": "정보 해시 복사",
   "torrent_list.menu.export.magnet_links": "마그넷 링크",
   "torrent_list.menu.export.title": "내보내기",
   "torrent_list.menu.export.torrent_files": "토렌트 파일",

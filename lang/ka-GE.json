@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "ექსპორტირებული მაგნიტური ბმულ(ებ)ი",
   "torrent_list.export_magnet_links_dialog.title": "მაგნიტური ბმულ(ებ)ი",
   "torrent_list.export_torrent_files_dialog.title": "აირჩიეთ მდებარეობა",
-  "torrent_list.menu.copy_info_hash": "ჰეშ-ინფოს კოპირება",
   "torrent_list.menu.export.magnet_links": "მაგნიტური ბმულ(ებ)ი",
   "torrent_list.menu.export.title": "ექსპორტი",
   "torrent_list.menu.export.torrent_files": "ტორენტ-ფაილ(ებ)ი",

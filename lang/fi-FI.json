@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "Viedyt magnet-linkit",
   "torrent_list.export_magnet_links_dialog.title": "Magnet-linkki",
   "torrent_list.export_torrent_files_dialog.title": "Valitse kohde",
-  "torrent_list.menu.copy_info_hash": "Kopioi tarkistesumma",
   "torrent_list.menu.export.magnet_links": "Magnet-linkki",
   "torrent_list.menu.export.title": "Vie",
   "torrent_list.menu.export.torrent_files": "Torrent-tiedosto(t)",

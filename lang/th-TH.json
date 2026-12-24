@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "ลิงก์ Magnet ที่ส่งออก",
   "torrent_list.export_magnet_links_dialog.title": "ลิงก์ Magnet",
   "torrent_list.export_torrent_files_dialog.title": "เลือกปลายทาง",
-  "torrent_list.menu.copy_info_hash": "คัดลอก Info Hash",
   "torrent_list.menu.export.magnet_links": "ลิงก์ Magnet",
   "torrent_list.menu.export.title": "ส่งออก",
   "torrent_list.menu.export.torrent_files": "ไฟล์ทอร์เรนต์",

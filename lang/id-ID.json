@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "Tautan magnet yang diekspor",
   "torrent_list.export_magnet_links_dialog.title": "Tautan magnet",
   "torrent_list.export_torrent_files_dialog.title": "Pilih tujuan",
-  "torrent_list.menu.copy_info_hash": "Salin info hash",
   "torrent_list.menu.export.magnet_links": "Tautan magnet",
   "torrent_list.menu.export.title": "Ekspor",
   "torrent_list.menu.export.torrent_files": "Berkas torrent",

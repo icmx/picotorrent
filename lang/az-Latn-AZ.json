@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "İxrac edilmiş maqnit keçid(lər)i",
   "torrent_list.export_magnet_links_dialog.title": "Maqnit keçid(lər)i",
   "torrent_list.export_torrent_files_dialog.title": "Hədəf qovluğu seç",
-  "torrent_list.menu.copy_info_hash": "Məlumat heşini kopyala",
   "torrent_list.menu.export.magnet_links": "Maqnit keçid(lər)i",
   "torrent_list.menu.export.title": "İxrac et",
   "torrent_list.menu.export.torrent_files": "Torrent fayl(lar)ı",

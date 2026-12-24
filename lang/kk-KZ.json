@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "Экспортталған магнет сілтеме(лер)",
   "torrent_list.export_magnet_links_dialog.title": "Магнет сілтеме(лер)",
   "torrent_list.export_torrent_files_dialog.title": "Мақсатты орынды таңдау",
-  "torrent_list.menu.copy_info_hash": "Инфо-хэшті көшіру",
   "torrent_list.menu.export.magnet_links": "Магнет сілтеме(лер)",
   "torrent_list.menu.export.title": "Экспорттау",
   "torrent_list.menu.export.torrent_files": "Торрент файл(дар)",

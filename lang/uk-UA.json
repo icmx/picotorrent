@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "Експортовані magnet-посилання",
   "torrent_list.export_magnet_links_dialog.title": "Magnet-посилання",
   "torrent_list.export_torrent_files_dialog.title": "Оберіть шлях",
-  "torrent_list.menu.copy_info_hash": "Скопіювати геш",
   "torrent_list.menu.export.magnet_links": "Magnet-посилання",
   "torrent_list.menu.export.title": "Експортувати",
   "torrent_list.menu.export.torrent_files": "Торрент-файл(и)",

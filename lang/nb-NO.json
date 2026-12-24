@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "Eksporterte magnetlenke(r)",
   "torrent_list.export_magnet_links_dialog.title": "Magnetlenke(r)",
   "torrent_list.export_torrent_files_dialog.title": "Velg mål",
-  "torrent_list.menu.copy_info_hash": "Kopier infosjekksum",
   "torrent_list.menu.export.magnet_links": "Magnetlenke(r)",
   "torrent_list.menu.export.title": "Eksporter",
   "torrent_list.menu.export.torrent_files": "Torrentfil(er)",

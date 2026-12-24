@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "Enllaç(os) magnètic(s) exportat(s)",
   "torrent_list.export_magnet_links_dialog.title": "Enllaç(os) magnètic(s)",
   "torrent_list.export_torrent_files_dialog.title": "Selecciona la destinació",
-  "torrent_list.menu.copy_info_hash": "Copia la informació hash",
   "torrent_list.menu.export.magnet_links": "Enllaç(os) magnètic(s)",
   "torrent_list.menu.export.title": "Exporta",
   "torrent_list.menu.export.torrent_files": "Fitxer(s) torrent",

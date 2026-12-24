@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "Link-uri magnet exportate",
   "torrent_list.export_magnet_links_dialog.title": "Link-uri magnet",
   "torrent_list.export_torrent_files_dialog.title": "Alege destinația",
-  "torrent_list.menu.copy_info_hash": "Copie informația hash",
   "torrent_list.menu.export.magnet_links": "Link-uri magnet",
   "torrent_list.menu.export.title": "Exportă",
   "torrent_list.menu.export.torrent_files": "Fișier(e) torrent",

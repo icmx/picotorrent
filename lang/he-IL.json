@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "קישור/י מגנט שיוצאו",
   "torrent_list.export_magnet_links_dialog.title": "קישור/י מגנט",
   "torrent_list.export_torrent_files_dialog.title": "בחר יעד",
-  "torrent_list.menu.copy_info_hash": "העתק מידע האש",
   "torrent_list.menu.export.magnet_links": "קישור/י מגנט",
   "torrent_list.menu.export.title": "ייצא",
   "torrent_list.menu.export.torrent_files": "קובץ/י טורנט",

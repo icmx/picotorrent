@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "Geëxporteerde magnetlinks",
   "torrent_list.export_magnet_links_dialog.title": "Magnet link(s)",
   "torrent_list.export_torrent_files_dialog.title": "Selecteer doelmap",
-  "torrent_list.menu.copy_info_hash": "Info-hash kopiëren",
   "torrent_list.menu.export.magnet_links": "Magnet link(s)",
   "torrent_list.menu.export.title": "Exporteren",
   "torrent_list.menu.export.torrent_files": "Torrentbestand(en)",

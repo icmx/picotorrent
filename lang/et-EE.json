@@ -248,7 +248,6 @@
   "torrent_list.export_magnet_links_dialog.description": "Eksporditud magneti lingid",
   "torrent_list.export_magnet_links_dialog.title": "Magneti link/lingid",
   "torrent_list.export_torrent_files_dialog.title": "Vali sihtkoht",
-  "torrent_list.menu.copy_info_hash": "Kopeeri info räsi",
   "torrent_list.menu.export.magnet_links": "Magneti link/lingid",
   "torrent_list.menu.export.title": "Ekspordi",
   "torrent_list.menu.export.torrent_files": "Torrenti fail(id)",
