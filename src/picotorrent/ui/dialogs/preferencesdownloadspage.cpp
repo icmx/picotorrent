@@ -16,11 +16,11 @@ PreferencesDownloadsPage::PreferencesDownloadsPage(wxWindow* parent, std::shared
     wxStaticBoxSizer* transfersSizer = new wxStaticBoxSizer(wxVERTICAL, this, i18n("preferences_dialog.downloads.transfers.title"));
     wxFlexGridSizer* transfersGrid = new wxFlexGridSizer(2, 10, 10);
 
-    m_savePathCtrl = new wxDirPickerCtrl(transfersSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDirSelectorPromptStr, wxDefaultPosition, wxDefaultSize, wxDIRP_DEFAULT_STYLE | wxDIRP_SMALL);
+    m_savePathCtrl = new wxDirPickerCtrl(transfersSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxASCII_STR(wxDirSelectorPromptStr), wxDefaultPosition, wxDefaultSize, wxDIRP_DEFAULT_STYLE | wxDIRP_SMALL);
     m_savePathCtrl->SetPath(Utils::toStdWString(m_cfg->Get<std::string>("default_save_path").value()));
 
     m_moveCompletedEnabled = new wxCheckBox(transfersSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.downloads.transfers.move_completed"));
-    m_moveCompletedPathCtrl = new wxDirPickerCtrl(transfersSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDirSelectorPromptStr, wxDefaultPosition, wxDefaultSize, wxDIRP_DEFAULT_STYLE | wxDIRP_SMALL);
+    m_moveCompletedPathCtrl = new wxDirPickerCtrl(transfersSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxASCII_STR(wxDirSelectorPromptStr), wxDefaultPosition, wxDefaultSize, wxDIRP_DEFAULT_STYLE | wxDIRP_SMALL);
     m_moveCompletedOnlyFromDefault = new wxCheckBox(transfersSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.downloads.transfers.move_only_from_default"));
     m_pauseLowDiskSpace = new wxCheckBox(transfersSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.downloads.transfers.pause_on_low_disk_space"));
     m_pauseLowDiskSpace->SetValue(cfg->Get<bool>("pause_on_low_disk_space").value());
@@ -72,10 +72,10 @@ PreferencesDownloadsPage::PreferencesDownloadsPage(wxWindow* parent, std::shared
     transferLimitsGrid->AddGrowableCol(1, 1);
     transferLimitsGrid->Add(m_enableDownloadLimit, 0, wxALIGN_CENTER_VERTICAL);
     transferLimitsGrid->Add(m_downloadLimit, 0, wxALIGN_RIGHT);
-    transferLimitsGrid->Add(new wxStaticText(limitsSizer->GetStaticBox(), wxID_ANY, "KB/s"), 0, wxALIGN_CENTER_VERTICAL);
+    transferLimitsGrid->Add(new wxStaticText(limitsSizer->GetStaticBox(), wxID_ANY, L"KB/s"), 0, wxALIGN_CENTER_VERTICAL);
     transferLimitsGrid->Add(m_enableUploadLimit, 0, wxALIGN_CENTER_VERTICAL);
     transferLimitsGrid->Add(m_uploadLimit, 0, wxALIGN_RIGHT);
-    transferLimitsGrid->Add(new wxStaticText(limitsSizer->GetStaticBox(), wxID_ANY, "KB/s"), 0, wxALIGN_CENTER_VERTICAL);
+    transferLimitsGrid->Add(new wxStaticText(limitsSizer->GetStaticBox(), wxID_ANY, L"KB/s"), 0, wxALIGN_CENTER_VERTICAL);
 
     /* Active limits */
     wxFlexGridSizer* activeLimitsGrid = new wxFlexGridSizer(2, 10, 10);

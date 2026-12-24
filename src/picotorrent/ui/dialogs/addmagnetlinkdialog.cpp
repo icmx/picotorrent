@@ -51,9 +51,9 @@ AddMagnetLinkDialog::AddMagnetLinkDialog(wxWindow* parent, wxWindowID id)
 
                 if (IsMagnetLinkOrInfoHash(Utils::toStdString(d.ToStdWstring())))
                 {
-                    if (!d.EndsWith("\n"))
+                    if (!d.EndsWith(L"\n"))
                     {
-                        d = d + "\n";
+                        d = d + L"\n";
                     }
 
                     m_links->SetValue(d);

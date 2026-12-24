@@ -47,15 +47,15 @@ AboutDialog::AboutDialog(wxWindow* parent, wxWindowID id)
            << NLOHMANN_JSON_VERSION_MINOR << "."
            << NLOHMANN_JSON_VERSION_PATCH;
 
-    lv->InsertItem(lv->GetItemCount(), "Boost");
+    lv->InsertItem(lv->GetItemCount(), L"Boost");
     lv->SetItem(lv->GetItemCount() - 1, 1, boostVersion.str());
     lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
-    lv->InsertItem(lv->GetItemCount(), "fmt");
+    lv->InsertItem(lv->GetItemCount(), L"fmt");
     lv->SetItem(lv->GetItemCount() - 1, 1, fmtVersion.str());
     lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
-    lv->InsertItem(lv->GetItemCount(), "nlohmann-json");
+    lv->InsertItem(lv->GetItemCount(), L"nlohmann-json");
     lv->SetItem(lv->GetItemCount() - 1, 1, nljson.str());
     lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
@@ -63,19 +63,19 @@ AboutDialog::AboutDialog(wxWindow* parent, wxWindowID id)
     lv->SetItem(lv->GetItemCount() - 1, 1, EmptyLabel);
     lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
-    lv->InsertItem(lv->GetItemCount(), "PicoTorrent");
+    lv->InsertItem(lv->GetItemCount(), L"PicoTorrent");
     lv->SetItem(lv->GetItemCount() - 1, 1, BuildInfo::semver());
     lv->SetItem(lv->GetItemCount() - 1, 2, BuildInfo::commitish());
 
-    lv->InsertItem(lv->GetItemCount(), "Rasterbar-libtorrent");
+    lv->InsertItem(lv->GetItemCount(), L"Rasterbar-libtorrent");
     lv->SetItem(lv->GetItemCount() - 1, 1, LIBTORRENT_VERSION);
     lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
-    lv->InsertItem(lv->GetItemCount(), "SQLite");
+    lv->InsertItem(lv->GetItemCount(), L"SQLite");
     lv->SetItem(lv->GetItemCount() - 1, 1, SQLITE_VERSION);
     lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
-    lv->InsertItem(lv->GetItemCount(), "wxWidgets");
+    lv->InsertItem(lv->GetItemCount(), L"wxWidgets");
     lv->SetItem(lv->GetItemCount() - 1, 1, wxVERSION_NUM_DOT_STRING_T);
     lv->SetItem(lv->GetItemCount() - 1, 2, EmptyLabel);
 
@@ -85,7 +85,7 @@ AboutDialog::AboutDialog(wxWindow* parent, wxWindowID id)
     auto footerSizer = new wxBoxSizer(wxHORIZONTAL);
     footerSizer->Add(new wxStaticText(this, wxID_ANY, i18n("about_dialog.copyright")));
     footerSizer->AddStretchSpacer();
-    footerSizer->Add(new wxHyperlinkCtrl(this, wxID_ANY, "https://github.com/icmx/picotorrent", "https://github.com/icmx/picotorrent"));
+    footerSizer->Add(new wxHyperlinkCtrl(this, wxID_ANY, L"https://github.com/icmx/picotorrent", L"https://github.com/icmx/picotorrent"));
 
     auto border = FromDIP(11);
     auto sizer = new wxBoxSizer(wxVERTICAL);

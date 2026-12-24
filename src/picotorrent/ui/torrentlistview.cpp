@@ -11,7 +11,7 @@ using pt::UI::TorrentListView;
 using pt::UI::Models::TorrentListModel;
 
 TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models::TorrentListModel* model)
-    : wxDataViewCtrl(parent, id, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE, wxDefaultValidator, "TorrentListView"),
+    : wxDataViewCtrl(parent, id, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE, wxDefaultValidator, L"TorrentListView"),
       m_model(model)
 {
     this->AssociateModel(m_model);

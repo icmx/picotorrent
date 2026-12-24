@@ -17,7 +17,7 @@ static const int MaxTierLength = 3;
 AddTrackerDialog::AddTrackerDialog(wxWindow* parent, wxWindowID id)
     : wxDialog(parent, id, i18n("add_tracker_dialog.title"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
       m_url(new wxTextCtrl(this, wxID_ANY)),
-      m_tier(new wxTextCtrl(this, wxID_ANY, "1", wxDefaultPosition, wxSize(parent->FromDIP(30), -1), wxTE_RIGHT))
+      m_tier(new wxTextCtrl(this, wxID_ANY, L"1", wxDefaultPosition, wxSize(parent->FromDIP(30), -1), wxTE_RIGHT))
 {
     m_tier->SetValidator(wxTextValidator(wxFILTER_DIGITS));
     m_tier->SetMaxLength(MaxTierLength);

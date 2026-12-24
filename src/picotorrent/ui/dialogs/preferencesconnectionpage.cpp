@@ -37,9 +37,9 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
     m_listenInterfaces->AppendColumn(i18n("preferences_dialog.connection.listen_interface.column.port"), wxLIST_FORMAT_RIGHT);
 
     auto buttonSizer = new wxBoxSizer(wxVERTICAL);
-    auto addInterface = new wxButton(listenSizer->GetStaticBox(), wxID_ANY, "+");
+    auto addInterface = new wxButton(listenSizer->GetStaticBox(), wxID_ANY, L"+");
     auto editInterface = new wxButton(listenSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.connection.listen_interface.edit"));
-    auto removeInterface = new wxButton(listenSizer->GetStaticBox(), wxID_ANY, "-");
+    auto removeInterface = new wxButton(listenSizer->GetStaticBox(), wxID_ANY, L"-");
     buttonSizer->Add(addInterface);
     buttonSizer->Add(editInterface);
     buttonSizer->Add(removeInterface);
@@ -107,7 +107,7 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
     m_filterBrowse->Bind(
         wxEVT_BUTTON,
         [this](wxCommandEvent&) {
-            wxFileDialog ofd(this, i18n("preferences_dialog.connection.ip_filter.select_file"), "", "", i18n("preferences_dialog.connection.ip_filter.file_types"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+            wxFileDialog ofd(this, i18n("preferences_dialog.connection.ip_filter.select_file"), L"", L"", i18n("preferences_dialog.connection.ip_filter.file_types"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
             if (ofd.ShowModal() != wxID_OK)
             {
                 return;

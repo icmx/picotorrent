@@ -161,7 +161,7 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
     m_create->Disable();
     m_create->SetDefault();
 
-    buttonsSizer->Add(new wxHyperlinkCtrl(this, wxID_ANY, i18n("create_torrent_dialog.help_link"), "https://github.com/icmx/picotorrent/blob/master/docs/creating-torrents.md"), 0, wxALIGN_CENTER_VERTICAL);
+    buttonsSizer->Add(new wxHyperlinkCtrl(this, wxID_ANY, i18n("create_torrent_dialog.help_link"), L"https://github.com/icmx/picotorrent/blob/master/docs/creating-torrents.md"), 0, wxALIGN_CENTER_VERTICAL);
     buttonsSizer->AddStretchSpacer();
     buttonsSizer->Add(m_create);
     buttonsSizer->AddSpacer(FromDIP(7));
@@ -194,7 +194,7 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
                    this->SetEnabledState(true);
 
                    std::string err = evt.GetPayload<std::string>();
-                   wxMessageBox(Utils::toStdWString(err), "PicoTorrent", wxICON_ERROR, this);
+                   wxMessageBox(Utils::toStdWString(err), L"PicoTorrent", wxICON_ERROR, this);
 
                    m_status->SetLabel(fmt::format(i18n("create_torrent_dialog.status.title"), Utils::toStdWString(err)));
                });
@@ -211,7 +211,7 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
                        wxEmptyString,
                        wxEmptyString,
                        wxEmptyString,
-                       "Torrent file (*.torrent)|*.torrent",
+                       L"Torrent file (*.torrent)|*.torrent",
                        wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 
                    if (save.ShowModal() != wxID_OK)
@@ -385,7 +385,7 @@ void CreateTorrentDialog::OnCreateTorrent(wxCommandEvent&)
 
     if (!fs::exists(p))
     {
-        wxMessageBox(i18n("create_torrent_dialog.path_not_found"), "PicoTorrent", wxICON_WARNING, this);
+        wxMessageBox(i18n("create_torrent_dialog.path_not_found"), L"PicoTorrent", wxICON_WARNING, this);
         m_path->SetFocus();
         return;
     }

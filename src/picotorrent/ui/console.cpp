@@ -57,7 +57,7 @@ void Console::CreateFilter(std::string const& input)
 
         if (!filter && !err.empty())
         {
-            wxMessageBox(Utils::toStdWString(err), "Filter error", wxICON_ERROR | wxOK, GetParent());
+            wxMessageBox(Utils::toStdWString(err), L"Filter error", wxICON_ERROR | wxOK, GetParent());
             return;
         }
 

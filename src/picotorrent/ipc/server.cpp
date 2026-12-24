@@ -8,7 +8,7 @@ using pt::IPC::Server;
 Server::Server(pt::UI::MainFrame* mainFrame)
     : m_frame(mainFrame)
 {
-    Create("PicoTorrent");
+    Create(L"PicoTorrent");
 }
 
 Server::~Server()
@@ -17,7 +17,7 @@ Server::~Server()
 
 wxConnectionBase* Server::OnAcceptConnection(const wxString& topic)
 {
-    if (topic == "ApplicationOptions")
+    if (topic == L"ApplicationOptions")
     {
         return new ApplicationOptionsConnection(m_frame);
     }

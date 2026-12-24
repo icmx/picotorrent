@@ -7,7 +7,7 @@ using pt::UI::TorrentFileListView;
 using pt::UI::Models::FileStorageModel;
 
 TorrentFileListView::TorrentFileListView(wxWindow* parent, wxWindowID id)
-    : wxDataViewCtrl(parent, id, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE, wxDefaultValidator, "TorrentFileListView")
+    : wxDataViewCtrl(parent, id, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE, wxDefaultValidator, L"TorrentFileListView")
 {
     auto nameCol = AppendIconTextColumn(
         i18n("file_list.column.name"),
