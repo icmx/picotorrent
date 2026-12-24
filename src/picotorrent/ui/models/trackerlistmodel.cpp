@@ -8,6 +8,7 @@
 #include "../../bittorrent//torrenthandle.hpp"
 #include "../../bittorrent//torrentstatus.hpp"
 #include "../../core//utils.hpp"
+#include "../formatting.hpp"
 #include "../translator.hpp"
 
 namespace lt = libtorrent;
@@ -303,7 +304,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
             break;
         }
         case ListItemStatus::unknown: {
-            variant = "-";
+            variant = EmptyLabel;
             break;
         }
         case ListItemStatus::updating: {
@@ -325,7 +326,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 
         variant = li->numDownloaded >= 0
                       ? std::to_wstring(li->numDownloaded)
-                      : L"-";
+                      : EmptyLabel;
         break;
     }
     case Column::NumLeeches: {
@@ -336,7 +337,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 
         variant = li->numLeeches >= 0
                       ? std::to_wstring(li->numLeeches)
-                      : L"-";
+                      : EmptyLabel;
         break;
     }
     case Column::NumSeeds: {
@@ -347,7 +348,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 
         variant = li->numSeeds >= 0
                       ? std::to_wstring(li->numSeeds)
-                      : L"-";
+                      : EmptyLabel;
         break;
     }
     case Column::Fails: {
@@ -359,7 +360,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 
         if (li->fails == 0)
         {
-            variant = "-";
+            variant = EmptyLabel;
             break;
         }
 
@@ -385,7 +386,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 
         if (li->status == ListItemStatus::updating || li->nextAnnounce.count() <= 0)
         {
-            variant = "-";
+            variant = EmptyLabel;
             break;
         }
 

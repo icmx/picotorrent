@@ -16,10 +16,9 @@
 #include "translator.hpp"
 #include "widgets/pieceprogressbar.hpp"
 
+using pt::UI::EmptyLabel;
 using pt::UI::InfoHashStaticText;
 using pt::UI::TorrentDetailsOverviewPanel;
-
-static const char* EmptyLabel = "-";
 
 static wxStaticText* BoldLabel(wxWindow* parent, wxWindowID id, wxString const& text)
 {

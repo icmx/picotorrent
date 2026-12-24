@@ -168,7 +168,7 @@ void PeerListModel::GetValueByRow(wxVariant& variant, unsigned int row, unsigned
     case Column::DownloadRate: {
         if (peer.payload_down_speed <= 0)
         {
-            variant = "-";
+            variant = EmptyLabel;
         }
         else
         {
@@ -182,7 +182,7 @@ void PeerListModel::GetValueByRow(wxVariant& variant, unsigned int row, unsigned
     case Column::UploadRate: {
         if (peer.payload_up_speed <= 0)
         {
-            variant = "-";
+            variant = EmptyLabel;
         }
         else
         {

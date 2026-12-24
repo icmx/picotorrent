@@ -390,7 +390,7 @@ wxString AddTorrentDialog::GetTorrentDisplaySize(libtorrent::add_torrent_params 
         return UI::FormatFileSize(params.ti->total_size());
     }
 
-    return "-";
+    return EmptyLabel;
 }
 
 wxString AddTorrentDialog::GetTorrentDisplayInfoHash(libtorrent::add_torrent_params const& params)
@@ -399,7 +399,7 @@ wxString AddTorrentDialog::GetTorrentDisplayInfoHash(libtorrent::add_torrent_par
 
     if (hashes.empty())
     {
-        return "-";
+        return EmptyLabel;
     }
 
     return hashes;
@@ -412,7 +412,7 @@ wxString AddTorrentDialog::GetTorrentDisplayComment(libtorrent::add_torrent_para
         return params.ti->comment();
     }
 
-    return "-";
+    return EmptyLabel;
 }
 
 void AddTorrentDialog::Load()
@@ -595,7 +595,7 @@ void AddTorrentDialog::ReloadTrackers()
         }
 
         m_trackers->InsertItem(row, Utils::toStdWString(m_params.trackers.at(i)));
-        m_trackers->SetItem(row, 1, tier >= 0 ? std::to_string(tier) : "-");
+        m_trackers->SetItem(row, 1, tier >= 0 ? std::to_wstring(tier) : EmptyLabel);
     }
 
     m_trackers->Thaw();
