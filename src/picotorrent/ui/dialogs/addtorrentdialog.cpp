@@ -482,7 +482,14 @@ void AddTorrentDialog::OnAddTracker(wxCommandEvent&)
         return;
     }
 
-    m_params.trackers.push_back(dlg.GetUrl());
+    std::string url = dlg.GetUrl();
+
+    if (url.empty())
+    {
+        return;
+    }
+
+    m_params.trackers.push_back(url);
     m_params.tracker_tiers.push_back(dlg.GetTier());
 
     ReloadTrackers();
