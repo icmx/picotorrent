@@ -92,6 +92,10 @@ std::vector<libtorrent::add_torrent_params> AddMagnetLinkDialog::GetParams()
             case 40:
                 token = "magnet:?xt=urn:btih:" + token;
                 break;
+            case 64:
+                // 1220 marks a SHA-256 hash
+                token = "magnet:?xt=urn:btmh:1220" + token;
+                break;
             case 68:
                 token = "magnet:?xt=urn:btmh:" + token;
                 break;
@@ -116,7 +120,7 @@ std::vector<libtorrent::add_torrent_params> AddMagnetLinkDialog::GetParams()
 bool AddMagnetLinkDialog::IsMagnetLinkOrInfoHash(wxString const& str)
 {
     std::regex infoHashV1("[a-fA-F\\d]{40}", std::regex_constants::icase);
-    std::regex infoHashV2("[a-fA-F\\d]{68}", std::regex_constants::icase);
+    std::regex infoHashV2("(1220)?[a-fA-F\\d]{64}", std::regex_constants::icase);
 
     if (std::regex_match(str.ToStdString(), infoHashV1) || std::regex_match(str.ToStdString(), infoHashV2))
     {
