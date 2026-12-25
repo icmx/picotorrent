@@ -1,8 +1,5 @@
 build/
 CMakeUserPresets.json
-src/installer/bin
-src/installer/obj
-tools
 [D|d]ebug
 [R|r]elease
 
