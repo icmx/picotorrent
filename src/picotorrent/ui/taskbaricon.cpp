@@ -18,7 +18,7 @@ void TaskBarIcon::Hide()
 
 void TaskBarIcon::Show()
 {
-    SetIcon(m_icon, "PicoTorrent");
+    SetIcon(m_icon, L"PicoTorrent");
 }
 
 wxMenu* TaskBarIcon::CreatePopupMenu()

@@ -18,7 +18,7 @@ ApplicationOptionsConnection::ApplicationOptionsConnection(pt::UI::MainFrame* fr
 
 bool ApplicationOptionsConnection::OnExecute(const wxString&, const void* data, size_t size, wxIPCFormat format)
 {
-    std::string textData = Utils::toStdString(GetTextFromData(data, size, format).ToStdWstring());
+    std::string textData = Utils::toStdString(GetTextFromData(data, size, format));
 
     m_frame->GetEventHandler()->CallAfter([this, textData]() {
         json j;

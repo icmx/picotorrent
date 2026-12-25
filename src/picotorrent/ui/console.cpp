@@ -34,7 +34,7 @@ Console::Console(wxWindow* parent, wxWindowID id, pt::UI::Models::TorrentListMod
     this->Bind(
         wxEVT_TEXT_ENTER,
         [this](wxCommandEvent&) {
-            CreateFilter(Utils::toStdString(m_input->GetValue().ToStdWstring()));
+            CreateFilter(Utils::toStdString(m_input->GetValue()));
         });
 }
 
@@ -57,7 +57,7 @@ void Console::CreateFilter(std::string const& input)
 
         if (!filter && !err.empty())
         {
-            wxMessageBox(Utils::toStdWString(err), "Filter error", wxICON_ERROR | wxOK, GetParent());
+            wxMessageBox(Utils::toStdWString(err), L"Filter error", wxICON_ERROR | wxOK, GetParent());
             return;
         }
 

@@ -354,7 +354,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
     case Column::Fails: {
         if (li->children.size() > 0 || li->tier < 0)
         {
-            variant = "";
+            variant = L"";
             break;
         }
 
@@ -366,7 +366,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 
         if (li->failLimit == 0)
         {
-            variant = std::to_string(li->fails);
+            variant = std::to_wstring(li->fails);
             break;
         }
 
@@ -380,7 +380,7 @@ void TrackerListModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
     case Column::NextAnnounce: {
         if (li->children.size() > 0 || li->tier < 0)
         {
-            variant = "";
+            variant = L"";
             break;
         }
 

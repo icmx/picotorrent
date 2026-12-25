@@ -37,9 +37,9 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
     m_listenInterfaces->AppendColumn(i18n("preferences_dialog.connection.listen_interface.column.port"), wxLIST_FORMAT_RIGHT);
 
     auto buttonSizer = new wxBoxSizer(wxVERTICAL);
-    auto addInterface = new wxButton(listenSizer->GetStaticBox(), wxID_ANY, "+");
+    auto addInterface = new wxButton(listenSizer->GetStaticBox(), wxID_ANY, L"+");
     auto editInterface = new wxButton(listenSizer->GetStaticBox(), wxID_ANY, i18n("preferences_dialog.connection.listen_interface.edit"));
-    auto removeInterface = new wxButton(listenSizer->GetStaticBox(), wxID_ANY, "-");
+    auto removeInterface = new wxButton(listenSizer->GetStaticBox(), wxID_ANY, L"-");
     buttonSizer->Add(addInterface);
     buttonSizer->Add(editInterface);
     buttonSizer->Add(removeInterface);
@@ -107,7 +107,7 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
     m_filterBrowse->Bind(
         wxEVT_BUTTON,
         [this](wxCommandEvent&) {
-            wxFileDialog ofd(this, i18n("preferences_dialog.connection.ip_filter.select_file"), "", "", i18n("preferences_dialog.connection.ip_filter.file_types"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+            wxFileDialog ofd(this, i18n("preferences_dialog.connection.ip_filter.select_file"), L"", L"", i18n("preferences_dialog.connection.ip_filter.file_types"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
             if (ofd.ShowModal() != wxID_OK)
             {
                 return;
@@ -131,8 +131,8 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
     for (auto const& li : cfg->GetListenInterfaces())
     {
         int row = m_listenInterfaces->GetItemCount();
-        m_listenInterfaces->InsertItem(row, li.address);
-        m_listenInterfaces->SetItem(row, 1, std::to_string(li.port));
+        m_listenInterfaces->InsertItem(row, Utils::toStdWString(li.address));
+        m_listenInterfaces->SetItem(row, 1, std::to_wstring(li.port));
         m_listenInterfaces->SetItemData(row, li.id);
     }
 
@@ -144,8 +144,8 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
             if (dlg.ShowModal() == wxID_OK)
             {
                 int row = m_listenInterfaces->GetItemCount();
-                m_listenInterfaces->InsertItem(row, dlg.GetAddress());
-                m_listenInterfaces->SetItem(row, 1, std::to_string(dlg.GetPort()));
+                m_listenInterfaces->InsertItem(row, Utils::toStdWString(dlg.GetAddress()));
+                m_listenInterfaces->SetItem(row, 1, std::to_wstring(dlg.GetPort()));
                 m_listenInterfaces->SetItemData(row, -1);
             }
         });
@@ -159,15 +159,15 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
                 return;
             }
 
-            std::string address = m_listenInterfaces->GetItemText(sel);
-            int port = std::atoi(m_listenInterfaces->GetItemText(sel, 1).c_str());
+            std::string address = Utils::toStdString(m_listenInterfaces->GetItemText(sel));
+            int port = wxAtoi(m_listenInterfaces->GetItemText(sel, 1));
 
             ListenInterfaceDialog dlg(this, wxID_ANY, address, port);
 
             if (dlg.ShowModal() == wxID_OK)
             {
-                m_listenInterfaces->SetItem(sel, 0, dlg.GetAddress());
-                m_listenInterfaces->SetItem(sel, 1, std::to_string(dlg.GetPort()));
+                m_listenInterfaces->SetItem(sel, 0, Utils::toStdWString(dlg.GetAddress()));
+                m_listenInterfaces->SetItem(sel, 1, std::to_wstring(dlg.GetPort()));
             }
         });
 
@@ -204,9 +204,9 @@ void PreferencesConnectionPage::Save(bool* restartRequired)
     for (int i = 0; i < m_listenInterfaces->GetItemCount(); i++)
     {
         Core::Configuration::ListenInterface li;
-        li.address = m_listenInterfaces->GetItemText(i, 0);
+        li.address = Utils::toStdString(m_listenInterfaces->GetItemText(i, 0));
         li.id = static_cast<int>(m_listenInterfaces->GetItemData(i));
-        li.port = std::atoi(m_listenInterfaces->GetItemText(i, 1).c_str());
+        li.port = wxAtoi(m_listenInterfaces->GetItemText(i, 1));
 
         m_cfg->UpsertListenInterface(li);
     }
@@ -228,8 +228,15 @@ void PreferencesConnectionPage::Save(bool* restartRequired)
         *restartRequired = true;
     }
 
+    std::string filterPath = Utils::toStdString(m_filterPath->GetValue());
+
+    if (m_enableFilter->GetValue() && filterPath != m_cfg->Get<std::string>("ipfilter.file_path"))
+    {
+        *restartRequired = true;
+    }
+
     m_cfg->Set("ipfilter.enabled", m_enableFilter->GetValue());
-    m_cfg->Set("ipfilter.file_path", Utils::toStdString(m_filterPath->GetValue().ToStdWstring()));
+    m_cfg->Set("ipfilter.file_path", filterPath);
 }
 
 bool PreferencesConnectionPage::IsValid()

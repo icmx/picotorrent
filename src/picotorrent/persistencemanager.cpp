@@ -21,7 +21,7 @@ PersistenceManager::~PersistenceManager()
 bool PersistenceManager::RestoreValue(const wxPersistentObject& who, const wxString& name, bool* value)
 {
     auto stmt = m_db->CreateStatement("SELECT value FROM persistent_object WHERE key = ?");
-    stmt->Bind(1, GetKey(who, name).ToStdString());
+    stmt->Bind(1, GetKey(who, name));
 
     if (stmt->Read())
     {
@@ -44,7 +44,7 @@ bool PersistenceManager::RestoreValue(const wxPersistentObject& who, const wxStr
 bool PersistenceManager::RestoreValue(const wxPersistentObject& who, const wxString& name, int* value)
 {
     auto stmt = m_db->CreateStatement("SELECT value FROM persistent_object WHERE key = ?");
-    stmt->Bind(1, GetKey(who, name).ToStdString());
+    stmt->Bind(1, GetKey(who, name));
 
     if (stmt->Read())
     {
@@ -67,7 +67,7 @@ bool PersistenceManager::RestoreValue(const wxPersistentObject& who, const wxStr
 bool PersistenceManager::RestoreValue(const wxPersistentObject& who, const wxString& name, long* value)
 {
     auto stmt = m_db->CreateStatement("SELECT value FROM persistent_object WHERE key = ?");
-    stmt->Bind(1, GetKey(who, name).ToStdString());
+    stmt->Bind(1, GetKey(who, name));
 
     if (stmt->Read())
     {
@@ -90,7 +90,7 @@ bool PersistenceManager::RestoreValue(const wxPersistentObject& who, const wxStr
 bool PersistenceManager::RestoreValue(const wxPersistentObject& who, const wxString& name, wxString* value)
 {
     auto stmt = m_db->CreateStatement("SELECT value FROM persistent_object WHERE key = ?");
-    stmt->Bind(1, GetKey(who, name).ToStdString());
+    stmt->Bind(1, GetKey(who, name));
 
     if (stmt->Read())
     {
@@ -141,22 +141,24 @@ bool PersistenceManager::SaveValue(const wxPersistentObject& who, const wxString
 {
     SaveValue(
         GetKey(who, name),
-        json(Utils::toStdString(value.ToStdWstring())).dump());
+        json(Utils::toStdString(value)).dump());
 
     return true;
 }
 
-wxString PersistenceManager::GetKey(const wxPersistentObject& who, const wxString& name)
+std::string PersistenceManager::GetKey(const wxPersistentObject& who, const wxString& name)
 {
-    return who.GetKind()
-           << wxCONFIG_PATH_SEPARATOR << who.GetName()
-           << wxCONFIG_PATH_SEPARATOR << name;
+    wxString key = who.GetKind()
+                   << wxCONFIG_PATH_SEPARATOR << who.GetName()
+                   << wxCONFIG_PATH_SEPARATOR << name;
+
+    return Utils::toStdString(key);
 }
 
-void PersistenceManager::SaveValue(const wxString& key, std::string const& value)
+void PersistenceManager::SaveValue(std::string const& key, std::string const& value)
 {
     auto stmt = m_db->CreateStatement("INSERT OR REPLACE INTO persistent_object(key, value) VALUES(?,?);");
-    stmt->Bind(1, key.ToStdString());
+    stmt->Bind(1, key);
     stmt->Bind(2, value);
     stmt->Execute();
 }

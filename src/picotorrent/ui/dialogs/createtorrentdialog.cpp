@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <fstream>
 
+#include <Windows.h>
 #include <boost/log/trivial.hpp>
 #include <fmt/format.h>
 #include <fmt/xchar.h>
@@ -20,6 +21,7 @@
 wxDEFINE_EVENT(ptEVT_CREATE_TORRENT_THREAD_START, wxThreadEvent);
 wxDEFINE_EVENT(ptEVT_CREATE_TORRENT_THREAD_STOP, wxThreadEvent);
 wxDEFINE_EVENT(ptEVT_CREATE_TORRENT_THREAD_ERROR, wxThreadEvent);
+wxDEFINE_EVENT(ptEVT_CREATE_TORRENT_THREAD_CANCELLED, wxThreadEvent);
 wxDEFINE_EVENT(ptEVT_CREATE_TORRENT_THREAD_PROGRESS, wxThreadEvent);
 
 namespace fs = std::filesystem;
@@ -55,6 +57,26 @@ std::string branch_path(std::string const& f)
     return std::string(f.c_str(), len);
 }
 
+lt::error_code try_open_file(std::wstring const& path)
+{
+    HANDLE file = CreateFileW(
+        path.c_str(),
+        GENERIC_READ,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        nullptr,
+        OPEN_EXISTING,
+        FILE_ATTRIBUTE_NORMAL,
+        nullptr);
+
+    if (file == INVALID_HANDLE_VALUE)
+    {
+        return lt::error_code(static_cast<int>(GetLastError()), lt::system_category());
+    }
+
+    CloseHandle(file);
+    return {};
+}
+
 enum class Mode
 {
     v1,
@@ -72,6 +94,10 @@ struct CreateTorrentDialog::CreateTorrentParams
     bool priv;
     bool add;
     Mode mode;
+};
+
+struct GenerateCancelled
+{
 };
 
 struct ProgressPayload
@@ -118,7 +144,7 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
     m_addToSession = new wxCheckBox(optionsSizer->GetStaticBox(), wxID_ANY, i18n("create_torrent_dialog.options.add_to_session"));
     m_addToSession->SetValue(true);
     m_comment = new wxTextCtrl(optionsSizer->GetStaticBox(), wxID_ANY, wxEmptyString);
-    m_creator = new wxTextCtrl(optionsSizer->GetStaticBox(), wxID_ANY, fmt::format("PicoTorrent {0}", pt::BuildInfo::version()));
+    m_creator = new wxTextCtrl(optionsSizer->GetStaticBox(), wxID_ANY, Utils::toStdWString(fmt::format("PicoTorrent {0}", pt::BuildInfo::version())));
 
     auto optionsGrid = new wxFlexGridSizer(2, FromDIP(7), FromDIP(25));
     optionsGrid->AddGrowableCol(1, 1);
@@ -161,7 +187,7 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
     m_create->Disable();
     m_create->SetDefault();
 
-    buttonsSizer->Add(new wxHyperlinkCtrl(this, wxID_ANY, i18n("create_torrent_dialog.help_link"), "https://github.com/icmx/picotorrent/blob/master/docs/creating-torrents.md"), 0, wxALIGN_CENTER_VERTICAL);
+    buttonsSizer->Add(new wxHyperlinkCtrl(this, wxID_ANY, i18n("create_torrent_dialog.help_link"), L"https://github.com/icmx/picotorrent/blob/master/docs/creating-torrents.md"), 0, wxALIGN_CENTER_VERTICAL);
     buttonsSizer->AddStretchSpacer();
     buttonsSizer->Add(m_create);
     buttonsSizer->AddSpacer(FromDIP(7));
@@ -184,39 +210,51 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
 
     this->Bind(ptEVT_CREATE_TORRENT_THREAD_START,
                [this](wxThreadEvent&) {
-                   m_status->SetLabel(fmt::format(i18n("create_torrent_dialog.status.title"), i18n("create_torrent_dialog.status.adding_files")));
+                   m_status->ChangeValue(fmt::format(i18n("create_torrent_dialog.status.title"), i18n("create_torrent_dialog.status.adding_files")));
                    this->SetEnabledState(false);
                });
 
+    this->Bind(ptEVT_CREATE_TORRENT_THREAD_CANCELLED, [this](wxThreadEvent&) { FinishWorker(); });
+
     this->Bind(ptEVT_CREATE_TORRENT_THREAD_ERROR,
                [this](wxThreadEvent& evt) {
+                   if (!FinishWorker())
+                   {
+                       return;
+                   }
+
                    this->SetCursor(wxCURSOR_DEFAULT);
                    this->SetEnabledState(true);
 
                    std::string err = evt.GetPayload<std::string>();
-                   wxMessageBox(Utils::toStdWString(err), "PicoTorrent", wxICON_ERROR, this);
+                   wxMessageBox(Utils::toStdWString(err), L"PicoTorrent", wxICON_ERROR, this);
 
-                   m_status->SetLabel(fmt::format(i18n("create_torrent_dialog.status.title"), Utils::toStdWString(err)));
+                   m_status->ChangeValue(fmt::format(i18n("create_torrent_dialog.status.title"), Utils::toStdWString(err)));
                });
 
     this->Bind(ptEVT_CREATE_TORRENT_THREAD_STOP,
                [this](wxThreadEvent& evt) {
+                   if (!FinishWorker())
+                   {
+                       return;
+                   }
+
                    this->SetCursor(wxCURSOR_DEFAULT);
                    this->SetEnabledState(true);
 
-                   m_status->SetLabel(fmt::format(i18n("create_torrent_dialog.status.title"), i18n("create_torrent_dialog.status.saving_torrent")));
+                   m_status->ChangeValue(fmt::format(i18n("create_torrent_dialog.status.title"), i18n("create_torrent_dialog.status.saving_torrent")));
 
                    wxFileDialog save(
                        this,
                        wxEmptyString,
                        wxEmptyString,
                        wxEmptyString,
-                       "Torrent file (*.torrent)|*.torrent",
+                       L"Torrent file (*.torrent)|*.torrent",
                        wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 
                    if (save.ShowModal() != wxID_OK)
                    {
-                       m_status->SetLabel(fmt::format(i18n("create_torrent_dialog.status.title"), i18n("create_torrent_dialog.status.ready")));
+                       m_status->ChangeValue(fmt::format(i18n("create_torrent_dialog.status.title"), i18n("create_torrent_dialog.status.ready")));
                        return;
                    }
 
@@ -230,17 +268,17 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
                    {
                        lt::add_torrent_params p;
                        p.save_path = sp.bp;
-                       p.ti = std::make_shared<lt::torrent_info>(Utils::toStdString(save.GetPath().ToStdWstring()));
+                       p.ti = std::make_shared<lt::torrent_info>(Utils::toStdString(save.GetPath()));
                        m_session->AddTorrent(p);
                    }
 
-                   EndDialog(wxOK);
+                   Close();
                });
 
     this->Bind(ptEVT_CREATE_TORRENT_THREAD_PROGRESS,
                [this](wxThreadEvent& evt) {
                    auto pp = evt.GetPayload<ProgressPayload>();
-                   m_status->SetLabel(
+                   m_status->ChangeValue(
                        fmt::format(
                            i18n("create_torrent_dialog.status.title"),
                            fmt::format(
@@ -257,18 +295,42 @@ CreateTorrentDialog::CreateTorrentDialog(wxWindow* parent, wxWindowID id, std::s
                });
 
     this->Bind(wxEVT_TEXT, [this](wxCommandEvent&) { UpdateState(); }, ptID_TXT_PATH);
+    this->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { Close(); }, wxID_CANCEL);
+    this->Bind(wxEVT_CLOSE_WINDOW, &CreateTorrentDialog::OnClose, this);
 }
 
 CreateTorrentDialog::~CreateTorrentDialog()
 {
+    m_cancelled = true;
+
     if (m_worker.joinable())
     {
         m_worker.join();
     }
 }
 
+bool CreateTorrentDialog::FinishWorker()
+{
+    m_worker.join();
+
+    if (m_cancelled)
+    {
+        Destroy();
+        return false;
+    }
+
+    return true;
+}
+
 void CreateTorrentDialog::GenerateTorrent(std::unique_ptr<CreateTorrentParams> p)
 {
+    auto throwIfCancelled = [this] {
+        if (m_cancelled)
+        {
+            throw GenerateCancelled();
+        }
+    };
+
     wxQueueEvent(this, new wxThreadEvent(ptEVT_CREATE_TORRENT_THREAD_START));
 
     lt::create_flags_t flags = {};
@@ -282,7 +344,14 @@ void CreateTorrentDialog::GenerateTorrent(std::unique_ptr<CreateTorrentParams> p
     }
 
     lt::file_storage fs;
-    lt::add_files(fs, p->path, flags);
+    lt::add_files(
+        fs,
+        p->path,
+        [&throwIfCancelled](std::string const&) {
+            throwIfCancelled();
+            return true;
+        },
+        flags);
 
     lt::create_torrent ct(fs, 0, flags);
     ct.set_comment(p->comment.c_str());
@@ -308,7 +377,9 @@ void CreateTorrentDialog::GenerateTorrent(std::unique_ptr<CreateTorrentParams> p
     lt::set_piece_hashes(
         ct,
         branch,
-        [this, &ct](lt::piece_index_t idx) {
+        [this, &ct, &throwIfCancelled](lt::piece_index_t idx) {
+            throwIfCancelled();
+
             ProgressPayload pp;
             pp.currentPiece = static_cast<int>(idx);
             pp.totalPieces = ct.num_pieces();
@@ -322,31 +393,44 @@ void CreateTorrentDialog::GenerateTorrent(std::unique_ptr<CreateTorrentParams> p
 
     if (ec)
     {
-        BOOST_LOG_TRIVIAL(error) << "Error when setting piece hashes: " << ec;
-        auto err = new wxThreadEvent(ptEVT_CREATE_TORRENT_THREAD_ERROR);
-        err->SetPayload<std::string>(ec.message());
-        wxQueueEvent(this, err);
-        return;
-    }
+        std::string message = ec.message();
 
-    lt::entry e;
+        // libtorrent can replace the real error with "operation aborted" and
+        // never names the file
+        for (lt::file_index_t idx : ct.files().file_range())
+        {
+            throwIfCancelled();
 
-    try
-    {
-        e = ct.generate();
-    }
-    catch (const std::exception& ex)
-    {
-        BOOST_LOG_TRIVIAL(error) << "Error when generating torrent: " << ec;
+            if (ct.files().pad_file_at(idx))
+            {
+                continue;
+            }
+
+            std::wstring path = Utils::toStdWString(ct.files().file_path(idx, branch));
+
+            // libtorrent can open longer paths, CreateFileW can not
+            if (path.size() >= MAX_PATH)
+            {
+                continue;
+            }
+
+            if (lt::error_code openError = try_open_file(path))
+            {
+                message = fmt::format("{}: {}", ct.files().file_path(idx), openError.message());
+                break;
+            }
+        }
+
+        BOOST_LOG_TRIVIAL(error) << "Error when setting piece hashes: " << ec << ", " << message;
         auto err = new wxThreadEvent(ptEVT_CREATE_TORRENT_THREAD_ERROR);
-        err->SetPayload<std::string>(ex.what());
+        err->SetPayload<std::string>(message);
         wxQueueEvent(this, err);
         return;
     }
 
     StopPayload sp;
     sp.bp = branch;
-    sp.e = e;
+    sp.e = ct.generate();
 
     auto sevt = new wxThreadEvent(ptEVT_CREATE_TORRENT_THREAD_STOP);
     sevt->SetPayload(sp);
@@ -379,21 +463,38 @@ void CreateTorrentDialog::OnBrowsePath(wxCommandEvent& evt)
     }
 }
 
+void CreateTorrentDialog::OnClose(wxCloseEvent&)
+{
+    if (m_worker.joinable())
+    {
+        m_cancelled = true;
+        Hide();
+        return;
+    }
+
+    Destroy();
+}
+
 void CreateTorrentDialog::OnCreateTorrent(wxCommandEvent&)
 {
+    if (m_worker.joinable())
+    {
+        return;
+    }
+
     fs::path p = m_path->GetValue().ToStdWstring();
 
     if (!fs::exists(p))
     {
-        wxMessageBox(i18n("create_torrent_dialog.path_not_found"), "PicoTorrent", wxICON_WARNING, this);
+        wxMessageBox(i18n("create_torrent_dialog.path_not_found"), L"PicoTorrent", wxICON_WARNING, this);
         m_path->SetFocus();
         return;
     }
 
     auto params = std::make_unique<CreateTorrentParams>();
-    params->comment = Utils::toStdString(m_comment->GetValue().ToStdWstring());
-    params->creator = Utils::toStdString(m_creator->GetValue().ToStdWstring());
-    params->path = Utils::toStdString(m_path->GetValue().ToStdWstring());
+    params->comment = Utils::toStdString(m_comment->GetValue());
+    params->creator = Utils::toStdString(m_creator->GetValue());
+    params->path = Utils::toStdString(m_path->GetValue());
     params->priv = m_private->IsChecked();
     params->add = m_addToSession->IsChecked();
     params->mode = static_cast<Mode>(m_mode->GetSelection());
@@ -402,7 +503,7 @@ void CreateTorrentDialog::OnCreateTorrent(wxCommandEvent&)
         wxStringTokenizer tokenizer(m_trackers->GetValue());
         while (tokenizer.HasMoreTokens())
         {
-            params->trackers.push_back(Utils::toStdString(tokenizer.GetNextToken().ToStdWstring()));
+            params->trackers.push_back(Utils::toStdString(tokenizer.GetNextToken()));
         }
     }
 
@@ -410,19 +511,28 @@ void CreateTorrentDialog::OnCreateTorrent(wxCommandEvent&)
         wxStringTokenizer tokenizer(m_urlSeeds->GetValue());
         while (tokenizer.HasMoreTokens())
         {
-            params->url_seeds.push_back(Utils::toStdString(tokenizer.GetNextToken().ToStdWstring()));
+            params->url_seeds.push_back(Utils::toStdString(tokenizer.GetNextToken()));
         }
     }
 
-    // wait for previous run to join before starting new. this shouldn't
-    // happen since we disable the button when the worker starts and
-    // enable it last thing before it ends
-
-    if (m_worker.joinable())
-    {
-        m_worker.join();
-    }
-    m_worker = std::thread(&CreateTorrentDialog::GenerateTorrent, this, std::move(params));
+    m_worker = std::thread(
+        [this, params = std::move(params)]() mutable {
+            try
+            {
+                GenerateTorrent(std::move(params));
+            }
+            catch (GenerateCancelled const&)
+            {
+                wxQueueEvent(this, new wxThreadEvent(ptEVT_CREATE_TORRENT_THREAD_CANCELLED));
+            }
+            catch (std::exception const& ex)
+            {
+                BOOST_LOG_TRIVIAL(error) << "Failed to create torrent: " << ex.what();
+                auto err = new wxThreadEvent(ptEVT_CREATE_TORRENT_THREAD_ERROR);
+                err->SetPayload<std::string>(ex.what());
+                wxQueueEvent(this, err);
+            }
+        });
     this->SetCursor(wxCURSOR_WAIT);
 }
 
@@ -445,13 +555,13 @@ void CreateTorrentDialog::UpdateState()
 {
     if (m_path->GetValue().IsEmpty())
     {
-        m_status->SetLabel(
+        m_status->ChangeValue(
             fmt::format(i18n("create_torrent_dialog.status.title"), i18n("create_torrent_dialog.status.select_path")));
         m_create->Disable();
     }
     else
     {
-        m_status->SetLabel(
+        m_status->ChangeValue(
             fmt::format(i18n("create_torrent_dialog.status.title"), i18n("create_torrent_dialog.status.ready")));
         m_create->Enable();
     }

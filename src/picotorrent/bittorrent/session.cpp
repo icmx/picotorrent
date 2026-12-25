@@ -19,7 +19,7 @@
 #include <libtorrent/torrent_info.hpp>
 #include <libtorrent/torrent_status.hpp>
 #include <libtorrent/write_resume_data.hpp>
-#include <wx/sstream.h>
+#include <wx/mstream.h>
 #include <wx/wfstream.h>
 #include <wx/zipstrm.h>
 
@@ -50,6 +50,7 @@ wxDEFINE_EVENT(ptEVT_TORRENT_METADATA_FOUND, pt::BitTorrent::MetadataFoundEvent)
 wxDEFINE_EVENT(ptEVT_TORRENT_REMOVED, pt::BitTorrent::InfoHashEvent);
 wxDEFINE_EVENT(ptEVT_TORRENT_STATISTICS, pt::BitTorrent::TorrentStatisticsEvent);
 wxDEFINE_EVENT(ptEVT_TORRENTS_UPDATED, pt::BitTorrent::TorrentsUpdatedEvent);
+wxDEFINE_EVENT(ptEVT_IPFILTER_FAILED, wxCommandEvent);
 wxDEFINE_EVENT(ptEVT_IPFILTER_UPDATED, wxThreadEvent);
 
 // Userdata of search torrents, returned by libtorrent in alerts and handles
@@ -286,21 +287,30 @@ Session::Session(wxEvtHandler* parent, std::shared_ptr<pt::Core::Database> db, s
     {
         auto filePath = cfg->Get<std::string>("ipfilter.file_path");
 
-        if (filePath.value().size() > 0)
-        {
-            BOOST_LOG_TRIVIAL(info) << "Blocking all connections and dispatching thread to build IP filter";
+        BOOST_LOG_TRIVIAL(info) << "Blocking all connections and dispatching thread to build IP filter";
 
-            ipf.add_rule(
-                boost::asio::ip::make_address_v4("0.0.0.0"),
-                boost::asio::ip::make_address_v4("255.255.255.255"),
-                lt::ip_filter::blocked);
+        ipf.add_rule(
+            boost::asio::ip::make_address_v4("0.0.0.0"),
+            boost::asio::ip::make_address_v4("255.255.255.255"),
+            lt::ip_filter::blocked);
 
-            m_filterLoader = std::thread(
-                std::bind(
-                    &Session::LoadIPFilter,
-                    this,
-                    filePath.value()));
-        }
+        ipf.add_rule(
+            boost::asio::ip::make_address_v6("::"),
+            boost::asio::ip::make_address_v6("ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"),
+            lt::ip_filter::blocked);
+
+        m_filterLoader = std::thread(
+            [this, path = filePath.value()] {
+                try
+                {
+                    LoadIPFilter(path);
+                }
+                catch (std::exception const& ex)
+                {
+                    BOOST_LOG_TRIVIAL(error) << "Failed to load IP filter: " << ex.what();
+                    wxQueueEvent(m_parent, new wxCommandEvent(ptEVT_IPFILTER_FAILED));
+                }
+            });
     }
 
     lt::session_params sp = getSessionParams(db);
@@ -1003,6 +1013,12 @@ void Session::LoadIPFilter(std::string const& path)
     BOOST_LOG_TRIVIAL(info) << "Loading IP filter from " << path.c_str();
 
     wxFileInputStream fileStream(Utils::toStdWString(path));
+
+    if (!fileStream.IsOk())
+    {
+        throw std::runtime_error("cannot open the file");
+    }
+
     wxZipInputStream zipStream(fileStream);
     wxZipEntry* entry;
 
@@ -1014,12 +1030,18 @@ void Session::LoadIPFilter(std::string const& path)
 
     while (entry = zipStream.GetNextEntry(), entry != nullptr)
     {
-        wxStringOutputStream out;
+        wxMemoryOutputStream out;
         zipStream.Read(out);
 
-        std::string c = Utils::toStdString(out.GetString().ToStdWstring());
+        if (!zipStream.Eof())
+        {
+            throw std::runtime_error("cannot read the zip archive");
+        }
 
-        std::stringstream ss(c);
+        std::string content(out.GetSize(), '\0');
+        out.CopyTo(content.data(), content.size());
+
+        std::stringstream ss(content);
         std::string line;
 
         while (std::getline(ss, line))
@@ -1042,6 +1064,11 @@ void Session::LoadIPFilter(std::string const& path)
         }
     }
 
+    if (!zipStream.Eof())
+    {
+        throw std::runtime_error("cannot read the zip archive");
+    }
+
     auto end = std::chrono::high_resolution_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::duration<double>>(end - begin).count();
 
@@ -1050,6 +1077,11 @@ void Session::LoadIPFilter(std::string const& path)
     if (skipped > 0)
     {
         BOOST_LOG_TRIVIAL(warning) << "Skipped " << skipped << " malformed IP filter line(s)";
+    }
+
+    if (rules == 0)
+    {
+        throw std::runtime_error("no rules in the file");
     }
 
     auto evt = new wxThreadEvent(ptEVT_IPFILTER_UPDATED);

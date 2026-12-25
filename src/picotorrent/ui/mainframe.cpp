@@ -47,12 +47,12 @@
 namespace fs = std::filesystem;
 using pt::UI::MainFrame;
 
-const char* WindowTitle = "PicoTorrent";
+const wchar_t* WindowTitle = L"PicoTorrent";
 
 #define LABEL_ICON_SIZE 16
 
 MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr<pt::Core::Database> db, std::shared_ptr<pt::Core::Configuration> cfg, pt::CommandLineOptions const& options)
-    : wxFrame(nullptr, wxID_ANY, WindowTitle, wxDefaultPosition, wxDefaultSize, wxDEFAULT_FRAME_STYLE, "MainFrame"),
+    : wxFrame(nullptr, wxID_ANY, WindowTitle, wxDefaultPosition, wxDefaultSize, wxDEFAULT_FRAME_STYLE, L"MainFrame"),
       m_env(env),
       m_db(db),
       m_cfg(cfg),
@@ -131,6 +131,17 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
     }
 
     // Session events
+    this->Bind(ptEVT_IPFILTER_FAILED, [this](wxCommandEvent&) {
+        m_statusBar->UpdateIPFilterStatus(false);
+
+        wxMessageBox(
+            L"The IP filter could not be loaded, so all connections are blocked.\n\n"
+            L"Check the file in Preferences > Connection: it must be a zip archive with an ipfilter.dat inside. Then restart PicoTorrent.",
+            L"PicoTorrent",
+            wxICON_ERROR | wxOK,
+            this);
+    });
+
     this->Bind(ptEVT_SESSION_STATISTICS, [this](pt::BitTorrent::SessionStatisticsEvent& evt) {
         bool dhtEnabled = m_cfg->Get<bool>("libtorrent.enable_dht").value();
         m_statusBar->UpdateDhtNodesCount(dhtEnabled ? evt.GetData().dhtNodes : -1);
@@ -331,7 +342,7 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
     this->Bind(
         ptEVT_FILTER_CHANGED,
         [this](wxCommandEvent& evt) {
-            std::string filter = Utils::toStdString(evt.GetString().ToStdWstring());
+            std::string filter = Utils::toStdString(evt.GetString());
             m_cfg->Set("current_filter", filter);
         });
 
@@ -399,7 +410,7 @@ void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, bool us
             if (params.empty())
                 err = i18n("main_window.already_added.all");
 
-            wxMessageBox(err, "PicoTorrent", wxOK, this);
+            wxMessageBox(err, L"PicoTorrent", wxOK, this);
         }
     }
 
@@ -763,15 +774,11 @@ void MainFrame::OnFileCreateTorrent(wxCommandEvent&)
 {
     auto dlg = new Dialogs::CreateTorrentDialog(this, wxID_ANY, m_session);
     dlg->Show();
-    dlg->Bind(wxEVT_CLOSE_WINDOW,
-              [dlg](wxCloseEvent&) {
-                  dlg->Destroy();
-              });
 }
 
 void MainFrame::OnViewHelp(wxCommandEvent&)
 {
-    wxLaunchDefaultBrowser("https://github.com/icmx/picotorrent/blob/master/docs/README.md");
+    wxLaunchDefaultBrowser(L"https://github.com/icmx/picotorrent/blob/master/docs/README.md");
 }
 
 void MainFrame::OnHelpAbout(wxCommandEvent&)
