@@ -1,8 +1,8 @@
-// Installs PicoTorrent and checks what is on the machine after that. Runs only
-// in GitHub Actions.
+// Installs, updates and uninstalls PicoTorrent and checks what is left on the
+// machine after each step. Runs only in GitHub Actions.
 // Usage: node scripts/test-installer.ts build/x64-release
 
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -15,9 +15,15 @@ const UNINSTALL_KEY =
 const CLASSES_KEY = 'HKLM\\Software\\Classes';
 
 const INSTALL_DIR = getFolder('ProgramFiles');
+const PROFILE_DIR = getFolder('LOCALAPPDATA');
 const START_MENU = 'Microsoft\\Windows\\Start Menu\\Programs\\PicoTorrent.lnk';
 const SHORTCUT = path.join(process.env.ProgramData ?? '', START_MENU);
 const EXE = path.join(INSTALL_DIR, EXE_NAME);
+const PROFILE_DB = path.join(PROFILE_DIR, 'PicoTorrent.sqlite');
+
+function sleep(seconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+}
 
 function expect(condition: boolean, message: string): void {
   if (!condition) {
@@ -135,13 +141,82 @@ function expectInstalled(builtExe: string): void {
   }
 }
 
-function testCleanInstall(setup: string, exe: string): void {
+async function runApp(exe: string, args: string[] = []): Promise<void> {
+  const app = spawn(exe, args, { stdio: 'ignore' });
+
+  await sleep(15);
+  expect(app.exitCode === null, `${exe} exited within 15 s of start`);
+
+  // Without /F, taskkill closes the window as a user would
+  run('taskkill', ['/PID', String(app.pid)]);
+
+  for (let second = 0; second < 60 && app.exitCode === null; second++) {
+    await sleep(1);
+  }
+
+  expect(app.exitCode !== null, `${exe} did not exit within 60 s`);
+}
+
+// Windows does not care about letter case in paths, so neither should the app
+async function runInstalledApp(): Promise<void> {
+  await runApp(EXE.toUpperCase());
+
+  expect(fs.existsSync(PROFILE_DB), `No profile in ${PROFILE_DIR}`);
+  expect(
+    !fs.existsSync(path.join(INSTALL_DIR, 'PicoTorrent.sqlite')),
+    `The profile is in ${INSTALL_DIR}`,
+  );
+}
+
+async function uninstall(): Promise<void> {
+  const { code } = run(path.join(INSTALL_DIR, 'unins000.exe'), [
+    '/VERYSILENT',
+    '/SUPPRESSMSGBOXES',
+    '/NORESTART',
+  ]);
+
+  expectEqual(code, 0, 'Exit code of the uninstaller');
+
+  // A copy of the uninstaller in the temp folder removes the last files
+  for (let second = 0; second < 30 && fs.existsSync(INSTALL_DIR); second++) {
+    await sleep(1);
+  }
+
+  expect(!fs.existsSync(INSTALL_DIR), `${INSTALL_DIR} is left`);
+  expect(!fs.existsSync(SHORTCUT), `${SHORTCUT} is left`);
+  expectEqual(listInstalled(), [], 'Installed programs');
+  expectEqual(countFirewallRules(), 0, 'Firewall rules');
+
+  const keys = [
+    'HKLM\\Software\\PicoTorrent',
+    `${CLASSES_KEY}\\PicoTorrent`,
+    `${CLASSES_KEY}\\magnet`,
+  ];
+
+  for (const key of keys) {
+    const { code: found } = run('reg', ['query', key, '/reg:64']);
+
+    expect(found !== 0, `${key} is left`);
+  }
+
+  expect(
+    readRegistry(`${CLASSES_KEY}\\.torrent`) !== 'PicoTorrent',
+    '.torrent files are still associated',
+  );
+
+  expect(fs.existsSync(PROFILE_DB), 'The profile is gone');
+}
+
+async function testCleanInstall(setup: string, exe: string): Promise<void> {
   install(setup);
   expectInstalled(exe);
+  await runInstalledApp();
 
   // The same installer again, as an update does
   install(setup);
   expectInstalled(exe);
+
+  await uninstall();
 }
 
 const buildDir = process.argv[2];
@@ -163,7 +238,7 @@ try {
   expect(setup !== undefined, `No installer in ${distDir}`);
   fs.mkdirSync(WORK_DIR, { recursive: true });
 
-  testCleanInstall(
+  await testCleanInstall(
     path.resolve(distDir, setup!),
     path.join(buildDir, EXE_NAME),
   );
