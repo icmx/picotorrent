@@ -30,7 +30,7 @@ MinVersion=10.0
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
-DefaultDirName={autopf}\{#AppName}
+DefaultDirName={code:GetDefaultDir}
 DisableProgramGroupPage=yes
 ChangesAssociations=yes
 SetupIconFile=..\res\app.ico
@@ -43,6 +43,8 @@ OutputBaseFilename={#AppName}-{#AppVersion}-x64
 [CustomMessages]
 AssociateTask=Open .torrent files and magnet links with PicoTorrent
 FirewallTask=Allow incoming connections in Windows Firewall
+ReplaceOriginal=An older version of PicoTorrent is installed. Setup will remove it first.%n%nYour settings and torrents will be kept.
+RemoveOriginalFailed=Setup could not remove the older version of PicoTorrent.%n%nUninstall it in Windows settings, then run Setup again.
 
 [Tasks]
 Name: associate; Description: "{cm:AssociateTask}"
@@ -96,6 +98,24 @@ const
   MagnetKey = '{#Classes}\magnet';
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
 
+  // The original PicoTorrent, up to 0.25.0: an MSI package inside a WiX bundle.
+  // Upgrade codes are the same in all its versions.
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall';
+  BundleCodeX64 = '{58903CAC-FB00-4335-8149-0E1177CC8CBA}';
+  BundleCodeX86 = '{08B52A3A-63EB-47C0-8A75-1DF052A99042}';
+  MsiCodeX64 = '{E8AB3252-B12E-4FCA-B4C0-FF723283E7DC}';
+  MsiCodeX86 = '{2611493F-F5D7-4C5D-934A-623C9A7C7B36}';
+
+  ERROR_SUCCESS = 0;
+  ERROR_SUCCESS_REBOOT_INITIATED = 1641;
+  ERROR_SUCCESS_REBOOT_REQUIRED = 3010;
+
+var
+  OriginalDir: String;
+
+function MsiEnumRelatedProducts(UpgradeCode: String; Reserved, Index: Cardinal; ProductCode: String): Cardinal;
+  external 'MsiEnumRelatedProductsW@msi.dll stdcall setuponly';
+
 function HasValue(RootKey: Integer; const Key, Name, Expected: String): Boolean;
 var
   Value: String;
@@ -117,4 +137,120 @@ begin
   // Written by the app itself when "start with Windows" is on
   if HasValue(HKCU, RunKey, 'PicoTorrent', ExpandConstant('"{app}\{#AppExe}"')) then
     RegDeleteValue(HKCU, RunKey, 'PicoTorrent');
+end;
+
+// Path of the bundle's own copy, which can uninstall it, or an empty string
+function FindBundleIn(RootKey: Integer): String;
+var
+  Keys: TArrayOfString;
+  Codes: String;
+  I: Integer;
+begin
+  Result := '';
+
+  if not RegGetSubkeyNames(RootKey, UninstallKey, Keys) then
+    exit;
+
+  for I := 0 to GetArrayLength(Keys) - 1 do
+    if RegQueryMultiStringValue(RootKey, UninstallKey + '\' + Keys[I], 'BundleUpgradeCode', Codes) then
+    begin
+      Codes := Uppercase(Codes);
+
+      if ((Pos(BundleCodeX64, Codes) > 0) or (Pos(BundleCodeX86, Codes) > 0)) and
+        RegQueryStringValue(RootKey, UninstallKey + '\' + Keys[I], 'BundleCachePath', Result) then
+        exit;
+    end;
+end;
+
+function FindBundle: String;
+begin
+  Result := FindBundleIn(HKLM32);
+
+  if Result = '' then
+    Result := FindBundleIn(HKLM64);
+end;
+
+// Product code of the MSI package, or an empty string
+function FindMsi: String;
+begin
+  Result := StringOfChar(' ', 39);
+
+  if (MsiEnumRelatedProducts(MsiCodeX64, 0, 0, Result) = ERROR_SUCCESS) or
+    (MsiEnumRelatedProducts(MsiCodeX86, 0, 0, Result) = ERROR_SUCCESS) then
+    Result := Copy(Result, 1, 38)
+  else
+    Result := '';
+end;
+
+function IsOriginalInstalled: Boolean;
+begin
+  Result := (FindBundle <> '') or (FindMsi <> '');
+end;
+
+// Runs an uninstaller and returns whether it needs a restart to finish
+function RunUninstaller(const FileName, Params: String): Boolean;
+var
+  ExitCode: Integer;
+begin
+  if not Exec(FileName, Params, '', SW_HIDE, ewWaitUntilTerminated, ExitCode) then
+    ExitCode := -1;
+
+  Log(Format('%s %s: exit code %d', [FileName, Params, ExitCode]));
+  Result := (ExitCode = ERROR_SUCCESS_REBOOT_INITIATED) or (ExitCode = ERROR_SUCCESS_REBOOT_REQUIRED);
+end;
+
+function InitializeSetup: Boolean;
+begin
+  Result := True;
+
+  if not IsOriginalInstalled then
+    exit;
+
+  if not RegQueryStringValue(HKLM64, 'Software\PicoTorrent', 'InstallDirectory', OriginalDir) then
+    RegQueryStringValue(HKLM32, 'Software\PicoTorrent', 'InstallDirectory', OriginalDir);
+
+  if not WizardSilent then
+    Result := MsgBox(CustomMessage('ReplaceOriginal'), mbInformation, MB_OKCANCEL) = IDOK;
+end;
+
+function GetDefaultDir(Param: String): String;
+begin
+  Result := RemoveBackslashUnlessRoot(OriginalDir);
+
+  // The x86 version is replaced by x64, which belongs in the other folder
+  if (Result = '') or (Pos(Uppercase(ExpandConstant('{commonpf32}\')), Uppercase(Result)) = 1) then
+    Result := ExpandConstant('{autopf}\{#AppName}');
+end;
+
+// Runs before any file is copied: the original removes its files and registry
+// values, which have the same names as ours
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Bundle, Msi: String;
+begin
+  Result := '';
+
+  Bundle := FindBundle;
+  if Bundle <> '' then
+    NeedsRestart := RunUninstaller(Bundle, '/uninstall /quiet /norestart');
+
+  Msi := FindMsi;
+  if Msi <> '' then
+    NeedsRestart := RunUninstaller(ExpandConstant('{sys}\msiexec.exe'), '/x ' + Msi + ' /qn /norestart') or NeedsRestart;
+
+  if NeedsRestart then
+  begin
+    Result := SetupMessage(msgPreviousInstallNotCompleted);
+    StringChangeEx(Result, '[name]', '{#AppName}', True);
+  end
+  else if IsOriginalInstalled then
+    Result := CustomMessage('RemoveOriginalFailed');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  // Keep "start with Windows" working if the folder has changed
+  if (CurStep = ssPostInstall) and (OriginalDir <> '') and
+    HasValue(HKCU, RunKey, 'PicoTorrent', '"' + AddBackslash(OriginalDir) + '{#AppExe}"') then
+    RegWriteStringValue(HKCU, RunKey, 'PicoTorrent', ExpandConstant('"{app}\{#AppExe}"'));
 end;
