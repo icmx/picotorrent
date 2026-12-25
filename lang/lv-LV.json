@@ -162,7 +162,7 @@
   "preferences_dialog.proxy.peer_connections": "Iesaistīto savienojumi",
   "preferences_dialog.proxy.port": "Ports",
   "preferences_dialog.proxy.title": "Starpniekserveris",
-  "preferences_dialog.proxy.tracker_connections": "Servera savienojumi",
+  "preferences_dialog.proxy.tracker_connections": "Trakeru savienojumi",
   "preferences_dialog.proxy.type.http": "HTTP",
   "preferences_dialog.proxy.type.http_with_credentials": "HTTP (ar ielogošanos)",
   "preferences_dialog.proxy.type.none": "Nav",

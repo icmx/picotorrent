@@ -159,7 +159,7 @@
   "preferences_dialog.proxy.host": "ჰოსტი",
   "preferences_dialog.proxy.hostnames": "პროქსის ჰოსტის სახელები",
   "preferences_dialog.proxy.password": "პაროლი",
-  "preferences_dialog.proxy.peer_connections": "კვანძების კავშირების პროქსი",
+  "preferences_dialog.proxy.peer_connections": "პირების კავშირების პროქსი",
   "preferences_dialog.proxy.port": "პორტი",
   "preferences_dialog.proxy.title": "პროექსი",
   "preferences_dialog.proxy.tracker_connections": "ტრეკერის კავშირების პროქსი",

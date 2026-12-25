@@ -61,7 +61,7 @@
   "create_torrent_dialog.status.title": "Estado: {0}",
   "create_torrent_dialog.title": "Criar torrent",
   "create_torrent_dialog.trackers": "Trackers (um por linha)",
-  "create_torrent_dialog.url_seeds": "Seeds URL (um por linha)",
+  "create_torrent_dialog.url_seeds": "Sementes URL (uma por linha)",
   "file_list.column.name": "Nome",
   "file_list.column.priority": "Prioridade",
   "file_list.column.progress": "Progresso",

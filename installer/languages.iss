@@ -37,7 +37,7 @@ en.RemoveOriginalFailed=Setup could not remove the older version of PicoTorrent.
 
 ar.AssociateTask=فتح ملفات ‎.torrent والروابط الممغنطة باستخدام PicoTorrent
 ar.FirewallTask=السماح بالاتصالات الواردة في جدار حماية Windows
-ar.ReplaceOriginal=يوجد إصدار أقدم من PicoTorrent مثبت. سيقوم برنامج الإعداد بإزالته أولاً.%n%nسيتم الاحتفاظ بإعداداتك وبذورك.
+ar.ReplaceOriginal=يوجد إصدار أقدم من PicoTorrent مثبت. سيقوم برنامج الإعداد بإزالته أولاً.%n%nسيتم الاحتفاظ بإعداداتك وتورنتاتك.
 ar.RemoveOriginalFailed=تعذر على برنامج الإعداد إزالة الإصدار الأقدم من PicoTorrent.%n%nقم بإلغاء تثبيته في إعدادات Windows، ثم قم بتشغيل برنامج الإعداد مرة أخرى.
 
 bg.AssociateTask=Отваряне на .torrent файлове и магнитни препратки с PicoTorrent
