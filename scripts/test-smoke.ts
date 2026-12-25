@@ -82,16 +82,18 @@ function writeTorrent(name: string): string {
   return file;
 }
 
-// Two eMule DAT rules and one malformed line, zipped
+// Two eMule DAT rules, the first with a description in Latin-1, and one
+// malformed line, zipped
 function writeIPFilter(): void {
   const datFile = path.join(WORK_DIR, 'ipfilter.dat');
 
   fs.writeFileSync(
     datFile,
-    `001.002.003.000 - 001.002.003.255 , 000 , Smoke test range one
+    `001.002.003.000 - 001.002.003.255 , 000 , Smoke test range é
 004.005.006.000 - 004.005.006.255 , 100 , Smoke test range two
 this line is not a rule
 `,
+    'latin1',
   );
 
   const result = spawnSync(

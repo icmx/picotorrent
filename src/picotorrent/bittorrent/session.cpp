@@ -19,7 +19,7 @@
 #include <libtorrent/torrent_info.hpp>
 #include <libtorrent/torrent_status.hpp>
 #include <libtorrent/write_resume_data.hpp>
-#include <wx/sstream.h>
+#include <wx/mstream.h>
 #include <wx/wfstream.h>
 #include <wx/zipstrm.h>
 
@@ -1020,12 +1020,13 @@ void Session::LoadIPFilter(std::string const& path)
 
     while (entry = zipStream.GetNextEntry(), entry != nullptr)
     {
-        wxStringOutputStream out;
+        wxMemoryOutputStream out;
         zipStream.Read(out);
 
-        std::string c = Utils::toStdString(out.GetString());
+        std::string content(out.GetSize(), '\0');
+        out.CopyTo(content.data(), content.size());
 
-        std::stringstream ss(c);
+        std::stringstream ss(content);
         std::string line;
 
         while (std::getline(ss, line))
