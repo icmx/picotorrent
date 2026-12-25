@@ -3,8 +3,10 @@
 // Usage: node scripts/test-installer.ts build/x64-release
 
 import { spawn, spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const WORK_DIR = path.join(ROOT, 'build', 'installer-test');
@@ -13,6 +15,24 @@ const EXE_NAME = 'PicoTorrent.exe';
 const UNINSTALL_KEY =
   'HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall';
 const CLASSES_KEY = 'HKLM\\Software\\Classes';
+const RUN_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
+
+// The last release of the original PicoTorrent. The checksums are the ones in
+// the winget catalog.
+const ORIGINAL_URL =
+  'https://github.com/picotorrent/picotorrent/releases/download/v0.25.0';
+const ORIGINALS = [
+  {
+    name: 'PicoTorrent-0.25.0-x64.exe',
+    sha256: '3b034ac4eff0fc296634c27c8b41b2629d57284a4bb1e366150fd04cfa23d801',
+    programFiles: 'ProgramFiles',
+  },
+  {
+    name: 'PicoTorrent-0.25.0-x86.exe',
+    sha256: 'aaa4ce1cc64870d2327a5d10be8aa9a1ee5fd8315920dc5124272f160d25a624',
+    programFiles: 'ProgramFiles(x86)',
+  },
+];
 
 const INSTALL_DIR = getFolder('ProgramFiles');
 const PROFILE_DIR = getFolder('LOCALAPPDATA');
@@ -207,6 +227,101 @@ async function uninstall(): Promise<void> {
   expect(fs.existsSync(PROFILE_DB), 'The profile is gone');
 }
 
+async function download(url: string, sha256: string): Promise<string> {
+  const response = await fetch(url);
+
+  expect(response.ok, `${url}: HTTP ${response.status}`);
+
+  const content = Buffer.from(await response.arrayBuffer());
+  const hash = crypto.createHash('sha256').update(content).digest('hex');
+  const file = path.join(WORK_DIR, path.basename(url));
+
+  expectEqual(hash, sha256, `SHA-256 of ${url}`);
+  fs.writeFileSync(file, content);
+
+  return file;
+}
+
+function writeTorrent(): string {
+  const file = path.join(WORK_DIR, 'test.torrent');
+  const pieces = 'A'.repeat(20);
+
+  fs.writeFileSync(
+    file,
+    `d4:infod6:lengthi1e4:name1:a12:piece lengthi16384e6:pieces20:${pieces}ee`,
+  );
+
+  return file;
+}
+
+function queryProfile(sql: string): unknown {
+  const db = new DatabaseSync(PROFILE_DB);
+
+  try {
+    return db.prepare(sql).get()?.value;
+  } finally {
+    db.close();
+  }
+}
+
+async function testReplacement(
+  setup: string,
+  exe: string,
+  original: (typeof ORIGINALS)[number],
+): Promise<void> {
+  const file = await download(
+    `${ORIGINAL_URL}/${original.name}`,
+    original.sha256,
+  );
+
+  const { code } = run(file, ['/install', '/quiet', '/norestart']);
+  const originalExe = path.join(getFolder(original.programFiles), EXE_NAME);
+
+  expectEqual(code, 0, `Exit code of ${original.name}`);
+  await runApp(originalExe, [
+    '--silent',
+    '--save-path',
+    WORK_DIR,
+    writeTorrent(),
+  ]);
+
+  queryProfile(
+    `UPDATE setting SET value = '"sv-SE"' WHERE key = 'locale_name'
+     RETURNING value`,
+  );
+
+  // What the original writes when "start with Windows" is on
+  const autostart = ['/v', 'PicoTorrent', '/d', `"${originalExe}"`, '/f'];
+
+  expectEqual(run('reg', ['add', RUN_KEY, ...autostart]).code, 0, 'reg add');
+
+  install(setup);
+  expectInstalled(exe);
+  expectEqual(readRegistry(RUN_KEY, 'PicoTorrent'), `"${EXE}"`, 'Autostart');
+
+  expect(
+    originalExe === EXE || !fs.existsSync(originalExe),
+    `${originalExe} is left`,
+  );
+
+  await runInstalledApp();
+
+  expectEqual(
+    queryProfile(`SELECT value FROM setting WHERE key = 'locale_name'`),
+    '"sv-SE"',
+    'Language setting',
+  );
+
+  expectEqual(
+    queryProfile('SELECT COUNT(*) AS value FROM torrent'),
+    1,
+    'Torrents in the profile',
+  );
+
+  await uninstall();
+  expectEqual(readRegistry(RUN_KEY, 'PicoTorrent'), undefined, 'Autostart');
+}
+
 async function testCleanInstall(setup: string, exe: string): Promise<void> {
   install(setup);
   expectInstalled(exe);
@@ -233,15 +348,22 @@ if (process.env.GITHUB_ACTIONS !== 'true') {
 
 try {
   const distDir = path.join(buildDir, 'dist');
-  const setup = fs.readdirSync(distDir).find((name) => name.endsWith('.exe'));
+  const name = fs.readdirSync(distDir).find((file) => file.endsWith('.exe'));
 
-  expect(setup !== undefined, `No installer in ${distDir}`);
+  expect(name !== undefined, `No installer in ${distDir}`);
   fs.mkdirSync(WORK_DIR, { recursive: true });
 
-  await testCleanInstall(
-    path.resolve(distDir, setup!),
-    path.join(buildDir, EXE_NAME),
-  );
+  const setup = path.resolve(distDir, name!);
+  const exe = path.join(buildDir, EXE_NAME);
+
+  console.log('Clean install');
+  await testCleanInstall(setup, exe);
+
+  for (const original of ORIGINALS) {
+    console.log(`Replacing ${original.name}`);
+    fs.rmSync(PROFILE_DIR, { recursive: true });
+    await testReplacement(setup, exe, original);
+  }
 
   console.log('Installer test passed');
 } catch (error) {
