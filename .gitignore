@@ -1,6 +1,5 @@
 build/
 CMakeUserPresets.json
-tools
 [D|d]ebug
 [R|r]elease
 
