@@ -101,3 +101,12 @@ jobs:
             build/${{ env.PRESET }}/PicoTorrent.exe
           if-no-files-found: error
           retention-days: 7
+
+      - name: Upload debug symbols
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.artifact.outputs.name }}-pdb
+          path: |
+            build/${{ env.PRESET }}/PicoTorrent.pdb
+          if-no-files-found: error
+          retention-days: 7
