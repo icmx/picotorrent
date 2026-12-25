@@ -131,6 +131,17 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
     }
 
     // Session events
+    this->Bind(ptEVT_IPFILTER_FAILED, [this](wxCommandEvent&) {
+        m_statusBar->UpdateIPFilterStatus(false);
+
+        wxMessageBox(
+            L"The IP filter could not be loaded, so all connections are blocked.\n\n"
+            L"Check the file in Preferences > Connection: it must be a zip archive with an ipfilter.dat inside. Then restart PicoTorrent.",
+            L"PicoTorrent",
+            wxICON_ERROR | wxOK,
+            this);
+    });
+
     this->Bind(ptEVT_SESSION_STATISTICS, [this](pt::BitTorrent::SessionStatisticsEvent& evt) {
         bool dhtEnabled = m_cfg->Get<bool>("libtorrent.enable_dht").value();
         m_statusBar->UpdateDhtNodesCount(dhtEnabled ? evt.GetData().dhtNodes : -1);

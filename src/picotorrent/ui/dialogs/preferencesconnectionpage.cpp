@@ -228,8 +228,15 @@ void PreferencesConnectionPage::Save(bool* restartRequired)
         *restartRequired = true;
     }
 
+    std::string filterPath = Utils::toStdString(m_filterPath->GetValue());
+
+    if (m_enableFilter->GetValue() && filterPath != m_cfg->Get<std::string>("ipfilter.file_path"))
+    {
+        *restartRequired = true;
+    }
+
     m_cfg->Set("ipfilter.enabled", m_enableFilter->GetValue());
-    m_cfg->Set("ipfilter.file_path", Utils::toStdString(m_filterPath->GetValue()));
+    m_cfg->Set("ipfilter.file_path", filterPath);
 }
 
 bool PreferencesConnectionPage::IsValid()

@@ -97,6 +97,7 @@ namespace BitTorrent
 }
 }
 
+wxDECLARE_EVENT(ptEVT_IPFILTER_FAILED, wxCommandEvent);
 wxDECLARE_EVENT(ptEVT_SESSION_DEBUG_MESSAGE, wxCommandEvent);
 wxDECLARE_EVENT(ptEVT_SESSION_STATISTICS, pt::BitTorrent::SessionStatisticsEvent);
 wxDECLARE_EVENT(ptEVT_TORRENT_ADDED, wxCommandEvent);
