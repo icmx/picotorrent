@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <fstream>
 
+#include <Windows.h>
 #include <boost/log/trivial.hpp>
 #include <fmt/format.h>
 #include <fmt/xchar.h>
@@ -54,6 +55,26 @@ std::string branch_path(std::string const& f)
     if (f[len] == '/' || f[len] == '\\')
         ++len;
     return std::string(f.c_str(), len);
+}
+
+lt::error_code try_open_file(std::wstring const& path)
+{
+    HANDLE file = CreateFileW(
+        path.c_str(),
+        GENERIC_READ,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        nullptr,
+        OPEN_EXISTING,
+        FILE_ATTRIBUTE_NORMAL,
+        nullptr);
+
+    if (file == INVALID_HANDLE_VALUE)
+    {
+        return lt::error_code(static_cast<int>(GetLastError()), lt::system_category());
+    }
+
+    CloseHandle(file);
+    return {};
 }
 
 enum class Mode
@@ -372,9 +393,37 @@ void CreateTorrentDialog::GenerateTorrent(std::unique_ptr<CreateTorrentParams> p
 
     if (ec)
     {
-        BOOST_LOG_TRIVIAL(error) << "Error when setting piece hashes: " << ec;
+        std::string message = ec.message();
+
+        // libtorrent can replace the real error with "operation aborted" and
+        // never names the file
+        for (lt::file_index_t idx : ct.files().file_range())
+        {
+            throwIfCancelled();
+
+            if (ct.files().pad_file_at(idx))
+            {
+                continue;
+            }
+
+            std::wstring path = Utils::toStdWString(ct.files().file_path(idx, branch));
+
+            // libtorrent can open longer paths, CreateFileW can not
+            if (path.size() >= MAX_PATH)
+            {
+                continue;
+            }
+
+            if (lt::error_code openError = try_open_file(path))
+            {
+                message = fmt::format("{}: {}", ct.files().file_path(idx), openError.message());
+                break;
+            }
+        }
+
+        BOOST_LOG_TRIVIAL(error) << "Error when setting piece hashes: " << ec << ", " << message;
         auto err = new wxThreadEvent(ptEVT_CREATE_TORRENT_THREAD_ERROR);
-        err->SetPayload<std::string>(ec.message());
+        err->SetPayload<std::string>(message);
         wxQueueEvent(this, err);
         return;
     }
