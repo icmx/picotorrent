@@ -36,6 +36,7 @@ TEST_CASE("rules")
     CheckRule("1.2.3.4 - 1.2.3.5 , 128 , x", {1, 2, 3, 4}, {1, 2, 3, 5}, false);
     CheckRule("1.2.3.4 - 1.2.3.5 , 100", {1, 2, 3, 4}, {1, 2, 3, 5}, true);
     CheckRule("0.0.0.0 - 255.255.255.255 , 0 , x", {0, 0, 0, 0}, {255, 255, 255, 255}, true);
+    CheckRule("1.2.3.4 - 1.2.3.4 , 0 , x", {1, 2, 3, 4}, {1, 2, 3, 4}, true);
 }
 
 TEST_CASE("a line ending with CR is the same rule")
@@ -58,6 +59,12 @@ TEST_CASE("malformed lines")
     CheckType("1..3.4 - 1.2.3.4 , 0 , x", IPFilterLineType::Malformed);
     CheckType("1.2.3.4 - 1.2.3.5", IPFilterLineType::Malformed);
     CheckType("hello", IPFilterLineType::Malformed);
+}
+
+TEST_CASE("a range that ends before it starts is malformed")
+{
+    CheckType("1.2.3.5 - 1.2.3.4 , 0 , x", IPFilterLineType::Malformed);
+    CheckType("200.0.0.0 - 1.255.255.255 , 0 , x", IPFilterLineType::Malformed);
 }
 
 TEST_CASE("an oversized level does not throw and is not blocked")

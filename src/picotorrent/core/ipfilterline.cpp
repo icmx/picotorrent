@@ -70,7 +70,9 @@ pt::Core::IPFilterLine pt::Core::ParseIPFilterLine(std::string line)
 
     std::smatch m;
 
-    if (std::regex_match(line, m, filter) && ParseIPv4Address(m[1], result.first) && ParseIPv4Address(m[2], result.last))
+    bool parsed = std::regex_match(line, m, filter) && ParseIPv4Address(m[1], result.first) && ParseIPv4Address(m[2], result.last);
+
+    if (parsed && result.first <= result.last)
     {
         std::string level = m[3];
         int value = 0;
