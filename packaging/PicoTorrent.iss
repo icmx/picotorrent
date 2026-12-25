@@ -40,11 +40,7 @@ SolidCompression=yes
 OutputDir={#BuildDir}
 OutputBaseFilename={#AppName}-{#AppVersion}-x64
 
-[CustomMessages]
-AssociateTask=Open .torrent files and magnet links with PicoTorrent
-FirewallTask=Allow incoming connections in Windows Firewall
-ReplaceOriginal=An older version of PicoTorrent is installed. Setup will remove it first.%n%nYour settings and torrents will be kept.
-RemoveOriginalFailed=Setup could not remove the older version of PicoTorrent.%n%nUninstall it in Windows settings, then run Setup again.
+#include "languages.iss"
 
 [Tasks]
 Name: associate; Description: "{cm:AssociateTask}"
