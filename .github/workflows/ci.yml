@@ -91,6 +91,9 @@ jobs:
           call "%VCVARS%" >nul || exit /b 1
           cmake --build --preset %PRESET% --target dist
 
+      - name: Test installer
+        run: node scripts/test-installer.ts build/${{ env.PRESET }}
+
       - name: Get artifact name
         id: artifact
         shell: pwsh
