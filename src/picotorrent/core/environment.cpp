@@ -32,6 +32,7 @@ std::shared_ptr<Environment> Environment::Create()
 
     boost::log::add_file_log(
         boost::log::keywords::file_name = Utils::toStdString(env->GetLogFilePath().generic_wstring()),
+        boost::log::keywords::auto_flush = true,
         boost::log::keywords::format = expr::stream
                                        << expr::format_date_time<boost::posix_time::ptime>("TimeStamp", "%Y-%m-%d %H:%M:%S.%f") << " "
                                        << "[" << expr::attr<boost::log::attributes::timer::value_type>("Uptime") << "] "

@@ -296,10 +296,16 @@ Session::Session(wxEvtHandler* parent, std::shared_ptr<pt::Core::Database> db, s
                 lt::ip_filter::blocked);
 
             m_filterLoader = std::thread(
-                std::bind(
-                    &Session::LoadIPFilter,
-                    this,
-                    filePath.value()));
+                [this, path = filePath.value()] {
+                    try
+                    {
+                        LoadIPFilter(path);
+                    }
+                    catch (std::exception const& ex)
+                    {
+                        BOOST_LOG_TRIVIAL(error) << "Failed to load IP filter: " << ex.what();
+                    }
+                });
         }
     }
 

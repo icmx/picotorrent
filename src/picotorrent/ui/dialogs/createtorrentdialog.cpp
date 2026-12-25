@@ -329,24 +329,9 @@ void CreateTorrentDialog::GenerateTorrent(std::unique_ptr<CreateTorrentParams> p
         return;
     }
 
-    lt::entry e;
-
-    try
-    {
-        e = ct.generate();
-    }
-    catch (const std::exception& ex)
-    {
-        BOOST_LOG_TRIVIAL(error) << "Error when generating torrent: " << ec;
-        auto err = new wxThreadEvent(ptEVT_CREATE_TORRENT_THREAD_ERROR);
-        err->SetPayload<std::string>(ex.what());
-        wxQueueEvent(this, err);
-        return;
-    }
-
     StopPayload sp;
     sp.bp = branch;
-    sp.e = e;
+    sp.e = ct.generate();
 
     auto sevt = new wxThreadEvent(ptEVT_CREATE_TORRENT_THREAD_STOP);
     sevt->SetPayload(sp);
@@ -422,7 +407,20 @@ void CreateTorrentDialog::OnCreateTorrent(wxCommandEvent&)
     {
         m_worker.join();
     }
-    m_worker = std::thread(&CreateTorrentDialog::GenerateTorrent, this, std::move(params));
+    m_worker = std::thread(
+        [this, params = std::move(params)]() mutable {
+            try
+            {
+                GenerateTorrent(std::move(params));
+            }
+            catch (std::exception const& ex)
+            {
+                BOOST_LOG_TRIVIAL(error) << "Failed to create torrent: " << ex.what();
+                auto err = new wxThreadEvent(ptEVT_CREATE_TORRENT_THREAD_ERROR);
+                err->SetPayload<std::string>(ex.what());
+                wxQueueEvent(this, err);
+            }
+        });
     this->SetCursor(wxCURSOR_WAIT);
 }
 
