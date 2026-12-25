@@ -5,6 +5,7 @@
 #include <wx/wx.h>
 #endif
 
+#include <atomic>
 #include <memory>
 #include <thread>
 
@@ -38,8 +39,10 @@ namespace UI
 
             struct CreateTorrentParams;
 
+            bool FinishWorker();
             void GenerateTorrent(std::unique_ptr<CreateTorrentParams>);
             void OnBrowsePath(wxCommandEvent&);
+            void OnClose(wxCloseEvent&);
             void OnCreateTorrent(wxCommandEvent&);
             void SetEnabledState(bool state);
             void UpdateState();
@@ -60,6 +63,7 @@ namespace UI
             wxButton* m_create;
 
             std::shared_ptr<BitTorrent::Session> m_session;
+            std::atomic<bool> m_cancelled = false;
             std::thread m_worker;
         };
     }
