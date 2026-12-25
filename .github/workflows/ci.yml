@@ -85,6 +85,15 @@ jobs:
           call "%VCVARS%" >nul || exit /b 1
           ctest --preset %PRESET%
 
+      - name: Build release files
+        shell: cmd
+        run: |
+          call "%VCVARS%" >nul || exit /b 1
+          cmake --build --preset %PRESET% --target dist
+
+      - name: Test installer
+        run: node scripts/test-installer.ts build/${{ env.PRESET }}
+
       - name: Get artifact name
         id: artifact
         shell: pwsh
@@ -98,7 +107,8 @@ jobs:
         with:
           name: ${{ steps.artifact.outputs.name }}
           path: |
-            build/${{ env.PRESET }}/PicoTorrent.exe
+            build/${{ env.PRESET }}/dist/*-x64.exe
+            build/${{ env.PRESET }}/dist/*-x64.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -107,6 +117,6 @@ jobs:
         with:
           name: ${{ steps.artifact.outputs.name }}-pdb
           path: |
-            build/${{ env.PRESET }}/PicoTorrent.pdb
+            build/${{ env.PRESET }}/dist/*.symbols.zip
           if-no-files-found: error
           retention-days: 7

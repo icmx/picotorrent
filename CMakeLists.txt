@@ -286,3 +286,29 @@ if(NODE_EXECUTABLE)
 else()
     message(STATUS "Node.js not found, the tests that need it are skipped")
 endif()
+
+# --------- release files: cmake --build --preset x64-release --target dist
+find_program(ISCC_EXECUTABLE ISCC HINTS
+    "$ENV{LOCALAPPDATA}/Programs/Inno Setup 6"
+    "C:/Program Files (x86)/Inno Setup 6"
+)
+
+if(ISCC_EXECUTABLE)
+    set(PICO_DIST_DIR "${CMAKE_BINARY_DIR}/dist")
+    set(PICO_DIST_NAME "PicoTorrent-${PROJECT_VERSION}-x64")
+
+    add_custom_target(
+        dist
+        COMMAND ${CMAKE_COMMAND} -E rm -rf ${PICO_DIST_DIR}
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${PICO_DIST_DIR}
+        COMMAND ${CMAKE_COMMAND} -E tar cf ${PICO_DIST_DIR}/${PICO_DIST_NAME}.zip --format=zip PicoTorrent.exe
+        COMMAND ${CMAKE_COMMAND} -E tar cf ${PICO_DIST_DIR}/${PICO_DIST_NAME}.symbols.zip --format=zip PicoTorrent.pdb
+        COMMAND ${ISCC_EXECUTABLE} /Qp /DAppVersion=${PROJECT_VERSION} /DBuildDir=${CMAKE_BINARY_DIR} /O${PICO_DIST_DIR} ${CMAKE_SOURCE_DIR}/installer/PicoTorrent.iss
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        COMMENT "Building release files in ${PICO_DIST_DIR}"
+        VERBATIM
+    )
+    add_dependencies(dist PicoTorrent)
+else()
+    message(STATUS "Inno Setup not found, there is no dist target")
+endif()

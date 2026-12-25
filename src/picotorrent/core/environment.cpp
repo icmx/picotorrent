@@ -202,7 +202,8 @@ bool Environment::IsInstalled()
     TCHAR installedFile[MAX_PATH];
     PathCombine(installedFile, installDirectory, TEXT("PicoTorrent.exe"));
 
-    if (StrCmp(currentLocation, installedFile) == 0)
+    // The current location has the letter case the program was started with
+    if (CompareStringOrdinal(currentLocation, -1, installedFile, -1, TRUE) == CSTR_EQUAL)
     {
         if (hKey != nullptr)
         {
