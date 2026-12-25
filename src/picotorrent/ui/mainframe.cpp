@@ -774,10 +774,6 @@ void MainFrame::OnFileCreateTorrent(wxCommandEvent&)
 {
     auto dlg = new Dialogs::CreateTorrentDialog(this, wxID_ANY, m_session);
     dlg->Show();
-    dlg->Bind(wxEVT_CLOSE_WINDOW,
-              [dlg](wxCloseEvent&) {
-                  dlg->Destroy();
-              });
 }
 
 void MainFrame::OnViewHelp(wxCommandEvent&)
