@@ -137,8 +137,8 @@ pt_PT.RemoveOriginalFailed=O Assistente de Instalação não conseguiu remover a
 
 ru.AssociateTask=Открывать файлы .torrent и magnet-ссылки с помощью PicoTorrent
 ru.FirewallTask=Разрешить входящие подключения в Брандмауэре Windows
-ru.ReplaceOriginal=Установлена более старая версия PicoTorrent. Программа установки сначала удалит её.%n%nВаши настройки и торренты будут сохранены.
-ru.RemoveOriginalFailed=Программе установки не удалось удалить более старую версию PicoTorrent.%n%nУдалите её в Параметрах Windows, затем снова запустите программу установки.
+ru.ReplaceOriginal=Установлена более старая версия PicoTorrent. Программа установки сначала удалит ее.%n%nВаши настройки и торренты будут сохранены.
+ru.RemoveOriginalFailed=Программе установки не удалось удалить более старую версию PicoTorrent.%n%nУдалите ее в Параметрах Windows, затем снова запустите программу установки.
 
 sk.AssociateTask=Otvárať súbory .torrent a magnet linky pomocou programu PicoTorrent
 sk.FirewallTask=Povoliť prichádzajúce pripojenia v bráne Windows Firewall
