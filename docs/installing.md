@@ -1,11 +1,21 @@
 # Installing
 
-You should only install PicoTorrent from trusted sources. New releases are published on GitHub and FossHub.
+> [!NOTE]
+> PicoTorrent requires 64-bit Windows 10 or later.
 
-## Download missing dependencies
+Download PicoTorrent from [GitHub releases](https://github.com/icmx/picotorrent/releases).
 
-The installer gives you the option to download missing dependencies. If you want to install the dependencies manually at a later date, you can uncheck this option.
+- `PicoTorrent-x.y.z-x64.exe` is the installer. It replaces the original PicoTorrent and keeps its settings and torrents
+- `PicoTorrent-x.y.z-x64.zip` is the portable version. It keeps its data next to the executable
 
-It can also be used to proceed with installation even though no internet connection is present. In that case you would need to install the missing dependencies manually as well.
+The files are not signed (for now), so Windows may show a warning.
 
-The dependency being *Microsoft Visual C++ 2015-2019 Redistributable* which can be downloaded from Microsoft.
+## Updating
+
+Run the new installer, or replace `PicoTorrent.exe` in the portable version.
+
+## Uninstalling
+
+Uninstall PicoTorrent in Windows settings.
+
+Your settings and torrent list stay in `%LOCALAPPDATA%\PicoTorrent`. Delete this folder manually if you no longer need them.
