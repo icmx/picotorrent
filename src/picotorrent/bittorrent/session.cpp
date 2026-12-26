@@ -1,7 +1,9 @@
 #include "session.hpp"
 
 #include <algorithm>
+#include <array>
 #include <filesystem>
+#include <iomanip>
 #include <queue>
 
 #include <boost/log/trivial.hpp>
@@ -31,9 +33,9 @@
 #include "../core/environment.hpp"
 #include "../core/ipfilterline.hpp"
 #include "../core/utils.hpp"
+#include "../core/version.hpp"
 #include "../buildinfo.hpp"
 #include "addparams.hpp"
-#include "semver.hpp"
 #include "sessionstatistics.hpp"
 #include "torrenthandle.hpp"
 #include "torrentstatistics.hpp"
@@ -252,9 +254,10 @@ static lt::settings_pack getSettingsPack(std::shared_ptr<pt::Core::Configuration
     user_agent << "PicoTorrent/" << pt::BuildInfo::version();
 
     // Calculate peer id
-    semver::version v(pt::BuildInfo::version());
+    std::array<int, 3> version = {};
+    pt::Core::ParseVersion(pt::BuildInfo::version(), version);
     std::stringstream peer_id;
-    peer_id << "-PI" << v.getMajor() << std::setfill('0') << std::setw(2) << v.getMinor() << v.getPatch() << "-";
+    peer_id << "-PI" << version[0] << std::setfill('0') << std::setw(2) << version[1] << version[2] << "-";
 
     settings.set_str(lt::settings_pack::user_agent, user_agent.str());
     settings.set_str(lt::settings_pack::peer_fingerprint, peer_id.str());
