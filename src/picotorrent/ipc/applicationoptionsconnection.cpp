@@ -20,7 +20,7 @@ bool ApplicationOptionsConnection::OnExecute(const wxString&, const void* data, 
 {
     std::string textData = Utils::toStdString(GetTextFromData(data, size, format));
 
-    m_frame->GetEventHandler()->CallAfter([this, textData]() {
+    m_frame->GetEventHandler()->CallAfter([frame = m_frame, textData]() {
         json j;
         pt::CommandLineOptions options;
 
@@ -38,16 +38,16 @@ bool ApplicationOptionsConnection::OnExecute(const wxString&, const void* data, 
             return;
         }
 
-        m_frame->MSWGetTaskBarButton()->Show();
+        frame->MSWGetTaskBarButton()->Show();
 
-        if (m_frame->IsIconized())
+        if (frame->IsIconized())
         {
-            m_frame->Restore();
+            frame->Restore();
         }
 
-        m_frame->Raise();
-        m_frame->Show();
-        m_frame->HandleParams(options);
+        frame->Raise();
+        frame->Show();
+        frame->HandleParams(options);
     });
 
     return true;
