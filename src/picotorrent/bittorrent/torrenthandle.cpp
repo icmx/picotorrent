@@ -118,7 +118,11 @@ void TorrentHandle::ForceReannounce(int seconds, int trackerIndex)
 
 void TorrentHandle::ForceRecheck()
 {
-    if (Status().paused)
+    lt::torrent_flags_t flags = m_th->flags();
+    bool paused = (flags & lt::torrent_flags::paused) && !(flags & lt::torrent_flags::auto_managed);
+
+    // A queued torrent also has the paused flag, but it is checked in its turn
+    if (paused)
     {
         m_session->PauseAfterRecheck(this);
         Resume();
