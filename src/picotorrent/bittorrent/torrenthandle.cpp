@@ -1,13 +1,17 @@
 #include "torrenthandle.hpp"
 
+#include <filesystem>
+
 #include <libtorrent/announce_entry.hpp>
 #include <libtorrent/session.hpp>
 #include <libtorrent/torrent_handle.hpp>
 #include <libtorrent/torrent_status.hpp>
 
+#include "../core/utils.hpp"
 #include "session.hpp"
 #include "torrentstatus.hpp"
 
+namespace fs = std::filesystem;
 namespace lt = libtorrent;
 using pt::BitTorrent::TorrentHandle;
 using pt::BitTorrent::TorrentStatus;
@@ -118,6 +122,24 @@ void TorrentHandle::ForceReannounce(int seconds, int trackerIndex)
 
 void TorrentHandle::ForceRecheck()
 {
+    if (HasMissingFile())
+    {
+        std::error_code ec;
+
+        // Nothing to check, keep the error and the saved progress
+        if (!fs::exists(Utils::toStdWString(m_missingFile), ec))
+        {
+            return;
+        }
+
+        m_missingFile.clear();
+
+        if (m_resumeWithFiles)
+        {
+            Resume();
+        }
+    }
+
     lt::torrent_flags_t flags = m_th->flags();
     bool paused = (flags & lt::torrent_flags::paused) && !(flags & lt::torrent_flags::auto_managed);
 
@@ -141,6 +163,11 @@ void TorrentHandle::GetPeerInfo(std::vector<lt::peer_info>& peers) const
     m_th->get_peer_info(peers);
 }
 
+bool TorrentHandle::HasMissingFile() const
+{
+    return !m_missingFile.empty();
+}
+
 lt::info_hash_t TorrentHandle::Id()
 {
     // The hash the torrent was added with. It stays the same for the whole
@@ -161,6 +188,30 @@ bool TorrentHandle::IsSequentialDownload()
 bool TorrentHandle::IsValid()
 {
     return m_th->is_valid();
+}
+
+bool TorrentHandle::LeaveMissingFile()
+{
+    if (!HasMissingFile())
+    {
+        return true;
+    }
+
+    fs::path root = fs::path(Utils::toStdWString(m_missingFile)).root_path();
+    bool hasDriveLetter = root.has_root_name() && root.root_name().wstring().back() == L':';
+    std::error_code ec;
+
+    // The drive is not connected, so keep the error and the saved progress
+    if (hasDriveLetter && !fs::exists(root, ec))
+    {
+        return false;
+    }
+
+    // The files may be back, a check finds them
+    m_missingFile.clear();
+    m_th->force_recheck();
+
+    return true;
 }
 
 void TorrentHandle::MoveStorage(std::string const& newPath)
@@ -211,6 +262,11 @@ void TorrentHandle::RemoveFiles()
 
 void TorrentHandle::Resume()
 {
+    if (!LeaveMissingFile())
+    {
+        return;
+    }
+
     m_session->CancelPauseAfterRecheck(this);
     m_th->set_flags(lt::torrent_flags::auto_managed);
     m_th->clear_error();
@@ -219,6 +275,11 @@ void TorrentHandle::Resume()
 
 void TorrentHandle::ResumeForce()
 {
+    if (!LeaveMissingFile())
+    {
+        return;
+    }
+
     m_session->CancelPauseAfterRecheck(this);
     m_th->unset_flags(lt::torrent_flags::auto_managed);
     m_th->clear_error();
@@ -238,6 +299,20 @@ void TorrentHandle::SetFilePriorities(std::vector<lt::download_priority_t> prior
 void TorrentHandle::SetFilePriority(lt::file_index_t index, lt::download_priority_t priority)
 {
     m_th->file_priority(index, priority);
+}
+
+void TorrentHandle::SetMissingFile(std::string const& path)
+{
+    lt::torrent_flags_t flags = m_th->flags();
+    bool pausedByUser = (flags & lt::torrent_flags::paused) && !(flags & lt::torrent_flags::auto_managed);
+
+    m_missingFile = path;
+    m_resumeWithFiles = !pausedByUser;
+
+    m_th->unset_flags(lt::torrent_flags::auto_managed);
+    m_th->pause();
+
+    BuildStatus(m_th->status());
 }
 
 void TorrentHandle::SetSequentialDownload(bool seq)
@@ -332,7 +407,12 @@ std::unique_ptr<TorrentStatus> TorrentHandle::Update(lt::torrent_status const& t
     std::string error;
     std::string error_details;
 
-    if (ts.errc)
+    if (HasMissingFile())
+    {
+        error = lt::error_code(ERROR_FILE_NOT_FOUND, lt::system_category()).message();
+        error_details = m_missingFile;
+    }
+    else if (ts.errc)
     {
         error = ts.errc.message();
 
@@ -373,7 +453,7 @@ std::unique_ptr<TorrentStatus> TorrentHandle::Update(lt::torrent_status const& t
     nts.savePath = ts.save_path;
     nts.seedsCurrent = ts.num_seeds;
     nts.seedsTotal = ts.list_seeds;
-    nts.state = getTorrentStatusState(ts);
+    nts.state = HasMissingFile() ? TorrentStatus::State::Error : getTorrentStatusState(ts);
     nts.torrentFile = ts.torrent_file;
     nts.totalWanted = ts.total_wanted;
     nts.totalWantedRemaining = ts.total_wanted - ts.total_wanted_done;

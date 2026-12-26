@@ -630,6 +630,36 @@ void Session::OnAlert()
             break;
         }
 
+        case lt::fastresume_rejected_alert::alert_type: {
+            lt::fastresume_rejected_alert* fra = lt::alert_cast<lt::fastresume_rejected_alert>(alert);
+            BOOST_LOG_TRIVIAL(warning) << fra->message();
+
+            // Search torrents and torrents removed meanwhile are not listed
+            if (!fra->handle.is_valid() || isSearchTorrent(fra->handle.userdata()))
+            {
+                break;
+            }
+
+            auto torrent = FindTorrent(fra->handle.info_hashes());
+            std::string file = fra->file_path();
+            std::error_code ec;
+
+            // libtorrent repairs a file that is there but not complete. For a
+            // missing one it would download everything again.
+            if (torrent == m_torrents.end() || file.empty() || fs::exists(Utils::toStdWString(file), ec))
+            {
+                break;
+            }
+
+            torrent->second->SetMissingFile(file);
+
+            TorrentsUpdatedEvent evtUpdated(ptEVT_TORRENTS_UPDATED);
+            evtUpdated.SetData({torrent->second});
+            wxPostEvent(m_parent, evtUpdated);
+
+            break;
+        }
+
         case lt::file_error_alert::alert_type: {
             lt::file_error_alert* fea = lt::alert_cast<lt::file_error_alert>(alert);
             BOOST_LOG_TRIVIAL(warning) << fea->message();
@@ -944,6 +974,13 @@ void Session::OnSaveResumeDataTimer(wxTimerEvent&)
     for (auto const& [hash, torrent] : m_torrents)
     {
         lt::torrent_handle& th = torrent->WrappedHandle();
+
+        // The saved data still has the real progress
+        if (torrent->HasMissingFile())
+        {
+            continue;
+        }
+
         if (th.need_save_resume_data())
         {
             saved++;
@@ -1199,6 +1236,19 @@ void Session::SaveTorrents()
     {
         if (!st.handle.is_valid() || !st.has_metadata || !st.need_save_resume)
         {
+            continue;
+        }
+
+        auto torrent = FindTorrent(st.info_hashes);
+
+        // The saved data still has the real progress
+        if (torrent != m_torrents.end() && torrent->second->HasMissingFile())
+        {
+            auto stmt = m_db->CreateStatement("UPDATE torrent SET queue_position = $1 WHERE info_hash = $2");
+            stmt->Bind(1, static_cast<int>(st.queue_position));
+            stmt->Bind(2, str(st.info_hashes));
+            stmt->Execute();
+
             continue;
         }
 
