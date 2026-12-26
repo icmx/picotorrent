@@ -36,33 +36,41 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
     exportMenu->Append(ptID_EXPORT_MAGNET_LINK, i18n("torrent_list.menu.export.magnet_links"));
     exportMenu->Append(ptID_EXPORT_TORRENT_FILE, i18n("torrent_list.menu.export.torrent_files"));
 
-    bool allPaused = std::all_of(
+    // Queued torrents are paused too, but by the session
+    bool anyPausedByUser = std::any_of(
         selectedTorrents.begin(),
         selectedTorrents.end(),
         [](BitTorrent::TorrentHandle* torrent) {
-            return torrent->Status().paused;
+            return torrent->Status().paused && !torrent->Status().queued;
         });
 
-    bool allNotPaused = std::all_of(
+    bool anyQueued = std::any_of(
+        selectedTorrents.begin(),
+        selectedTorrents.end(),
+        [](BitTorrent::TorrentHandle* torrent) {
+            return torrent->Status().queued;
+        });
+
+    bool anyRunning = std::any_of(
         selectedTorrents.begin(),
         selectedTorrents.end(),
         [](BitTorrent::TorrentHandle* torrent) {
             return !torrent->Status().paused;
         });
 
-    wxMenuItem* resume = Append(ptID_RESUME, i18n("torrent_list.menu.resume"));
-    wxMenuItem* resumeForced = Append(ptID_RESUME_FORCE, i18n("torrent_list.menu.resume_force"));
-    wxMenuItem* pause = Append(ptID_PAUSE, i18n("torrent_list.menu.pause"));
-
-    if (allPaused)
+    if (anyPausedByUser)
     {
-        Delete(pause);
+        Append(ptID_RESUME, i18n("torrent_list.menu.resume"));
     }
 
-    if (allNotPaused)
+    if (anyPausedByUser || anyQueued)
     {
-        Delete(resume);
-        Delete(resumeForced);
+        Append(ptID_RESUME_FORCE, i18n("torrent_list.menu.resume_force"));
+    }
+
+    if (anyRunning || anyQueued)
+    {
+        Append(ptID_PAUSE, i18n("torrent_list.menu.pause"));
     }
 
     AppendSeparator();
@@ -132,7 +140,16 @@ TorrentContextMenu::TorrentContextMenu(wxWindow* parent, std::shared_ptr<pt::Cor
     // Bind events
     Bind(
         wxEVT_MENU,
-        [&](wxCommandEvent&) { for (auto t : selectedTorrents) { t->Resume(); } },
+        [&](wxCommandEvent&) {
+            for (auto t : selectedTorrents)
+            {
+                // The session starts queued torrents in their turn
+                if (!t->Status().queued)
+                {
+                    t->Resume();
+                }
+            }
+        },
         TorrentContextMenu::ptID_RESUME);
 
     Bind(

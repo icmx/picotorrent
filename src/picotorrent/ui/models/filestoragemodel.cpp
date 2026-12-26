@@ -105,6 +105,12 @@ void FileStorageModel::RebuildTree(std::shared_ptr<const lt::torrent_info> ti)
 
     for (lt::file_index_t idx : files.file_range())
     {
+        // Pad files only align the real files to pieces
+        if (files.pad_file_at(idx))
+        {
+            continue;
+        }
+
         std::shared_ptr<Node> currentNode = m_root;
 
         std::vector<std::string> parts;
@@ -202,9 +208,15 @@ void FileStorageModel::UpdatePriorities(const std::vector<libtorrent::download_p
 
 void FileStorageModel::UpdateProgress(std::vector<int64_t> const& progress)
 {
-    for (size_t i = 0; i < progress.size(); i++)
+    for (auto const& [idx, node] : m_map)
     {
-        std::shared_ptr<Node> const& node = m_map.at(lt::file_index_t{static_cast<int>(i)});
+        size_t i = static_cast<size_t>(int32_t(idx));
+
+        if (i >= progress.size())
+        {
+            continue;
+        }
+
         float calculatedProgress = .0f;
 
         if (progress.at(i) > 0)

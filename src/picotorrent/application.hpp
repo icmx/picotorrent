@@ -27,6 +27,7 @@ public:
 
 private:
     bool ActivateOtherInstance();
+    bool BecomeMainInstance();
     void WaitForPreviousInstance(long pid);
 
     pt::CommandLineOptions m_options;

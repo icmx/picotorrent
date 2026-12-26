@@ -43,6 +43,7 @@ namespace BitTorrent
         void ForceReannounce();
         void ForceReannounce(int seconds, int trackerIndex);
         void ForceRecheck();
+        bool HasMissingFile() const;
         void MoveStorage(std::string const& newPath);
         void Pause();
         void QueueUp();
@@ -55,6 +56,7 @@ namespace BitTorrent
         void ResumeForce();
         void SetFilePriorities(std::vector<libtorrent::download_priority_t> priorities);
         void SetFilePriority(libtorrent::file_index_t index, libtorrent::download_priority_t priority);
+        void SetMissingFile(std::string const& path);
         void SetSequentialDownload(bool seq);
 
         // Labels
@@ -68,14 +70,17 @@ namespace BitTorrent
         TorrentHandle(Session* session, libtorrent::torrent_handle const& th);
 
         void BuildStatus(libtorrent::torrent_status const& ts);
+        bool LeaveMissingFile();
         std::unique_ptr<TorrentStatus> Update(libtorrent::torrent_status const& ts);
 
         Session* m_session;
         libtorrent::info_hash_t m_id;
         std::unique_ptr<libtorrent::torrent_handle> m_th;
         std::unique_ptr<TorrentStatus> m_status;
-        int m_labelId;
+        int m_labelId = -1;
         std::string m_labelName;
+        std::string m_missingFile;
+        bool m_resumeWithFiles = false;
     };
 }
 }

@@ -1,5 +1,8 @@
 #include "application.hpp"
 
+#include <chrono>
+#include <thread>
+
 #include <boost/log/trivial.hpp>
 #include <nlohmann/json.hpp>
 #include <wx/cmdline.h>
@@ -18,6 +21,9 @@
 
 using json = nlohmann::json;
 using pt::Application;
+
+static constexpr std::chrono::milliseconds HAND_OVER_INTERVAL(250);
+static constexpr std::chrono::seconds HAND_OVER_TIMEOUT(30);
 
 Application::Application()
     : wxApp()
@@ -113,20 +119,22 @@ bool Application::OnInit()
         WaitForPreviousInstance(m_options.pid);
     }
 
-    m_singleInstance = std::make_unique<wxSingleInstanceChecker>(L"584c8e47-d8a5-4e52-9165-c0650a85723a");
-
-    if (m_singleInstance->IsAnotherRunning())
+    if (!BecomeMainInstance())
     {
-        // Handing the options over is a success, so exit with 0, not 255
-        if (ActivateOtherInstance())
-        {
-            SetErrorExitCode(0);
-        }
-
         return false;
     }
 
-    auto env = pt::Core::Environment::Create();
+    std::shared_ptr<pt::Core::Environment> env;
+
+    try
+    {
+        env = pt::Core::Environment::Create();
+    }
+    catch (std::exception const& e)
+    {
+        wxMessageBox(Utils::toStdWString(e.what()), L"PicoTorrent", wxICON_ERROR);
+        return false;
+    }
 
     auto db = std::make_shared<pt::Core::Database>(env);
 
@@ -158,7 +166,7 @@ bool Application::OnInit()
     m_persistence = std::make_unique<PersistenceManager>(db);
     wxPersistenceManager::Set(*m_persistence);
 
-    auto mainFrame = new UI::MainFrame(env, db, cfg, m_options);
+    auto mainFrame = new UI::MainFrame(env, db, cfg);
 
     auto windowState = static_cast<pt::Core::Configuration::WindowState>(cfg->Get<int>("start_position").value());
 
@@ -211,6 +219,39 @@ void Application::OnInitCmdLine(wxCmdLineParser& parser)
     parser.SetSwitchChars(L"-");
 }
 
+bool Application::BecomeMainInstance()
+{
+    auto deadline = std::chrono::steady_clock::now() + HAND_OVER_TIMEOUT;
+
+    while (true)
+    {
+        m_singleInstance = std::make_unique<wxSingleInstanceChecker>(L"584c8e47-d8a5-4e52-9165-c0650a85723a");
+
+        if (!m_singleInstance->IsAnotherRunning())
+        {
+            return true;
+        }
+
+        // Waiting copies must not hold the mutex, or none of them can
+        // take over when the main instance exits
+        m_singleInstance.reset();
+
+        if (ActivateOtherInstance())
+        {
+            return false;
+        }
+
+        if (std::chrono::steady_clock::now() >= deadline)
+        {
+            BOOST_LOG_TRIVIAL(warning) << "Failed to connect to the running instance";
+            return false;
+        }
+
+        // The main instance may be starting or closing
+        std::this_thread::sleep_for(HAND_OVER_INTERVAL);
+    }
+}
+
 bool Application::ActivateOtherInstance()
 {
     json j;
@@ -230,14 +271,18 @@ bool Application::ActivateOtherInstance()
 
     if (!conn)
     {
-        BOOST_LOG_TRIVIAL(warning) << "Failed to connect to the running instance";
         return false;
     }
 
-    bool sent = conn->Execute(Utils::toStdWString(j.dump()));
+    // Handing the options over is a success, so exit with 0, not 255
+    if (conn->Execute(Utils::toStdWString(j.dump())))
+    {
+        SetErrorExitCode(0);
+    }
+
     conn->Disconnect();
 
-    return sent;
+    return true;
 }
 
 void Application::WaitForPreviousInstance(long pid)

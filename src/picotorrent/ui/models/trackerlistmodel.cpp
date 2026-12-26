@@ -93,6 +93,21 @@ void TrackerListModel::Update(pt::BitTorrent::TorrentHandle* torrent)
 
     auto trackers = torrent->Trackers();
 
+    // Trackers are asked for each info hash of a torrent separately
+
+    lt::info_hash_t infoHash = torrent->InfoHash();
+    std::vector<lt::protocol_version> versions;
+
+    if (infoHash.has_v1())
+    {
+        versions.push_back(lt::protocol_version::V1);
+    }
+
+    if (infoHash.has_v2())
+    {
+        versions.push_back(lt::protocol_version::V2);
+    }
+
     std::vector<lt::peer_info> peers;
     torrent->GetPeerInfo(peers);
 
@@ -209,13 +224,6 @@ void TrackerListModel::Update(pt::BitTorrent::TorrentHandle* torrent)
                 wxDataViewItem(newTier.get()));
         }
 
-        auto endpoint = std::min_element(
-            iter->endpoints.begin(),
-            iter->endpoints.end(),
-            [](lt::announce_endpoint const& l, lt::announce_endpoint const& r) {
-                return l.info_hashes[lt::protocol_version::V1].fails < r.info_hashes[lt::protocol_version::V1].fails;
-            });
-
         auto trackerIter = std::find_if(
             (*tierIter)->children.begin(),
             (*tierIter)->children.end(),
@@ -239,18 +247,30 @@ void TrackerListModel::Update(pt::BitTorrent::TorrentHandle* torrent)
                 wxDataViewItem(newTracker.get()));
         }
 
+        // The announce with the fewest fails gives the status
+
+        lt::announce_infohash const* best = nullptr;
+
         for (lt::announce_endpoint const& ep : iter->endpoints)
         {
-            lt::announce_infohash const& ah = ep.info_hashes[lt::protocol_version::V1];
+            for (lt::protocol_version version : versions)
+            {
+                lt::announce_infohash const& ah = ep.info_hashes[version];
 
-            (*trackerIter)->numDownloaded = std::max((*trackerIter)->numDownloaded, ah.scrape_downloaded);
-            (*trackerIter)->numLeeches = std::max((*trackerIter)->numLeeches, ah.scrape_incomplete);
-            (*trackerIter)->numSeeds = std::max((*trackerIter)->numSeeds, ah.scrape_complete);
+                (*trackerIter)->numDownloaded = std::max((*trackerIter)->numDownloaded, ah.scrape_downloaded);
+                (*trackerIter)->numLeeches = std::max((*trackerIter)->numLeeches, ah.scrape_incomplete);
+                (*trackerIter)->numSeeds = std::max((*trackerIter)->numSeeds, ah.scrape_complete);
+
+                if (best == nullptr || ah.fails < best->fails)
+                {
+                    best = &ah;
+                }
+            }
         }
 
-        if (endpoint != iter->endpoints.end())
+        if (best != nullptr)
         {
-            lt::announce_infohash const& ah = endpoint->info_hashes[lt::protocol_version::V1];
+            lt::announce_infohash const& ah = *best;
 
             (*trackerIter)->failLimit = iter->fail_limit;
             (*trackerIter)->fails = ah.fails;

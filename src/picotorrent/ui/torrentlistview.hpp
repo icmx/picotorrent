@@ -5,6 +5,7 @@
 #include <wx/wx.h>
 #endif
 
+#include <functional>
 #include <vector>
 
 #include <wx/dataview.h>
@@ -23,6 +24,8 @@ namespace UI
         TorrentListView(wxWindow* parent, wxWindowID id, Models::TorrentListModel* model);
         virtual ~TorrentListView();
 
+        void KeepSelection(std::function<void()> const& update);
+
     private:
         enum
         {
@@ -31,6 +34,7 @@ namespace UI
             ptID_KEY_DELETE_FILES,
         };
 
+        void RestoreSelection(wxDataViewItemArray const& items, wxDataViewItem const& current);
         void ShowHeaderContextMenu(wxCommandEvent&);
 
         struct ColumnMetadata

@@ -1,5 +1,7 @@
 #include "torrentlistview.hpp"
 
+#include <algorithm>
+
 #include <wx/persist.h>
 
 #include "../bittorrent/torrenthandle.hpp"
@@ -216,6 +218,16 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
     this->Bind(wxEVT_DATAVIEW_COLUMN_HEADER_RIGHT_CLICK, &TorrentListView::ShowHeaderContextMenu, this);
 
     this->Bind(
+        wxEVT_DATAVIEW_COLUMN_HEADER_CLICK,
+        [this](wxDataViewEvent& evt) {
+            wxDataViewItemArray items;
+            this->GetSelections(items);
+
+            this->CallAfter(&TorrentListView::RestoreSelection, items, this->GetCurrentItem());
+            evt.Skip();
+        });
+
+    this->Bind(
         wxEVT_MENU,
         [&](wxCommandEvent&) {
             wxDataViewItemArray items;
@@ -273,6 +285,47 @@ TorrentListView::TorrentListView(wxWindow* parent, wxWindowID id, pt::UI::Models
 
 TorrentListView::~TorrentListView()
 {
+}
+
+void TorrentListView::KeepSelection(std::function<void()> const& update)
+{
+    wxDataViewItemArray items;
+    this->GetSelections(items);
+    wxDataViewItem current = this->GetCurrentItem();
+
+    update();
+
+    this->RestoreSelection(items, current);
+}
+
+void TorrentListView::RestoreSelection(wxDataViewItemArray const& items, wxDataViewItem const& current)
+{
+    auto isListed = [this](wxDataViewItem const& item) {
+        return m_model->GetRow(item) < m_model->GetCount();
+    };
+
+    wxDataViewItemArray listed;
+
+    for (wxDataViewItem const& item : items)
+    {
+        if (isListed(item))
+        {
+            listed.push_back(item);
+        }
+    }
+
+    wxDataViewItemArray selected;
+    this->GetSelections(selected);
+
+    if (!std::equal(selected.begin(), selected.end(), listed.begin(), listed.end()))
+    {
+        this->SetSelections(listed);
+    }
+
+    if (isListed(current))
+    {
+        this->SetCurrentItem(current);
+    }
 }
 
 void TorrentListView::ShowHeaderContextMenu(wxCommandEvent&)
