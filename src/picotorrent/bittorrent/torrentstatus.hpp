@@ -57,6 +57,7 @@ namespace BitTorrent
         int peersTotal;
         libtorrent::typed_bitfield<libtorrent::piece_index_t> pieces;
         float progress;
+        bool queued;
         int queuePosition;
         float ratio;
         std::string savePath;
