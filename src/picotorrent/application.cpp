@@ -124,7 +124,17 @@ bool Application::OnInit()
         return false;
     }
 
-    auto env = pt::Core::Environment::Create();
+    std::shared_ptr<pt::Core::Environment> env;
+
+    try
+    {
+        env = pt::Core::Environment::Create();
+    }
+    catch (std::exception const& e)
+    {
+        wxMessageBox(Utils::toStdWString(e.what()), L"PicoTorrent", wxICON_ERROR);
+        return false;
+    }
 
     auto db = std::make_shared<pt::Core::Database>(env);
 
