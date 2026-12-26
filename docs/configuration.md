@@ -2,5 +2,5 @@
 
 PicoTorrent uses a SQLite database to store everything from configuration to session and torrent states. It can be queried with any SQLite tool.
 
-- If installed, the database file can be found at `%APPDATA%/PicoTorrent/PicoTorrent.sqlite`.
+- If installed, the database file can be found at `%LOCALAPPDATA%\PicoTorrent\PicoTorrent.sqlite`.
 - If not installed, the file will be placed next to `PicoTorrent.exe`.
