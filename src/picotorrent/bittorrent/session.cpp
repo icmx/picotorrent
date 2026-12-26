@@ -1,7 +1,9 @@
 #include "session.hpp"
 
 #include <algorithm>
+#include <array>
 #include <filesystem>
+#include <iomanip>
 #include <queue>
 
 #include <boost/log/trivial.hpp>
@@ -31,9 +33,9 @@
 #include "../core/environment.hpp"
 #include "../core/ipfilterline.hpp"
 #include "../core/utils.hpp"
+#include "../core/version.hpp"
 #include "../buildinfo.hpp"
 #include "addparams.hpp"
-#include "semver.hpp"
 #include "sessionstatistics.hpp"
 #include "torrenthandle.hpp"
 #include "torrentstatistics.hpp"
@@ -114,7 +116,11 @@ static lt::session_params getSessionParams(std::shared_ptr<pt::Core::Database> d
 static lt::settings_pack getSettingsPack(std::shared_ptr<pt::Core::Configuration> cfg)
 {
     lt::settings_pack settings;
-    settings.set_int(lt::settings_pack::alert_mask, lt::alert::all_categories);
+
+    // Only what OnAlert and SaveTorrents use. The other categories, such as
+    // the log of every peer, fill the alert queue and new alerts are lost.
+    lt::alert_category_t const alertMask = lt::alert_category::error | lt::alert_category::status | lt::alert_category::storage;
+    settings.set_int(lt::settings_pack::alert_mask, static_cast<int>(static_cast<std::uint32_t>(alertMask)));
 
     std::stringstream dhtNodes;
     std::stringstream ifaces;
@@ -248,9 +254,10 @@ static lt::settings_pack getSettingsPack(std::shared_ptr<pt::Core::Configuration
     user_agent << "PicoTorrent/" << pt::BuildInfo::version();
 
     // Calculate peer id
-    semver::version v(pt::BuildInfo::version());
+    std::array<int, 3> version = {};
+    pt::Core::ParseVersion(pt::BuildInfo::version(), version);
     std::stringstream peer_id;
-    peer_id << "-PI" << v.getMajor() << std::setfill('0') << std::setw(2) << v.getMinor() << v.getPatch() << "-";
+    peer_id << "-PI" << version[0] << std::setfill('0') << std::setw(2) << version[1] << version[2] << "-";
 
     settings.set_str(lt::settings_pack::user_agent, user_agent.str());
     settings.set_str(lt::settings_pack::peer_fingerprint, peer_id.str());
@@ -630,6 +637,36 @@ void Session::OnAlert()
             break;
         }
 
+        case lt::fastresume_rejected_alert::alert_type: {
+            lt::fastresume_rejected_alert* fra = lt::alert_cast<lt::fastresume_rejected_alert>(alert);
+            BOOST_LOG_TRIVIAL(warning) << fra->message();
+
+            // Search torrents and torrents removed meanwhile are not listed
+            if (!fra->handle.is_valid() || isSearchTorrent(fra->handle.userdata()))
+            {
+                break;
+            }
+
+            auto torrent = FindTorrent(fra->handle.info_hashes());
+            std::string file = fra->file_path();
+            std::error_code ec;
+
+            // libtorrent repairs a file that is there but not complete. For a
+            // missing one it would download everything again.
+            if (torrent == m_torrents.end() || file.empty() || fs::exists(Utils::toStdWString(file), ec))
+            {
+                break;
+            }
+
+            torrent->second->SetMissingFile(file);
+
+            TorrentsUpdatedEvent evtUpdated(ptEVT_TORRENTS_UPDATED);
+            evtUpdated.SetData({torrent->second});
+            wxPostEvent(m_parent, evtUpdated);
+
+            break;
+        }
+
         case lt::file_error_alert::alert_type: {
             lt::file_error_alert* fea = lt::alert_cast<lt::file_error_alert>(alert);
             BOOST_LOG_TRIVIAL(warning) << fea->message();
@@ -910,6 +947,7 @@ void Session::OnAlert()
             evt.SetData(torrent->first);
             wxPostEvent(m_parent, evt);
 
+            m_pauseAfterRecheck.erase(torrent->first);
             m_torrents.erase(torrent);
 
             std::vector<std::string> statements =
@@ -926,8 +964,8 @@ void Session::OnAlert()
                 stmt->Execute();
             }
 
-            // TODO: check if corrrect
-            delete handle;
+            // Events that are already posted to the parent still use the handle
+            m_parent->CallAfter([handle] { delete handle; });
 
             break;
         }
@@ -943,6 +981,13 @@ void Session::OnSaveResumeDataTimer(wxTimerEvent&)
     for (auto const& [hash, torrent] : m_torrents)
     {
         lt::torrent_handle& th = torrent->WrappedHandle();
+
+        // The saved data still has the real progress
+        if (torrent->HasMissingFile())
+        {
+            continue;
+        }
+
         if (th.need_save_resume_data())
         {
             saved++;
@@ -1149,6 +1194,11 @@ void Session::LoadTorrents()
     }
 }
 
+void Session::CancelPauseAfterRecheck(pt::BitTorrent::TorrentHandle* th)
+{
+    m_pauseAfterRecheck.erase(th->Id());
+}
+
 void Session::PauseAfterRecheck(pt::BitTorrent::TorrentHandle* th)
 {
     if (m_pauseAfterRecheck.find(th->Id()) != m_pauseAfterRecheck.end())
@@ -1196,16 +1246,29 @@ void Session::SaveTorrents()
             continue;
         }
 
+        auto torrent = FindTorrent(st.info_hashes);
+
+        // The saved data still has the real progress
+        if (torrent != m_torrents.end() && torrent->second->HasMissingFile())
+        {
+            auto stmt = m_db->CreateStatement("UPDATE torrent SET queue_position = $1 WHERE info_hash = $2");
+            stmt->Bind(1, static_cast<int>(st.queue_position));
+            stmt->Bind(2, str(st.info_hashes));
+            stmt->Execute();
+
+            continue;
+        }
+
         st.handle.save_resume_data(
             lt::torrent_handle::flush_disk_cache | lt::torrent_handle::save_info_dict);
 
         ++numOutstandingResumeData;
     }
 
-    // Save all torrents without metadata
+    // Save all torrents without metadata not part of a metadata search
     auto missingMeta = m_session->get_torrent_status(
         [this](const lt::torrent_status& st) {
-            return !st.has_metadata;
+            return !st.has_metadata && !isSearchTorrent(st.handle.userdata());
         });
 
     BOOST_LOG_TRIVIAL(info) << "Saving data for " << missingMeta.size() + numOutstandingResumeData << " torrent(s)";

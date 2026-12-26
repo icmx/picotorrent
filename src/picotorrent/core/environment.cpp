@@ -28,24 +28,43 @@ Environment::Environment()
 
 std::shared_ptr<Environment> Environment::Create()
 {
-    auto env = new Environment();
+    std::shared_ptr<Environment> env(new Environment());
 
-    boost::log::add_file_log(
-        boost::log::keywords::file_name = Utils::toStdString(env->GetLogFilePath().generic_wstring()),
-        boost::log::keywords::auto_flush = true,
-        boost::log::keywords::format = expr::stream
-                                       << expr::format_date_time<boost::posix_time::ptime>("TimeStamp", "%Y-%m-%d %H:%M:%S.%f") << " "
-                                       << "[" << expr::attr<boost::log::attributes::timer::value_type>("Uptime") << "] "
-                                       << "[" << expr::attr<boost::log::attributes::current_thread_id::value_type>("ThreadID") << "] "
-                                       << boost::log::trivial::severity << ": "
-                                       << expr::message);
+    try
+    {
+        boost::log::add_file_log(
+            boost::log::keywords::file_name = Utils::toStdString(env->GetLogFilePath().generic_wstring()),
+            boost::log::keywords::auto_flush = true,
+            boost::log::keywords::format = expr::stream
+                                           << expr::format_date_time<boost::posix_time::ptime>("TimeStamp", "%Y-%m-%d %H:%M:%S.%f") << " "
+                                           << "[" << expr::attr<boost::log::attributes::timer::value_type>("Uptime") << "] "
+                                           << "[" << expr::attr<boost::log::attributes::current_thread_id::value_type>("ThreadID") << "] "
+                                           << boost::log::trivial::severity << ": "
+                                           << expr::message);
 
-    boost::log::add_common_attributes();
-    boost::log::core::get()->add_global_attribute("Uptime", boost::log::attributes::timer());
+        boost::log::add_common_attributes();
+        boost::log::core::get()->add_global_attribute("Uptime", boost::log::attributes::timer());
 
-    BOOST_LOG_TRIVIAL(info) << "PicoTorrent starting up...";
+        BOOST_LOG_TRIVIAL(info) << "PicoTorrent starting up...";
+    }
+    catch (std::exception const&)
+    {
+        // The log file is the first thing that is written
+        boost::log::core::get()->remove_all_sinks();
 
-    return std::shared_ptr<Environment>(env);
+        fs::path dataPath = env->GetApplicationDataPath();
+        std::string message = "PicoTorrent cannot write to its folder:\n" + Utils::toStdString(dataPath.wstring());
+
+        if (dataPath == env->GetApplicationPath())
+        {
+            message += "\n\nThe portable version keeps its settings next to PicoTorrent.exe. "
+                       "Move it to another folder, or use the installer.";
+        }
+
+        throw std::runtime_error(message);
+    }
+
+    return env;
 }
 
 fs::path Environment::GetApplicationDataPath()

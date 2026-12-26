@@ -1,20 +1,26 @@
 # PicoTorrent
 
-> [!WARNING]
-> This is an unofficial fork of [PicoTorrent](https://github.com/picotorrent/picotorrent), currently a work in progress and not ready for public use. There are no releases yet.
-
 A tiny, hackable BitTorrent client written in modern C++. Based on Rasterbar-libtorrent to provide high performance and low memory usage.
 
+This is a fork of the [original project](https://github.com/picotorrent/picotorrent), which is officially [unmaintained](https://github.com/picotorrent/picotorrent/issues/1293#issuecomment-3904296832).
+
 <p align="center">
-    <img src="res/screenshot1.png?raw=true" width="614" />
+    <img src="res/screenshot1.png" alt="PicoTorrent main window" width="640" />
 </p>
+
+
+## Installing
+
+Download PicoTorrent from [GitHub releases](https://github.com/icmx/picotorrent/releases). It requires 64-bit Windows 10 or later.
+
+See [Installing](docs/installing.md) for details.
 
 
 ## Quick facts
 
 - Full support for BitTorrent 2.0 ([BEP-52](http://bittorrent.org/beps/bep_0052.html)), v1, v2 and v1+v2 hybrid torrents.
 - Supports DHT, PeX, LSD, UPnP.
-- (Azureus-style) peer ID: `-PI-`. Example: `-PI0151-` (major: 0, minor: 15, patch: 1).
+- (Azureus-style) peer ID: `-PI-`. Example: `-PI0260-` (major: 0, minor: 26, patch: 0).
 - User agent: `PicoTorrent/x.y.z`.
 - Native look-and-feel across Windows versions.
 - Easy to use with high performance.

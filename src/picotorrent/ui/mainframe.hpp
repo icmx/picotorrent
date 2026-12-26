@@ -59,8 +59,7 @@ namespace UI
         MainFrame(
             std::shared_ptr<Core::Environment> env,
             std::shared_ptr<Core::Database> db,
-            std::shared_ptr<Core::Configuration> cfg,
-            pt::CommandLineOptions const& options);
+            std::shared_ptr<Core::Configuration> cfg);
 
         virtual ~MainFrame();
 
@@ -69,7 +68,7 @@ namespace UI
     private:
         wxMenuBar* CreateMainMenu();
 
-        void AddTorrents(std::vector<libtorrent::add_torrent_params>& params, bool use_commandline_options);
+        void AddTorrents(std::vector<libtorrent::add_torrent_params>& params, pt::CommandLineOptions const& options = {});
         void CheckDiskSpace(std::vector<BitTorrent::TorrentHandle*> const& updatedTorrents);
         void CreateFilterMenuItems();
         void CreateLabelMenuItems();
@@ -100,7 +99,6 @@ namespace UI
         std::shared_ptr<Core::Database> m_db;
         std::shared_ptr<Core::Configuration> m_cfg;
         std::unique_ptr<IPC::Server> m_ipc;
-        pt::CommandLineOptions m_options;
 
         wxMenu* m_viewMenu;
         wxMenu* m_filtersMenu;

@@ -287,6 +287,40 @@ else()
     message(STATUS "Node.js not found, the tests that need it are skipped")
 endif()
 
+# --------- license texts, shipped next to the exe
+configure_file("${CMAKE_SOURCE_DIR}/LICENSE" "${CMAKE_BINARY_DIR}/LICENSE.txt" COPYONLY)
+
+set(PICO_LICENSES "PicoTorrent.exe contains the following third-party libraries.\n")
+
+function(pico_add_license name file)
+    file(READ "${file}" text)
+    string(REPLACE "\r\n" "\n" text "${text}")
+    string(STRIP "${text}" text)
+    string(REPEAT "=" 80 line)
+    set(PICO_LICENSES "${PICO_LICENSES}\n${line}\n${name}\n${line}\n\n${text}\n" PARENT_SCOPE)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${file}")
+endfunction()
+
+set(PICO_VCPKG_SHARE "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share")
+
+# Everything that is linked into the exe, see PicoTorrent.map
+pico_add_license("ANTLR 4"       "${CMAKE_SOURCE_DIR}/vendor/antlr4/LICENSE.txt")
+pico_add_license("Boost"         "${PICO_VCPKG_SHARE}/boost-log/copyright")
+pico_add_license("fmt"           "${PICO_VCPKG_SHARE}/fmt/copyright")
+pico_add_license("libpng"        "${PICO_VCPKG_SHARE}/libpng/copyright")
+pico_add_license("libtorrent"    "${PICO_VCPKG_SHARE}/libtorrent/copyright")
+pico_add_license("NanoSVG"       "${PICO_VCPKG_SHARE}/nanosvg/copyright")
+pico_add_license("nlohmann/json" "${PICO_VCPKG_SHARE}/nlohmann-json/copyright")
+pico_add_license("OpenSSL"       "${PICO_VCPKG_SHARE}/openssl/copyright")
+pico_add_license("SQLite"        "${PICO_VCPKG_SHARE}/sqlite3/copyright")
+# A part of libtorrent, vcpkg does not install its license
+pico_add_license("try_signal"    "${CMAKE_SOURCE_DIR}/vendor/licenses/try_signal.txt")
+pico_add_license("UTF8-CPP"      "${PICO_VCPKG_SHARE}/utfcpp/copyright")
+pico_add_license("wxWidgets"     "${PICO_VCPKG_SHARE}/wxwidgets/copyright")
+pico_add_license("zlib"          "${PICO_VCPKG_SHARE}/zlib/copyright")
+
+file(WRITE "${CMAKE_BINARY_DIR}/THIRD-PARTY-LICENSES.txt" "${PICO_LICENSES}")
+
 # --------- release files: cmake --build --preset x64-release --target dist
 find_program(ISCC_EXECUTABLE ISCC HINTS
     "$ENV{LOCALAPPDATA}/Programs/Inno Setup 6"
@@ -301,7 +335,7 @@ if(ISCC_EXECUTABLE)
         dist
         COMMAND ${CMAKE_COMMAND} -E rm -rf ${PICO_DIST_DIR}
         COMMAND ${CMAKE_COMMAND} -E make_directory ${PICO_DIST_DIR}
-        COMMAND ${CMAKE_COMMAND} -E tar cf ${PICO_DIST_DIR}/${PICO_DIST_NAME}.zip --format=zip PicoTorrent.exe
+        COMMAND ${CMAKE_COMMAND} -E tar cf ${PICO_DIST_DIR}/${PICO_DIST_NAME}.zip --format=zip PicoTorrent.exe LICENSE.txt THIRD-PARTY-LICENSES.txt
         COMMAND ${CMAKE_COMMAND} -E tar cf ${PICO_DIST_DIR}/${PICO_DIST_NAME}.symbols.zip --format=zip PicoTorrent.pdb
         COMMAND ${ISCC_EXECUTABLE} /Qp /DAppVersion=${PROJECT_VERSION} /DBuildDir=${CMAKE_BINARY_DIR} /O${PICO_DIST_DIR} ${CMAKE_SOURCE_DIR}/installer/PicoTorrent.iss
         WORKING_DIRECTORY ${CMAKE_BINARY_DIR}

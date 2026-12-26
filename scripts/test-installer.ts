@@ -11,6 +11,7 @@ import { DatabaseSync } from 'node:sqlite';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const WORK_DIR = path.join(ROOT, 'build', 'installer-test');
 const EXE_NAME = 'PicoTorrent.exe';
+const FILES = [EXE_NAME, 'LICENSE.txt', 'THIRD-PARTY-LICENSES.txt'];
 
 const UNINSTALL_KEY =
   'HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall';
@@ -128,13 +129,19 @@ function install(setup: string): void {
   expectEqual(code, 0, 'Exit code of the installer');
 }
 
-function expectInstalled(builtExe: string): void {
+function expectInstalled(buildDir: string): void {
   const command = `"${EXE}" "%1"`;
 
-  expect(
-    fs.readFileSync(EXE).equals(fs.readFileSync(builtExe)),
-    `${EXE} differs from the built one`,
-  );
+  for (const name of FILES) {
+    const file = path.join(INSTALL_DIR, name);
+    const built = path.join(buildDir, name);
+
+    expect(fs.existsSync(file), `No ${file}`);
+    expect(
+      fs.readFileSync(file).equals(fs.readFileSync(built)),
+      `${file} differs from the built one`,
+    );
+  }
 
   expect(fs.existsSync(SHORTCUT), `No shortcut ${SHORTCUT}`);
   expectEqual(listInstalled(), ['PicoTorrent_is1'], 'Installed programs');
@@ -266,7 +273,7 @@ function queryProfile(sql: string): unknown {
 
 async function testReplacement(
   setup: string,
-  exe: string,
+  buildDir: string,
   original: (typeof ORIGINALS)[number],
 ): Promise<void> {
   const file = await download(
@@ -296,7 +303,7 @@ async function testReplacement(
   expectEqual(run('reg', ['add', RUN_KEY, ...autostart]).code, 0, 'reg add');
 
   install(setup);
-  expectInstalled(exe);
+  expectInstalled(buildDir);
   expectEqual(readRegistry(RUN_KEY, 'PicoTorrent'), `"${EXE}"`, 'Autostart');
 
   expect(
@@ -322,14 +329,17 @@ async function testReplacement(
   expectEqual(readRegistry(RUN_KEY, 'PicoTorrent'), undefined, 'Autostart');
 }
 
-async function testCleanInstall(setup: string, exe: string): Promise<void> {
+async function testCleanInstall(
+  setup: string,
+  buildDir: string,
+): Promise<void> {
   install(setup);
-  expectInstalled(exe);
+  expectInstalled(buildDir);
   await runInstalledApp();
 
   // The same installer again, as an update does
   install(setup);
-  expectInstalled(exe);
+  expectInstalled(buildDir);
 
   await uninstall();
 }
@@ -354,15 +364,14 @@ try {
   fs.mkdirSync(WORK_DIR, { recursive: true });
 
   const setup = path.resolve(distDir, name!);
-  const exe = path.join(buildDir, EXE_NAME);
 
   console.log('Clean install');
-  await testCleanInstall(setup, exe);
+  await testCleanInstall(setup, buildDir);
 
   for (const original of ORIGINALS) {
     console.log(`Replacing ${original.name}`);
     fs.rmSync(PROFILE_DIR, { recursive: true });
-    await testReplacement(setup, exe, original);
+    await testReplacement(setup, buildDir, original);
   }
 
   console.log('Installer test passed');

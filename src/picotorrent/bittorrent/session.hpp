@@ -167,6 +167,7 @@ namespace BitTorrent
         void MoveTorrentRows(std::string const& from, std::string const& to);
         void OnAlert();
         void OnSaveResumeDataTimer(wxTimerEvent&);
+        void CancelPauseAfterRecheck(TorrentHandle*);
         void PauseAfterRecheck(TorrentHandle*);
         void SaveState();
         void SaveTorrents();
