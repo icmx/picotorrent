@@ -35,7 +35,7 @@ TorrentListModel::~TorrentListModel()
 void TorrentListModel::AddTorrent(pt::BitTorrent::TorrentHandle* torrent)
 {
     m_torrents.insert({torrent->Id(), torrent});
-    ApplyFilter();
+    ApplyFilter({torrent});
 }
 
 void TorrentListModel::ClearFilter()
