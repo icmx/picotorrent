@@ -1,5 +1,7 @@
 #include "torrentlistmodel.hpp"
 
+#include <Shlwapi.h>
+
 #include <boost/log/trivial.hpp>
 #include <fmt/format.h>
 #include <fmt/xchar.h>
@@ -14,6 +16,11 @@
 using pt::BitTorrent::TorrentHandle;
 using pt::BitTorrent::TorrentStatus;
 using pt::UI::Models::TorrentListModel;
+
+static bool hasEta(TorrentStatus const& status)
+{
+    return !status.paused && status.eta.count() > 0;
+}
 
 TorrentListModel::TorrentListModel()
     : m_filter(nullptr),
@@ -129,14 +136,18 @@ int TorrentListModel::Compare(const wxDataViewItem& item1, const wxDataViewItem&
     };
 
     auto nameSort = [&hashSort](bool ascending, TorrentStatus const& l, TorrentStatus const& r) -> int {
-        auto compvalue = _strcmpi(l.name.c_str(), r.name.c_str());
+        // The order of names in Windows Explorer
+        int compvalue = StrCmpLogicalW(
+            Utils::toStdWString(l.name).c_str(),
+            Utils::toStdWString(r.name).c_str());
+
         if (compvalue < 0)
         {
             return ascending ? -1 : 1;
         }
         else if (compvalue == 0)
         {
-            return hashSort(ascending, l, l);
+            return hashSort(ascending, l, r);
         }
         else
         {
@@ -225,6 +236,18 @@ int TorrentListModel::Compare(const wxDataViewItem& item1, const wxDataViewItem&
         break;
     }
     case Columns::ETA: {
+        bool lhsHasEta = hasEta(lhs);
+        bool rhsHasEta = hasEta(rhs);
+
+        // Torrents without a time are last in both directions
+        if (lhsHasEta != rhsHasEta)
+        {
+            return lhsHasEta ? -1 : 1;
+        }
+        if (!lhsHasEta)
+        {
+            return hashSort(ascending, lhs, rhs);
+        }
         if (lhs.eta < rhs.eta)
         {
             return ascending ? -1 : 1;
@@ -513,7 +536,7 @@ void TorrentListModel::GetValueByRow(wxVariant& variant, uint32_t row, uint32_t 
     case Columns::ETA: {
         variant = EmptyLabel;
 
-        if (status.paused || status.eta.count() <= 0)
+        if (!hasEta(status))
         {
             break;
         }
