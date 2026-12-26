@@ -1262,10 +1262,10 @@ void Session::SaveTorrents()
         ++numOutstandingResumeData;
     }
 
-    // Save all torrents without metadata
+    // Save all torrents without metadata not part of a metadata search
     auto missingMeta = m_session->get_torrent_status(
         [this](const lt::torrent_status& st) {
-            return !st.has_metadata;
+            return !st.has_metadata && !isSearchTorrent(st.handle.userdata());
         });
 
     BOOST_LOG_TRIVIAL(info) << "Saving data for " << missingMeta.size() + numOutstandingResumeData << " torrent(s)";
