@@ -1,5 +1,6 @@
 #include "mainframe.hpp"
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <regex>
@@ -204,21 +205,15 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
         auto torrents = evt.GetData();
         m_torrentList->KeepSelection([this, &torrents] { m_torrentListModel->UpdateTorrents(torrents); });
 
-        std::map<lt::info_hash_t, pt::BitTorrent::TorrentHandle*> selectedUpdated;
+        bool selectedUpdated = std::any_of(
+            torrents.begin(),
+            torrents.end(),
+            [this](auto torrent) { return m_selection.find(torrent->Id()) != m_selection.end(); });
 
-        for (auto torrent : torrents)
+        // The details view shows one torrent. With more selected it stays empty.
+        if (m_selection.size() == 1 && selectedUpdated)
         {
-            auto id = torrent->Id();
-
-            if (m_selection.find(id) != m_selection.end())
-            {
-                selectedUpdated.insert({id, torrent});
-            }
-        }
-
-        if (selectedUpdated.size() > 0)
-        {
-            m_torrentDetails->Refresh(selectedUpdated);
+            m_torrentDetails->Refresh(m_selection);
         }
 
         this->CheckDiskSpace(torrents);
