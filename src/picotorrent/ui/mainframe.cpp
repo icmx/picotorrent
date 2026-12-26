@@ -150,7 +150,8 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
     this->Bind(ptEVT_TORRENT_ADDED, [this](wxCommandEvent& evt) {
         m_torrentsCount++;
         m_statusBar->UpdateTorrentCount(m_torrentsCount);
-        m_torrentListModel->AddTorrent(static_cast<BitTorrent::TorrentHandle*>(evt.GetClientData()));
+        auto torrent = static_cast<BitTorrent::TorrentHandle*>(evt.GetClientData());
+        m_torrentList->KeepSelection([this, torrent] { m_torrentListModel->AddTorrent(torrent); });
     });
 
     this->Bind(ptEVT_TORRENT_FINISHED, [this](wxCommandEvent& evt) {
@@ -163,7 +164,7 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
     this->Bind(ptEVT_TORRENT_REMOVED, [this](pt::BitTorrent::InfoHashEvent& evt) {
         m_torrentsCount--;
         m_statusBar->UpdateTorrentCount(m_torrentsCount);
-        m_torrentListModel->RemoveTorrent(evt.GetData());
+        m_torrentList->KeepSelection([this, &evt] { m_torrentListModel->RemoveTorrent(evt.GetData()); });
 
         // If this torrent is in our selection, remove it and clear the details view
         auto iter = m_selection.find(evt.GetData());
@@ -201,7 +202,7 @@ MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr
 
     this->Bind(ptEVT_TORRENTS_UPDATED, [this](pt::BitTorrent::TorrentsUpdatedEvent& evt) {
         auto torrents = evt.GetData();
-        m_torrentListModel->UpdateTorrents(torrents);
+        m_torrentList->KeepSelection([this, &torrents] { m_torrentListModel->UpdateTorrents(torrents); });
 
         std::map<lt::info_hash_t, pt::BitTorrent::TorrentHandle*> selectedUpdated;
 
