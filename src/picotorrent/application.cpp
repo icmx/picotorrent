@@ -166,7 +166,7 @@ bool Application::OnInit()
     m_persistence = std::make_unique<PersistenceManager>(db);
     wxPersistenceManager::Set(*m_persistence);
 
-    auto mainFrame = new UI::MainFrame(env, db, cfg, m_options);
+    auto mainFrame = new UI::MainFrame(env, db, cfg);
 
     auto windowState = static_cast<pt::Core::Configuration::WindowState>(cfg->Get<int>("start_position").value());
 

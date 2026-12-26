@@ -52,12 +52,11 @@ const wchar_t* WindowTitle = L"PicoTorrent";
 
 #define LABEL_ICON_SIZE 16
 
-MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr<pt::Core::Database> db, std::shared_ptr<pt::Core::Configuration> cfg, pt::CommandLineOptions const& options)
+MainFrame::MainFrame(std::shared_ptr<pt::Core::Environment> env, std::shared_ptr<pt::Core::Database> db, std::shared_ptr<pt::Core::Configuration> cfg)
     : wxFrame(nullptr, wxID_ANY, WindowTitle, wxDefaultPosition, wxDefaultSize, wxDEFAULT_FRAME_STYLE, L"MainFrame"),
       m_env(env),
       m_db(db),
       m_cfg(cfg),
-      m_options(options),
       m_session(new BitTorrent::Session(this, db, cfg, env)),
       m_splitter(new wxSplitterWindow(this, ptID_MAIN_SPLITTER)),
       m_statusBar(new StatusBar(this)),
@@ -371,7 +370,7 @@ MainFrame::~MainFrame()
     delete m_taskBarIcon;
 }
 
-void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, bool use_commandline_options)
+void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, pt::CommandLineOptions const& options)
 {
     bool didRemove = false;
 
@@ -400,7 +399,7 @@ void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, bool us
 
     if (didRemove)
     {
-        if (!m_options.silent || !use_commandline_options)
+        if (!options.silent)
         {
             auto err = i18n("main_window.already_added.some");
             if (params.empty())
@@ -432,9 +431,9 @@ void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, bool us
         auto our = new BitTorrent::AddParams();
 
         p.flags |= lt::torrent_flags::duplicate_is_error;
-        if (!m_options.save_path.empty() && use_commandline_options)
+        if (!options.save_path.empty())
         {
-            p.save_path = m_options.save_path;
+            p.save_path = options.save_path;
         }
         else
         {
@@ -488,7 +487,7 @@ void MainFrame::AddTorrents(std::vector<lt::add_torrent_params>& params, bool us
         }
     }
 
-    if (m_cfg->Get<bool>("skip_add_torrent_dialog").value() || (m_options.silent && use_commandline_options))
+    if (m_cfg->Get<bool>("skip_add_torrent_dialog").value() || options.silent)
     {
         for (lt::add_torrent_params& p : params)
         {
@@ -526,11 +525,10 @@ void MainFrame::HandleParams(pt::CommandLineOptions const& options)
 {
     std::vector<lt::add_torrent_params> params;
 
-    m_options = options;
-    if (!m_options.files.empty())
+    if (!options.files.empty())
     {
         std::vector<std::wstring> converted;
-        for (auto const& file : m_options.files)
+        for (auto const& file : options.files)
         {
             converted.push_back(Utils::toStdWString(file));
         }
@@ -538,9 +536,9 @@ void MainFrame::HandleParams(pt::CommandLineOptions const& options)
         ParseTorrentFiles(params, converted);
     }
 
-    if (!m_options.magnets.empty())
+    if (!options.magnets.empty())
     {
-        for (std::string const& magnet : m_options.magnets)
+        for (std::string const& magnet : options.magnets)
         {
             lt::error_code ec;
             lt::add_torrent_params tp = lt::parse_magnet_uri(magnet, ec);
@@ -555,7 +553,7 @@ void MainFrame::HandleParams(pt::CommandLineOptions const& options)
         }
     }
 
-    AddTorrents(params, true);
+    AddTorrents(params, options);
 }
 
 void MainFrame::CheckDiskSpace(std::vector<pt::BitTorrent::TorrentHandle*> const& torrents)
@@ -738,7 +736,7 @@ void MainFrame::OnFileAddMagnetLink(wxCommandEvent&)
     if (dlg.ShowModal() == wxID_OK)
     {
         auto params = dlg.GetParams();
-        this->AddTorrents(params, false);
+        this->AddTorrents(params);
     }
 }
 
@@ -763,7 +761,7 @@ void MainFrame::OnFileAddTorrent(wxCommandEvent&)
 
     std::vector<lt::add_torrent_params> params;
     this->ParseTorrentFiles(params, files);
-    this->AddTorrents(params, false);
+    this->AddTorrents(params);
 }
 
 void MainFrame::OnFileCreateTorrent(wxCommandEvent&)
