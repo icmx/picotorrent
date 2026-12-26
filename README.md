@@ -5,7 +5,7 @@ A tiny, hackable BitTorrent client written in modern C++. Based on Rasterbar-lib
 This is a fork of the [original project](https://github.com/picotorrent/picotorrent), which is officially [unmaintained](https://github.com/picotorrent/picotorrent/issues/1293#issuecomment-3904296832).
 
 <p align="center">
-    <img src="res/screenshot1.png?raw=true" width="614" />
+    <img src="res/screenshot1.png" alt="PicoTorrent main window" width="640" />
 </p>
 
 
