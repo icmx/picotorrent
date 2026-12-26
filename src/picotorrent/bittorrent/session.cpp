@@ -114,7 +114,11 @@ static lt::session_params getSessionParams(std::shared_ptr<pt::Core::Database> d
 static lt::settings_pack getSettingsPack(std::shared_ptr<pt::Core::Configuration> cfg)
 {
     lt::settings_pack settings;
-    settings.set_int(lt::settings_pack::alert_mask, lt::alert::all_categories);
+
+    // Only what OnAlert and SaveTorrents use. The other categories, such as
+    // the log of every peer, fill the alert queue and new alerts are lost.
+    lt::alert_category_t const alertMask = lt::alert_category::error | lt::alert_category::status | lt::alert_category::storage;
+    settings.set_int(lt::settings_pack::alert_mask, static_cast<int>(static_cast<std::uint32_t>(alertMask)));
 
     std::stringstream dhtNodes;
     std::stringstream ifaces;
