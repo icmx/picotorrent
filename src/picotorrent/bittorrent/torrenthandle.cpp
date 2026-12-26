@@ -124,8 +124,8 @@ void TorrentHandle::ForceRecheck()
     // A queued torrent also has the paused flag, but it is checked in its turn
     if (paused)
     {
-        m_session->PauseAfterRecheck(this);
         Resume();
+        m_session->PauseAfterRecheck(this);
     }
 
     m_th->force_recheck();
@@ -211,6 +211,7 @@ void TorrentHandle::RemoveFiles()
 
 void TorrentHandle::Resume()
 {
+    m_session->CancelPauseAfterRecheck(this);
     m_th->set_flags(lt::torrent_flags::auto_managed);
     m_th->clear_error();
     m_th->resume();
@@ -218,6 +219,7 @@ void TorrentHandle::Resume()
 
 void TorrentHandle::ResumeForce()
 {
+    m_session->CancelPauseAfterRecheck(this);
     m_th->unset_flags(lt::torrent_flags::auto_managed);
     m_th->clear_error();
     m_th->resume();

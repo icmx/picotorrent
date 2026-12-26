@@ -1150,6 +1150,11 @@ void Session::LoadTorrents()
     }
 }
 
+void Session::CancelPauseAfterRecheck(pt::BitTorrent::TorrentHandle* th)
+{
+    m_pauseAfterRecheck.erase(th->Id());
+}
+
 void Session::PauseAfterRecheck(pt::BitTorrent::TorrentHandle* th)
 {
     if (m_pauseAfterRecheck.find(th->Id()) != m_pauseAfterRecheck.end())
