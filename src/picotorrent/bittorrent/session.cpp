@@ -910,6 +910,7 @@ void Session::OnAlert()
             evt.SetData(torrent->first);
             wxPostEvent(m_parent, evt);
 
+            m_pauseAfterRecheck.erase(torrent->first);
             m_torrents.erase(torrent);
 
             std::vector<std::string> statements =
@@ -926,8 +927,8 @@ void Session::OnAlert()
                 stmt->Execute();
             }
 
-            // TODO: check if corrrect
-            delete handle;
+            // Events that are already posted to the parent still use the handle
+            m_parent->CallAfter([handle] { delete handle; });
 
             break;
         }
