@@ -315,6 +315,18 @@ int TorrentListModel::Compare(const wxDataViewItem& item1, const wxDataViewItem&
         break;
     }
     case Columns::CompletedOn: {
+        bool lhsCompleted = lhs.completedOn.IsValid();
+        bool rhsCompleted = rhs.completedOn.IsValid();
+
+        // Torrents without a date are last in both directions
+        if (lhsCompleted != rhsCompleted)
+        {
+            return lhsCompleted ? -1 : 1;
+        }
+        if (!lhsCompleted)
+        {
+            return hashSort(ascending, lhs, rhs);
+        }
         if (lhs.completedOn < rhs.completedOn)
         {
             return ascending ? -1 : 1;
