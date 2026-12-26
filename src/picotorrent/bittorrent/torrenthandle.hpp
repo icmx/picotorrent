@@ -74,7 +74,7 @@ namespace BitTorrent
         libtorrent::info_hash_t m_id;
         std::unique_ptr<libtorrent::torrent_handle> m_th;
         std::unique_ptr<TorrentStatus> m_status;
-        int m_labelId;
+        int m_labelId = -1;
         std::string m_labelName;
     };
 }
