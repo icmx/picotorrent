@@ -11,7 +11,7 @@ if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
     set(CMAKE_TOOLCHAIN_FILE "${PICO_VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" CACHE STRING "Vcpkg toolchain file")
 endif()
 
-project(PicoTorrent VERSION 0.26.0)
+project(PicoTorrent VERSION 0.27.0)
 
 set(CMAKE_CXX_STANDARD 17)
 
